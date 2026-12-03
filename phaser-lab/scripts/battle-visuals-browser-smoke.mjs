@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mkdir} from 'node:fs/promises';
+import {REGION_FAUNA,REGIONAL_BESTIARY} from '../src/bestiary.js';
 const url=process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/';
 const all=['murin','costa-sul','caatinga','thargrid','ironwood','garganta','drakport','eldroth','vandar','boca-abismo'];
 await mkdir('screenshots',{recursive:true});
@@ -37,7 +38,7 @@ try{
    return {region:b.region?.id,backdropType:b.backdrop?.type,
     playerTexture:b.peren?.texture?.key,frames:b.anims.get('peren-battler-idle-loop')?.frames?.length,
     playerAnimation:b.peren?.anims?.currentAnim?.key,opponent:b.foe?.texture?.key,
-    foeVisible:b.foe?.visible,playerVisible:b.peren?.visible,
+    foeVisible:b.foe?.visible,playerVisible:b.peren?.visible,enemyId:b.state.enemyId,enemyFrames:b.anims.get(b.state.enemyId+'-idle')?.frames?.length,
     casterFireLoaded:b.textures.exists('peren-battler-fire'),casterIceLoaded:b.textures.exists('peren-battler-ice')};
   });
   assert.equal(visual.region,id,id+' incorrect battle region');
@@ -47,7 +48,10 @@ try{
   assert.equal(visual.playerAnimation,'peren-battler-idle-loop');
   assert.equal(visual.playerVisible,true);
   assert.equal(visual.foeVisible,true);
-  assert.ok(visual.opponent.startsWith('mob-'),'enemy battler absent');
+  assert.ok(REGION_FAUNA[id].includes(visual.enemyId),'encounter outside regional pool');
+  assert.equal(visual.opponent,visual.enemyId,'wrong enemy battler');
+  assert.equal(visual.enemyFrames,4);
+  if(REGIONAL_BESTIARY[visual.enemyId])assert.ok(await page.locator('#beastPortrait').getAttribute('src').then(src=>src.startsWith('data:image/png')),'provisional portrait missing');
   assert.equal(visual.casterFireLoaded,true);
   assert.equal(visual.casterIceLoaded,true);
   if(['murin','costa-sul','thargrid','eldroth'].includes(id))

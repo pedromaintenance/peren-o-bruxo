@@ -1,5 +1,6 @@
 /** Pure turn-combat engine (Phaser-independent). M1c is a safe sandbox, NOT the classic save. */
 import {hashSeed} from './world.js';
+import {REGIONAL_BESTIARY,damageFactor} from './bestiary.js';
 import {applyBattlePreparation,reconcileBattlePreparations} from './prepared-use.js';
 
 export const SPELLS = Object.freeze([
@@ -10,7 +11,8 @@ export const SPELLS = Object.freeze([
 export const BATTLE_MONSTERS = Object.freeze({
  'mob-galho-infectado':{hp:24,attack:5,defense:1,xp:13,gold:8,drop:'ing-hanging-moss'},
  'mob-fungo-violeta':{hp:26,attack:5,defense:1,xp:15,gold:10,drop:'ing-imp-stool'},
- 'mob-ettercap':{hp:51,attack:8,defense:2,xp:49,gold:38,drop:'ing-spider-egg'}
+ 'mob-ettercap':{hp:51,attack:8,defense:2,xp:49,gold:38,drop:'ing-spider-egg'},
+ ...REGIONAL_BESTIARY
 });
 export const BATTLE_REWARD_IDS = Object.freeze(Object.values(BATTLE_MONSTERS).map(m=>m.drop));
 export const defaultProfile = () => ({version:1,level:1,xp:0,gold:0,hp:114,mp:68,potions:3,preparations:[],kills:0,bag:{},claims:{},encounters:0});
@@ -23,7 +25,7 @@ export function newBattle(beast,profile,key){
  if(!key||typeof key!=='string')throw Error('Battle requires a stable encounter key');
  return {key,enemyId:beast.type,enemyName:beast.name,maxHp:m.hp,hp:m.hp,attack:m.attack,defense:m.defense,
    playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparations:(profile.preparations||[]).map(p=>({...p,effects:p.effects.map(e=>({...e})),ingredients:[...(p.ingredients||[])]})),playerAttack:profile.attack||null,playerDefense:profile.defense||null,learned:Array.isArray(profile.learned)?[...profile.learned]:null,
-   round:1,defending:false,frozen:0,burning:0,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
+   round:1,defending:false,frozen:0,burning:0,charged:false,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
 }
 const sample=rng=>clamp(Number(rng()),0,0.999999);
 export function stepBattle(battle,action,rng=Math.random){
@@ -40,8 +42,8 @@ export function stepBattle(battle,action,rng=Math.random){
    if(b.playerMp<sp.mana)return {state:battle,events:[],error:'Mana insuficiente'};
    b.playerMp-=sp.mana;
    damage=sp.power+7+Math.floor(roll()*6);effect=sp.effect;
-   if(effect==='ice')b.frozen=Math.max(b.frozen,1);
-   if(effect==='fire')b.burning=Math.max(b.burning,2);
+   if(effect==='ice'&&damageFactor(b.enemyId,'ice')>=1)b.frozen=Math.max(b.frozen,1);
+   if(effect==='fire'&&damageFactor(b.enemyId,'fire')>=1)b.burning=Math.max(b.burning,2);
  }else if(action==='defend'){
    b.defending=true;b.playerMp=Math.min(b.playerMaxMp,b.playerMp+4);effect='defend';
  }else if(action==='potion'){
@@ -56,14 +58,15 @@ export function stepBattle(battle,action,rng=Math.random){
    b.status='fled';b.log.unshift('Peren se afasta antes de ser encurralado.');events.push({kind:'flee'});
    return {state:b,events};
  }else return {state:battle,events:[],error:'Ação desconhecida'};
- if(damage>0){const dealt=Math.max(1,Math.ceil(damage-b.defense*.38));b.hp=Math.max(0,b.hp-dealt);events.push({kind:'hit',source:'player',damage:dealt,effect});b.log.unshift(`${b.enemyName} recebe ${dealt} de dano.`)}
+ if(damage>0){const factor=damageFactor(b.enemyId,effect),dealt=Math.max(1,Math.ceil((damage-b.defense*.38)*factor));if(factor!==1)b.log.unshift(factor<1?'Resistência da criatura reduz o dano.':'Fraqueza da criatura amplifica o dano.');b.hp=Math.max(0,b.hp-dealt);events.push({kind:'hit',source:'player',damage:dealt,effect});b.log.unshift(`${b.enemyName} recebe ${dealt} de dano.`)}
  else events.push({kind:effect,source:'player'});
  if(b.hp===0){b.status='won';events.push({kind:'victory'});b.log.unshift('A ameaça caiu.');return {state:b,events};}
  if(b.burning>0){const burn=3;b.hp=Math.max(0,b.hp-burn);b.burning--;events.push({kind:'burn',damage:burn});if(b.hp===0){b.status='won';events.push({kind:'victory'});return {state:b,events}}}
- if(b.frozen>0){b.frozen--;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
- else{const strike=Math.max(2,Math.floor(b.attack*.48)+2+Math.floor(roll()*4));const protectedStrike=b.playerDefense?Math.max(2,strike-Math.floor(b.playerDefense*.22)):strike;const actual=b.defending?Math.ceil(protectedStrike*.48):protectedStrike;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ataca: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
+ if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
+ else if(REGIONAL_BESTIARY[b.enemyId]?.special&&!b.charged&&b.round%3===2){b.charged=true;b.log.unshift(b.enemyName+' prepara '+REGIONAL_BESTIARY[b.enemyId].special+'! Defenda-se ou interrompa com gelo.');events.push({kind:'charge',name:REGIONAL_BESTIARY[b.enemyId].special});}
+ else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=b.playerDefense?Math.max(2,strike-Math.floor(b.playerDefense*.22)):strike;const actual=b.defending?Math.ceil(protectedStrike*.48):protectedStrike;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
  b.round++;
- if(b.playerHp===0){b.status='lost';events.push({kind:'defeat'});b.log.unshift('Peren cai entre as raízes de Mürin.');}
+ if(b.playerHp===0){b.status='lost';events.push({kind:'defeat'});b.log.unshift('Peren cai diante da ameaça.');}
  return {state:b,events};
 }
 /** Atomic one-time settlement, keyed by region and instance. Never writes the classic save. */

@@ -7,6 +7,8 @@ import {MURIN_BEASTS,monsterDecision,worldWeather,environmentAt,safeRetreat} fro
 import {encounterKey,defaultProfile} from './combat.js';
 import {harvestProximity} from './harvest-proximity.js';
 import {resourceKind} from './ecology.js';
+import {installBestiaryArt} from './bestiary-art.js';
+import {REGIONAL_BESTIARY} from './bestiary.js';
 import {trailOrientation} from './trail-orientation.js';
 import {RETREAT_GRACE_MS,tickRetreatGrace,retreatGraceActive} from './retreat-grace.js';
 import {sneakActive,travelSpeed} from './stealth.js';
@@ -52,7 +54,7 @@ export class ExplorationScene extends Phaser.Scene {
     this.registry.set('retreatGrace',0);
     if(!validExit(this.world))throw new Error('Expedição sem caminho até saída');
     const world=this.world; this.registry.set('worldValid',true);
-    installRegionTextures(this,world.region);installEcologyTextures(this);
+    installRegionTextures(this,world.region);installEcologyTextures(this);installBestiaryArt(this);
     this.cameras.main.setBounds(0,0,WIDTH*TILE,HEIGHT*TILE);
     this.physics.world.setBounds(0,0,WIDTH*TILE,HEIGHT*TILE);
     const terrain=this.add.group();
@@ -162,7 +164,7 @@ export class ExplorationScene extends Phaser.Scene {
       const spr=this.physics.add.sprite(monster.x,monster.y,monster.type,0);
       spr.setCollideWorldBounds(true).setSize(25,18).setOffset(20,38).setMaxVelocity(95);
       spr.setDepth(spr.y+28);
-      if(this.world.regionId!=='murin')spr.setTint(Number.parseInt(this.world.region.colors[6].slice(1),16));
+      if(this.world.regionId!=='murin'&&!REGIONAL_BESTIARY[monster.type])spr.setTint(Number.parseInt(this.world.region.colors[6].slice(1),16));
       this.physics.add.collider(spr,colliders);this.physics.add.collider(spr,blockers);
       for(const [ai,act] of ['idle','walk','alert','attack','hurt','retreat','death'].entries()){
         const key=`${monster.type}-${act}`;
@@ -235,6 +237,7 @@ export class ExplorationScene extends Phaser.Scene {
     if(!beast||this.scene.isActive('BattleScene'))return false;
     this.registry.set('encounter',null);
     const key=encounterKey(this.world.seed,beast.instanceId);
+    const bridge=this.registry.get('progressBridge');if(bridge)this.registry.set('combatProfile',bridge.combatProfile());
     this.scene.launch('BattleScene',{beast:{type:beast.type,name:beast.name,instanceId:beast.instanceId},key});
     return true;
   }

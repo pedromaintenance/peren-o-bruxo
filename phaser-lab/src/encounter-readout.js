@@ -4,12 +4,13 @@
  * buffs, mutation, save access, or changes to monsterDecision().
  */
 import {MURIN_BEASTS} from './encounters.js';
+import {REGIONAL_BESTIARY} from './bestiary.js';
 import {maxHp,maxMp} from './combat.js';
 const behaviorNames=Object.freeze({
- sentinela:'Sentinela',esporo:'Errante de esporos',cacador:'Caçador'
+ sentinela:'Sentinela',esporo:'Errante de esporos',cacador:'Caçador',territorial:'Territorial',emboscada:'Emboscador'
 });
 export function encounterReadout(info={},profile={}){
- const beast=MURIN_BEASTS.find(m=>m.id===info?.type);
+ const beast=REGIONAL_BESTIARY[info?.type]||MURIN_BEASTS.find(m=>m.id===info?.type);
  const behavior=beast?.behavior||info?.behavior;
  const behaviorName=behaviorNames[behavior]||'Ameaça desconhecida';
  const sight=beast?.sight;
@@ -19,6 +20,7 @@ export function encounterReadout(info={},profile={}){
  const pace=Number.isFinite(beast?.speed)?
   (beast.speed>=70?'movimento veloz':beast.speed<=40?'movimento lento':'movimento cadenciado'):
   'movimento desconhecido';
+ const names={physical:'físico',fire:'fogo',ice:'gelo',arcane:'arcano'};
  const level=Number.isFinite(profile?.level)&&profile.level>0?Math.floor(profile.level):1;
  const hpMax=Number.isFinite(profile?.playerMaxHp)&&profile.playerMaxHp>0?Math.floor(profile.playerMaxHp):maxHp(level);
  const mpMax=Number.isFinite(profile?.playerMaxMp)&&profile.playerMaxMp>0?Math.floor(profile.playerMaxMp):maxMp(level);
@@ -30,7 +32,7 @@ export function encounterReadout(info={},profile={}){
  const state=hp/hpMax<=.35?'danger':hp/hpMax<=.65?'warning':'neutral';
  return {
   behavior:`${behaviorName} · ${sightText} · ${pace}`,
-  tactic:'Cobertura e neblina dificultam a percepção; correr facilita a detecção.',
+  tactic:REGIONAL_BESTIARY[info?.type]?`Resistência: ${names[beast.resist]||'nenhuma'} · Fraqueza: ${names[beast.weak]||'nenhuma'} · Defenda-se de ${beast.special} quando anunciado.`:'Cobertura e neblina dificultam a percepção; correr facilita a detecção.',
   vitality,state,
   supplies:`PV ${hp}/${hpMax} · PM ${mp}/${mpMax} · Poções ${potions}`
  };

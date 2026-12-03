@@ -77,13 +77,19 @@ function targetNear(world,beast,step){
 }
 // Returns intention, never awards experience or kills. The combat transaction belongs to M1c.
 export function monsterDecision(world,monster,player,dt,{sprint=false,sneak=false,noise=false,weather='sereno',time=0}={}){
-  const detected=canDetect(world,monster,player,{sprint,sneak,weather});
   const distance=dist(monster,player);
+  const territory=monster.behavior==='territorial',ambush=monster.behavior==='emboscada';
+  const home={x:(monster.spawn.x+.5)*TILE,y:(monster.spawn.y+.5)*TILE};
+  const withinTerritory=!territory||dist(player,home)<=TILE*6;
+  const withinAmbush=!ambush||distance<=TILE*3||monster.state==='perseguicao';
+  const detected=withinTerritory&&withinAmbush&&canDetect(world,monster,player,{sprint,sneak,weather});
   // Noise can invite an investigation without visual detection.
   // Only the M1h-F scene supplies noise; old AI calls retain defaults.
-  const heard=!detected&&canHearFootsteps(monster,player,{running:noise});
+  const heard=withinTerritory&&!detected&&canHearFootsteps(monster,player,{running:noise});
   const next={...monster,cooldown:Math.max(0,(monster.cooldown||0)-dt)};
   if(next.cooldown>0){next.state='retirada';next.target={x:(monster.spawn.x+.5)*TILE,y:(monster.spawn.y+.5)*TILE};return {next,encounter:false,detected:false,heard:false};}
+  if(territory&&!withinTerritory){next.state='patrulha';next.lastSeen=null;next.target=home;return {next,encounter:false,detected:false,heard:false};}
+  if(ambush&&!detected&&!heard&&next.state==='patrulha'){next.target=home;return {next,encounter:false,detected:false,heard:false};}
   if(detected){next.state='perseguicao';next.lastSeen={x:player.x,y:player.y};next.target={...next.lastSeen};}
   else if(heard){
     next.state='investigacao';
