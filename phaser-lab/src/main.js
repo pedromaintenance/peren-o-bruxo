@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
+import {ecologySummary,resourceAction} from './ecology.js';
 import {erisianDate,WORLD_HISTORY,INITIAL_HISTORY} from './carcaca-time.js';
 import {survivalSummary} from './survival.js';
 import {lightForClock,regionEpochState,worldChronicleSnapshot,historicalNotice} from './world-epoch.js';
@@ -180,7 +181,7 @@ regionSelect.value=regionFromSeed(seed).id;
 function regionHint(){
  const region=REGION_BY_ID[regionSelect.value];
  const era=region?regionEpochState(region.id,bridge.clock,bridge.historicalFlags):null;
- $('regionSummary').textContent=region?`${region.subtitle} · Assentamento: ${catalogs.cidadesById[region.city]?.nome||region.city} · nível de ameaça ${region.danger}${era?.invaded?' · ⚠ INVASÃO DEMONÍACA APÓS 983 EC':''}`:'Região desconhecida';
+ $('regionSummary').textContent=region?`${region.subtitle} · Assentamento: ${catalogs.cidadesById[region.city]?.nome||region.city} · nível de ameaça ${region.danger}${era?.invaded?' · ⚠ INVASÃO DEMONÍACA APÓS 983 EC':''} · Recursos: ${ecologySummary(region.id)}${bridge.routeInfo(region.id)?' · Rota conhecida':''}`:'Região desconhecida';
 }
 regionSelect.addEventListener('change',regionHint);regionHint();
 app.registry.set('combatProfile',bridge.combatProfile());
@@ -268,7 +269,9 @@ function updateHud(){
     if(hint.dataset.signature!==signature){
       hint.dataset.signature=signature;
       hint.hidden=!node;
-      hint.textContent=node?`❧ Ao alcance: ${node.name} · ${node.count}×`:'';
+      const world=app.scene.getScene('ExplorationScene')?.world,source=world?.nodes.find(n=>n.id===node?.nodeId),action=source?resourceAction(source,world):null;
+      hint.textContent=node?`${action?.icon||'❧'} ${action?.label||'Colher'}: ${node.name} · ${node.count}× · ${action?.minutes||12} min`:'';
+      button.textContent=action?`${action.icon} ${action.label.toUpperCase()}`:'❧ COLETAR';
       button.dataset.ready=node?'true':'false';
       button.setAttribute('aria-label',node?`Colher ${node.name}, ${node.count} unidades`:'Colher ingrediente');
       button.title=node?`${node.name} ao alcance — E / Espaço / toque / Xbox A ou X`:'Aproxime-se de um recurso para colher';
@@ -356,9 +359,10 @@ function hub(show){$('hub').hidden=!show;$('controls').hidden=show;if(show){app.
 $('returnBtn').addEventListener('click',()=>hub(true));
 $('goForest').addEventListener('click',()=>hub(false));
 let regionNonce=0;
-function enterRegion(regionId){
- const nextSeed=expeditionSeed(regionId,`${Date.now().toString(36)}-${(regionNonce++).toString(36)}`);
- bridge.execute({type:'selectRegion',regionId,seed:nextSeed});
+function enterRegion(regionId,renew=false){
+ const candidate=expeditionSeed(regionId,`${Date.now().toString(36)}-${(regionNonce++).toString(36)}`);
+ const tx=bridge.execute({type:'selectRegion',regionId,seed:candidate,renew});
+ const nextSeed=tx.result.seed;
  if(bridge.state.survival.alive===false){renderHub();updateHud();return;}
  app.registry.set('seed',nextSeed);app.registry.set('atExit',false);
  app.registry.set('combatProfile',bridge.combatProfile());
@@ -368,7 +372,7 @@ function enterRegion(regionId){
  renderHub();hub(false);updateHud();
 }
 $('travelRegion').addEventListener('click',()=>{try{enterRegion(regionSelect.value)}catch(err){notifyProgressError(err)}});
-$('resetForest').addEventListener('click',()=>{try{enterRegion(regionFromSeed(app.registry.get('seed')).id)}catch(err){notifyProgressError(err)}});
+$('resetForest').addEventListener('click',()=>{try{enterRegion(regionFromSeed(app.registry.get('seed')).id,true)}catch(err){notifyProgressError(err)}});
 // M1b encounter preview: no battle calculation and no mutation of classic saves.
 const beastLore={
  'mob-galho-infectado':'Galhos profanados se movem quando a mata percebe intrusos. A cobertura densa reduz sua percepção.',
@@ -760,6 +764,10 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  $('hubCityKicker').textContent=city.regiao+' · Mercadores e oficinas';
  $('hubServicesRegion').textContent=city.nome+' · Serviços';
  $('goForestRegion').textContent=region.name;
+ const route=bridge.routeInfo(region.id),remaining=route?.remaining||0;
+ $('resetForest').disabled=remaining>0;
+ $('resetForest').textContent=remaining>0?'Nova rota em '+Math.ceil(remaining/60)+' h':'Buscar nova rota nesta região';
+ regionHint();
  $('hubStoryTitle').textContent=region.name;
  const era=regionEpochState(region.id,bridge.clock,bridge.historicalFlags);
  $('hubStoryBody').textContent=region.subtitle+'. Explore a região, recolha ingredientes, enfrente ameaças e retorne para negociar ou fabricar.'+(era.invaded?' '+era.subtitle:'');

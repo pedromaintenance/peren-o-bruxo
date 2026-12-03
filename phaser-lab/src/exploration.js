@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import {nearestResource,validExit,TILE,WIDTH,HEIGHT} from './world.js';
 import {buildExpedition,spawnRegionalCreatures} from './regions.js';
-import {installRegionTextures,regionGroundKey,regionObstacleKey} from './region-art.js';
+import {installRegionTextures,installEcologyTextures,regionGroundKey,regionObstacleKey} from './region-art.js';
 import {lightForClock,regionEpochState,abyssRiftTiles} from './world-epoch.js';
 import {MURIN_BEASTS,monsterDecision,worldWeather,environmentAt,safeRetreat} from './encounters.js';
 import {encounterKey,defaultProfile} from './combat.js';
 import {harvestProximity} from './harvest-proximity.js';
+import {resourceKind} from './ecology.js';
 import {trailOrientation} from './trail-orientation.js';
 import {RETREAT_GRACE_MS,tickRetreatGrace,retreatGraceActive} from './retreat-grace.js';
 import {sneakActive,travelSpeed} from './stealth.js';
@@ -51,7 +52,7 @@ export class ExplorationScene extends Phaser.Scene {
     this.registry.set('retreatGrace',0);
     if(!validExit(this.world))throw new Error('Expedição sem caminho até saída');
     const world=this.world; this.registry.set('worldValid',true);
-    installRegionTextures(this,world.region);
+    installRegionTextures(this,world.region);installEcologyTextures(this);
     this.cameras.main.setBounds(0,0,WIDTH*TILE,HEIGHT*TILE);
     this.physics.world.setBounds(0,0,WIDTH*TILE,HEIGHT*TILE);
     const terrain=this.add.group();
@@ -81,7 +82,7 @@ export class ExplorationScene extends Phaser.Scene {
       obj.body.setSize(TILE,TILE);obj.refreshBody();
     }
     this.resources=new Map();
-    for(const node of world.nodes){if(this.collected.has(node.id))continue;const s=this.add.image((node.x+.5)*TILE,(node.y+.5)*TILE,node.sprite).setDepth(node.y*TILE+16);this.resources.set(node.id,s)}
+    for(const node of world.nodes){if(this.collected.has(node.id))continue;const kind=resourceKind(node,world),texture=['herb','mushroom'].includes(kind)?node.sprite:'eco-'+kind;const s=this.add.image((node.x+.5)*TILE,(node.y+.5)*TILE,texture).setDepth(node.y*TILE+16);this.resources.set(node.id,s)}
     const ex=world.exit;const marker=this.add.image((ex.x+.5)*TILE,(ex.y+.5)*TILE,'exit').setDepth(ex.y*TILE+15);
     this.tweens.add({targets:marker,alpha:.55,duration:850,yoyo:true,repeat:-1});
     this.animsForPeren();
@@ -298,7 +299,7 @@ export class ExplorationScene extends Phaser.Scene {
   collect(){
     if(this.isGathering)return;
     const n=nearestResource(this.world,this.player.x,this.player.y,this.collected);
-    if(!n){this.registry.set('status','Aproxime-se de uma planta ou cogumelo.');return}
+    if(!n){this.registry.set('status','Aproxime-se de um recurso do terreno.');return}
     this.isGathering=true;this.player.setVelocity(0,0);this.playState('gather');
     this.player.once(Phaser.Animations.Events.ANIMATION_COMPLETE,()=>{
       if(this.collected.has(n.id)){this.isGathering=false;return}

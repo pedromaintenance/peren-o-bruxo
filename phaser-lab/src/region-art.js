@@ -82,6 +82,19 @@ function monument(g,kind,region){
   g.lineStyle(2,bright,.45).lineBetween(9,46,16,30);
  }
 }
+export function installEcologyTextures(scene){
+ for(const kind of ['trace','catch','fish','ore','crystal','stone','salt','wood']){
+  const id='eco-'+kind;if(scene.textures.exists(id))continue;
+  const g=scene.make.graphics({x:0,y:0},false);
+  g.fillStyle(0x09151d,.35).fillEllipse(16,24,26,9);
+  if(kind==='fish'||kind==='catch'){g.lineStyle(2,0x80d3d8,.95).strokeEllipse(16,23,24,8);g.fillStyle(0xb5d7df,1).fillEllipse(15,15,13,7).fillTriangle(20,15,27,9,27,20);}
+  else if(kind==='wood'){g.fillStyle(0x705338,1).fillRoundedRect(4,12,24,10,3);g.fillStyle(0xc39b61,1).fillEllipse(7,17,8,10);g.lineStyle(1,0x594027,1).strokeEllipse(7,17,4,6);}
+  else if(kind==='trace'){g.fillStyle(0xb5a587,1).fillCircle(12,18,6);g.fillStyle(0xe2cbb1,1).fillRect(12,10,10,5).fillCircle(24,12,3);}
+  else if(kind==='salt'){g.fillStyle(0xe9d9bc,1).fillTriangle(4,24,15,10,28,24).fillTriangle(8,14,12,7,17,14);}
+  else {const color=kind==='crystal'?0x80d1e4:kind==='ore'?0xb8a17a:0x9e9e94;g.fillStyle(0x545961,1).fillTriangle(3,24,12,8,24,24).fillTriangle(13,24,23,10,30,24);g.fillStyle(color,1).fillTriangle(8,20,14,10,19,21).fillTriangle(20,20,24,13,28,22);}
+  g.generateTexture(id,32,32);g.destroy();
+ }
+}
 export function installRegionTextures(scene,region){
  if(region.id==='murin')return;
  for(let tile=0;tile<8;tile++){

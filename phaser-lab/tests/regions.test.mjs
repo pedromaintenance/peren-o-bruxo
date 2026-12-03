@@ -36,7 +36,7 @@ for(const region of REGIONS){
    const reachable=reachableCells(a);
    for(const n of a.nodes){
     assert.ok(reachable.has(n.x+','+n.y),'Ingrediente inacessível '+seed+': '+n.id);
-    assert.ok(region.resources.some(i=>i.id===n.itemId)||region.id==='murin');
+    assert.ok(region.resources.some(i=>i.id===n.itemId)||region.id==='murin'||n.id.startsWith('eco-')&&cats.itensById[n.itemId]);
     assert.ok(n.count>=1&&n.count<=3);
     assert.ok(!a.blocked.has(n.x+','+n.y));
     locationSet.add(n.itemId);
