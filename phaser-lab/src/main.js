@@ -486,6 +486,7 @@ function pollXbox(){
   if(marketplace.isOpen()){
     if(key.b||key.menu){marketplace.close();return;}
     if(key.x){marketplace.setMode(marketplace.mode==='buy'?'sell':'buy');return;}
+    if(key.lb||key.rb){marketplace.moveMerchant(key.rb?1:-1);return;}
     if(key.up)marketplace.move(-1);
     else if(key.down)marketplace.move(1);
     else if(key.left)marketplace.adjustQuantity(-1);

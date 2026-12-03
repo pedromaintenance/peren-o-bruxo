@@ -1,9 +1,9 @@
 /**
- * M1g-D — Portomonte marketplace presentation layer.
- * Stock is the existing *city supplies* of the Phaser hub, not invented stock
- * tied to an NPC. Merchant identities/descriptions come from cidades.json.
+ * Regional marketplace. Merchant identities come from cidades.json;
+ * experimental individual stocks and demand come from economy.js.
  */
-import {purchasePrice,salePrice,tradeQuote} from './progress.js';
+import {purchasePrice,salePrice,marketQuote} from './progress.js';
+import {merchantStockIds,merchantAccepts,stockAvailable,demandAvailable,merchantDay,preparationValue} from './economy.js';
 import {inventoryCategory,itemSymbol} from './ui-inventory.js';
 
 // Existing M1d Portomonte trading list, kept byte-for-byte by item ID.
@@ -19,13 +19,13 @@ const portrayals={
  'portomonte-jonathan-o-taberneiro':'./scenes/merchants/jonathan.svg',
  'portomonte-alina-das-conchas':'./scenes/merchants/alina.svg'
 };
-export function marketplaceViewModel(state,catalogs,{mode='buy',merchantId=null,query='',selectedId=null,quantity=1,limit=72}={}){
+export function marketplaceViewModel(state,catalogs,{mode='buy',merchantId=null,query='',selectedId=null,quantity=1,limit=72,envelope=null}={}){
+ const env=envelope||{character:state,worlds:{}};
  const city=catalogs.cidadesById[state.city];
  const merchants=city?.mercadores||[];
  const merchant=merchants.find(m=>m.id===merchantId)||merchants[0]||null;
- // Other cities have no implementation-backed city stock yet.
- const cityStock=city?.id==='portomonte'?PORTOMONTE_SUPPLIES:['ger-racoes-de-viagem'];
- const ids=mode==='buy'?cityStock:Object.keys(state.bag).filter(id=>state.bag[id]>0);
+ const cityStock=merchantStockIds(city,merchant,catalogs);
+ const ids=mode==='buy'?cityStock:Object.keys(state.bag).filter(id=>state.bag[id]>0&&(merchantAccepts(merchant,catalogs.itensById[id])||cityStock.includes(id)));
  const equipped=new Set([state.equip?.weapon,state.equip?.armor,state.equip?.relic].filter(Boolean));
  const items=ids.map(id=>{
    const item=catalogs.itensById[id];if(!item)return null;
@@ -33,8 +33,15 @@ export function marketplaceViewModel(state,catalogs,{mode='buy',merchantId=null,
    return {id,name:item.nome||id,description:item.descricao||item.descricaoCurta||'Sem descrição registrada no catálogo.',
      type:item.categoria||item.tipo||'Item',icon:itemSymbol(category),category,
      owned,equipped:equipped.has(id),price:mode==='buy'?purchasePrice(state,item,city):salePrice(state,item,city),
-     level:item.nivel??null,value:item.valor??null};
+     available:mode==='buy'?stockAvailable(env,merchant,item):demandAvailable(env,merchant,item),level:item.nivel??null,value:item.valor??null};
  }).filter(Boolean);
+ if(mode==='sell'&&merchant?.perfil==='alquimia'){
+  for(const prep of state.alchemy?.preparations||[]){
+   try{
+    items.push({id:prep.id,name:'Preparado · '+prep.effects.map(e=>e.nome||e.id).join(' + '),description:'Mistura de '+prep.ingredients.map(id=>catalogs.itensById[id]?.nome||id).join(' e ')+'. '+prep.effects.map(e=>e.nome||e.id).join(' · '),type:'Preparado alquímico',icon:'⚗',category:'consumable',owned:1,equipped:false,price:preparationValue(prep,catalogs),available:Math.max(0,8-merchantDay(env,merchant.id).preparations),isPreparation:true});
+   }catch{/* unknown legacy instance is not listed for sale */}
+  }
+ }
  const needle=fold(query.trim());
  const filtered=items.filter(item=>!needle||fold(item.name+' '+item.type+' '+item.id).includes(needle))
   .sort((a,b)=>Number(a.equipped)-Number(b.equipped)||a.name.localeCompare(b.name,'pt-BR'));
@@ -47,18 +54,14 @@ export function marketplaceViewModel(state,catalogs,{mode='buy',merchantId=null,
    else if(mode==='sell'&&selected.equipped)problem='Item equipado: não pode ser vendido.';
    else if(mode==='sell'&&count>selected.owned)problem='Quantidade maior que a disponível na bolsa.';
    else{
-     try{quote=tradeQuote(state,catalogs.itensById[selected.id],city,mode,count);}
+     try{quote=marketQuote(env,catalogs,{type:selected.isPreparation?'sellPreparation':mode,id:selected.id,quantity:count,merchantId:merchant?.id});}
      catch(err){problem=err.message;}
    }
  }
  return {city:city?.nome||state.city,merchant,merchants,portrait:portrayals[merchant?.id]||'',
   mode,gold:state.gold,items:filtered.slice(0,Math.max(1,limit)),total:filtered.length,
   selected,selectedId:selected?.id||null,quantity:count,quote,problem,
-  stockNotice:mode==='buy'?
-    (city?.id==='portomonte'
-       ?'Suprimentos comuns de Portomonte. O catálogo ainda não define estoques individuais de mercadores.'
-       :'Apenas rações comuns disponíveis. Outros estoques dependem de curadoria.'):
-    'Itens reais da mochila; equipamentos atuais não podem ser vendidos.'};
+  stockNotice:mode==='buy'?'Estoque individual · reposição a cada novo dia da Carcaça.':'O mercador compra itens de sua profissão. Demanda diária limitada; preparados são adquiridos por alquimistas.'};
 }
 const el=(doc,tag,cls,text)=>{const item=doc.createElement(tag);if(cls)item.className=cls;if(text!==undefined)item.textContent=String(text);return item;};
 const put=(doc,id,text)=>{const node=doc.getElementById(id);if(node)node.textContent=String(text??'');};
@@ -71,7 +74,7 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
  const isOpen=()=>!root.hidden;
  function render({focusItem=false}={}){
    model=marketplaceViewModel(bridge.state,catalogs,{mode,merchantId,query:search.value,
-     selectedId,quantity:Number(amount.value),limit});
+     selectedId,quantity:Number(amount.value),limit,envelope:bridge.read()});
    selectedId=model.selectedId;merchantId=model.merchant?.id||null;
    put(doc,'tradeCity',model.city);
    put(doc,'tradeGold',fmt(model.gold));
@@ -92,7 +95,7 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
      button.type='button';button.dataset.merchantId=merchant.id;
      button.setAttribute('aria-pressed',String(merchant.id===merchantId));
      if(merchant.id===merchantId)button.classList.add('is-active');
-     button.addEventListener('click',()=>{merchantId=merchant.id;render();});
+     button.addEventListener('click',()=>{merchantId=merchant.id;selectedId=null;amount.value='1';search.value='';render();});
      seller.append(button);
    }
    list.replaceChildren();
@@ -103,7 +106,7 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
      if(item.id===selectedId)button.classList.add('is-selected');
      button.append(el(doc,'span','trade-item-symbol',item.icon));
      const desc=el(doc,'span','trade-item-copy');
-     desc.append(el(doc,'strong','',item.name),el(doc,'small','',item.type+' · na bolsa: '+item.owned));
+     desc.append(el(doc,'strong','',item.name),el(doc,'small','',item.type+' · na bolsa: '+item.owned+' · '+(mode==='buy'?'estoque: ':'demanda: ')+item.available));
      button.append(desc,el(doc,'span','trade-item-cost',(mode==='buy'?'◈ ':'+◈ ')+fmt(item.price)));
      if(item.equipped&&mode==='sell')button.append(el(doc,'small','trade-equipped','Equipado'));
      button.addEventListener('click',()=>{selectedId=item.id;amount.value='1';render({focusItem:true});});
@@ -128,7 +131,7 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    confirm.textContent=busy?'Negociando…':model.quote?
      (mode==='buy'?'Comprar ':'Vender ')+model.quantity+' × '+item.name:
      'Negociação indisponível';
-   amount.max=String(mode==='sell'?(item?.owned||1):99);
+   amount.max=String(Math.max(1,Math.min(99,item?.available??1,mode==='sell'?(item?.owned||1):99)));
    amount.min='1';
    const active=list.querySelector('.is-selected');
    active?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
@@ -142,9 +145,14 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    doc.getElementById('tradeFeedback').dataset.state='';
    render();
  }
+ function moveMerchant(delta){
+   if(!isOpen()||!model?.merchants.length)return;
+   const i=model.merchants.findIndex(m=>m.id===merchantId),n=model.merchants.length;
+   merchantId=model.merchants[(i+delta+n)%n].id;selectedId=null;amount.value='1';search.value='';render();
+ }
  function adjustQuantity(delta){
    if(!isOpen())return;
-   const max=Math.min(99,mode==='sell'?(model?.selected?.owned||1):99);
+   const max=Math.max(1,Math.min(99,model?.selected?.available??1,mode==='sell'?(model?.selected?.owned||1):99));
    amount.value=String(Math.max(1,Math.min(max,Number(amount.value||1)+delta)));
    render();
  }
@@ -155,15 +163,15 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    selectedId=model.items[next].id;amount.value='1';render({focusItem:true});
  }
  function transact(){
-   const signature=mode+':'+selectedId+':'+amount.value;
+   const signature=merchantId+':'+mode+':'+selectedId+':'+amount.value;
    // Suppress only the *same* double-tap, never a distinct buy→sell operation.
    if(busy||!isOpen()||(performance.now()-lastCommittedAt<450&&signature===lastCommittedSignature))return false;
    // Recalculate against the current bridge state; never trust cached prices.
-   const fresh=marketplaceViewModel(bridge.state,catalogs,{mode,merchantId,query:search.value,selectedId,quantity:Number(amount.value),limit});
+   const fresh=marketplaceViewModel(bridge.state,catalogs,{mode,merchantId,query:search.value,selectedId,quantity:Number(amount.value),limit,envelope:bridge.read()});
    if(!fresh.selected||!fresh.quote||fresh.selected.id!==selectedId){render();return false;}
    busy=true;confirm.disabled=true;
    try{
-     const result=bridge.execute({type:mode,id:selectedId,quantity:fresh.quantity});
+     const result=bridge.execute({type:fresh.selected.isPreparation?'sellPreparation':mode,id:selectedId,quantity:fresh.quantity,merchantId:fresh.merchant.id});
      lastCommittedAt=performance.now();lastCommittedSignature=signature;
      put(doc,'tradeFeedback',(mode==='buy'?'Comprado: ':'Vendido: ')+fresh.quantity+' × '+fresh.selected.name+
        ' · '+fmt(result.result.gold)+' moedas. Progresso salvo.');
@@ -213,6 +221,6 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
      event.preventDefault();event.stopPropagation();adjustQuantity(event.key==='ArrowRight'?1:-1);
    }
  });
- return {open,close,render,isOpen,transact,move,adjustQuantity,setMode,
+ return {open,close,render,isOpen,transact,move,moveMerchant,adjustQuantity,setMode,
    get mode(){return mode},get view(){return model}};
 }
