@@ -81,3 +81,42 @@ export function discoverShared(knowledge,ids,effects){
   for(const id of ids)next[id]=[...new Set([...(next[id]||[]),...effects.map(e=>e.id)])].sort();
   return next;
 }
+
+/** Experimental 2–4 distinct types. Only actual contributors discover an effect. */
+export function resolveAlchemyMix(curadoria,ids){
+ const source=curatedItems(curadoria);
+ if(!Array.isArray(ids)||ids.length<2||ids.length>4||ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length)throw Error('Escolha de dois a quatro ingredientes distintos.');
+ const ingredientIds=[...ids].sort(),found=new Map();
+ for(const id of ingredientIds){
+  const item=source[id];if(!item||!Array.isArray(item.atributos))throw Error('Ingrediente não reconhecido pela curadoria.');
+  const seen=new Set();
+  for(const a of item.atributos){
+   if(seen.has(a.id))continue;seen.add(a.id);
+   if(!found.has(a.id))found.set(a.id,{id:a.id,nome:a.nome||a.id,familia:effectFamily(a.id),origens:[]});
+   found.get(a.id).origens.push({ingrediente:id,intensidade:a.intensidade});
+  }
+ }
+ const effects=[...found.values()].filter(e=>e.origens.length>=2).sort((a,b)=>a.id.localeCompare(b.id));
+ return {valid:effects.length>0,ingredientIds,effects};
+}
+export function classifyMix(effects){
+ const ids=new Set(effects.map(e=>e.id));
+ // Constitution A2: only these approved interactions; no candidate names.
+ const ranked=[...effects].sort((a,b)=>mixIntensity(b)-mixIntensity(a)||a.id.localeCompare(b.id));
+ const dominant=ranked[0];
+ if(!dominant)throw Error('Mistura sem efeitos.');
+ const impure=ids.has('aumentar_carisma')&&ids.has('diminuir_forca');
+ const fairy=ids.has('aumentar_carisma')&&ids.has('aumentar_ilusao');
+ return {family:impure?dominant.familia:fairy?'pocao':dominant.familia,
+  name:impure?'Impuro':fairy?'Poção da Fada':dominant.nome,
+  classification:impure?'impure':fairy?'combo':'ordinary',dominant:dominant.id};
+}
+// M2 provisional: sum of two strongest distinct sources, not a canonical formula.
+export function mixIntensity(effect){
+ return (effect.origens||[]).map(o=>Number(o.intensidade)).filter(n=>Number.isInteger(n)&&n>=1&&n<=3).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
+}
+export function discoverMix(knowledge,effects){
+ const next=Object.fromEntries(Object.entries(knowledge||{}).map(([id,arr])=>[id,[...arr]]));
+ for(const e of effects)for(const o of e.origens)next[o.ingrediente]=[...new Set([...(next[o.ingrediente]||[]),e.id])].sort();
+ return next;
+}

@@ -5,7 +5,7 @@
  */
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {SPELLS,MAGIC_BY_ID,healingAmount,STUDY_COST,STUDY_POINTS,STUDY_MINUTES,LEARN_MINUTES} from './magic.js';
-import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily} from './alchemy.js';
+import {resolveAlchemyMix,classifyMix,discoverMix,nextStudyEffect} from './alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
 import {resourceAction,routeRenewRemaining} from './ecology.js';
@@ -172,7 +172,7 @@ function checkEnvelope(raw,c){
 export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
  return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
-  playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,
+  playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,weaponId:s.equip?.weapon||null,
   potions:s.bag['ger-pocao-restauradora']||0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
 }
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
@@ -340,7 +340,7 @@ export function applyTransaction(env,command,c){
  }else if(type==='brewPair'){
   if(!c.curadoria_ingredientes||!c.cidadesById[char.city]?.estacoes?.includes('alquimia'))
    throw Error('A mistura exige uma bancada alquímica e a curadoria canônica.');
-  const mix=resolveAlchemyPair(c.curadoria_ingredientes,command.ingredients);
+  const mix=resolveAlchemyMix(c.curadoria_ingredientes,command.ingredients);
   for(const id of mix.ingredientIds)if((char.bag[id]||0)<1)throw Error('Ingredientes insuficientes.');
   // Experimentar é permitido sem estudar. O resultado vem exclusivamente
   // dos atributos canônicos, nunca de efeitos sugeridos pelo cliente/UI.
@@ -348,19 +348,18 @@ export function applyTransaction(env,command,c){
   // Consumir ingredientes e tempo, nunca ações diárias.
   char.skills.alquimia+=mix.valid?7:1;
   if(mix.valid){
-    char.alchemy.known=discoverShared(char.alchemy.known,mix.ingredientIds,mix.effects);
-    const focus=typeof command.focusEffect==='string'?mix.effects.find(e=>e.id===command.focusEffect):null;
-    const family=focus?.familia||mix.effects[0].familia;
-    const prep={id:'preparo-'+String(next.revision+1),family,
+    char.alchemy.known=discoverMix(char.alchemy.known,mix.effects);
+    const identity=classifyMix(mix.effects);
+    const prep={id:'preparo-'+String(next.revision+1),...identity,advanced:1,
       ingredients:mix.ingredientIds,effects:mix.effects,createdDay:char.day};
     char.alchemy.preparations=[...char.alchemy.preparations,prep].slice(-400);
     char.crafted++;
-    result={type,valid:true,preparation:prep,cost:{dailyActions:0,items:2}};
+    result={type,valid:true,preparation:prep,cost:{dailyActions:0,items:mix.ingredientIds.length}};
     record(char,`Preparou uma mistura de ${mix.effects.map(e=>e.nome).join(', ')}.`);
   }else{
     char.alchemy.failed++;
-    result={type,valid:false,ingredients:mix.ingredientIds,cost:{dailyActions:0,items:2}};
-    record(char,'Experimentou dois ingredientes incompatíveis; mistura fracassada.');
+    result={type,valid:false,ingredients:mix.ingredientIds,cost:{dailyActions:0,items:mix.ingredientIds.length}};
+    record(char,'Experimentou ingredientes sem efeito compartilhado; mistura fracassada.');
   }
  }else if(type==='craft'){
   const rec=c.receitasById[command.id];if(!craftable(char,rec,c))throw Error('Faltam materiais, oficina ou proficiência.');

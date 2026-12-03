@@ -24,6 +24,14 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   const initialKnowledge=Object.values(bridge.state.alchemy?.known||{}).some(v=>Array.isArray(v)&&v.length);
   let family='pocao',effectId=null,mode=initialKnowledge?'known':'free',idA='',idB='',lastResult=null,busy=false;
   let visible=false,legacyMode=false;
+  const extras=[3,4].map(n=>{
+    const label=node(doc,'label','alchemy-extra','Ingrediente '+n+' (opcional)');
+    const select=node(doc,'select','ui-select');select.id='alchemyExtra'+n;
+    select.setAttribute('aria-label','Ingrediente '+n+' opcional');label.append(select);
+    elements.alchemyB.parentElement.after(label);
+    select.addEventListener('change',()=>render());return select;
+  });
+  const selectedIds=()=>[idA,idB,...extras.map(e=>e.value)].filter(Boolean);
   const isVisible=()=>visible;
   const isDynamic=()=>visible&&!legacyMode;
   const feedback=(message,state='')=>{
@@ -42,7 +50,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     const allowed=new Set(options.map(o=>o.id));
     if(!allowed.has(idA))idA='';
     if(!allowed.has(idB)||idB===idA)idB='';
-    for(const [select,selected] of [[a,idA],[b,idB]]){
+    for(const [select,selected] of [[a,idA],[b,idB],...extras.map(e=>[e,e.value])]){
       select.replaceChildren(node(doc,'option','','Selecione um ingrediente'));
       select.firstChild.value='';
       for(const o of options){
@@ -93,7 +101,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     if(!rows.length)box.append(node(doc,'p','alchemy-muted','Nenhuma mistura produzida nesta jornada.'));
     for(const p of rows){
       const card=node(doc,'div','alchemy-created-row');
-      card.append(node(doc,'strong','',p.effects.map(e=>e.nome).join(' · ')),
+      card.append(node(doc,'strong','',(p.name?p.name+' — ':'')+p.effects.map(e=>e.nome).join(' · ')),
         node(doc,'small','',p.ingredients.map(id=>data.itens[id]?.nome||id).join(' + ')));
       box.append(card);
     }
@@ -113,11 +121,11 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     elements.alchemyFreeMode.classList.toggle('is-active',!modeKnown);
     set(doc,'alchemyTarget',modeKnown?selected?.name||'Escolha um efeito descoberto':'Experiência sem receita conhecida');
     set(doc,'alchemyModeDescription',modeKnown?
-      'Escolha duas fontes conhecidas deste efeito. As outras propriedades compartilhadas também surgirão.':
-      'Combine quaisquer dois ingredientes. Os efeitos permanecem ocultos até a tentativa.');
+      'Escolha duas fontes conhecidas deste efeito e até duas adicionais. As outras propriedades compartilhadas também surgirão.':
+      'Combine de dois a quatro ingredientes distintos. Os efeitos permanecem ocultos até a tentativa.');
     const options=choices();
     syncSelectors(options);
-    const enabled=s.survival?.alive!==false&&!busy&&Boolean(idA&&idB&&idA!==idB);
+    const enabled=s.survival?.alive!==false&&!busy&&Boolean(idA&&idB&&new Set(selectedIds()).size===selectedIds().length);
     elements.alchemyBrew.disabled=!enabled;
     elements.alchemyBrew.textContent=busy?'Preparando...':modeKnown?'⚗ Produzir preparação':'✧ Experimentar mistura';
     const studyIngredient=idA&&data.itens[idA];
@@ -159,7 +167,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     busy=true;try{
       const tx=bridge.execute(command);
       lastResult=tx.result;
-      idA='';idB='';
+      idA='';idB='';extras.forEach(e=>e.value='');
       feedback(tx.result.valid===false?
         'Experimento fracassou. Ingredientes e ação consumidos; nenhuma propriedade ativada.':
         command.type==='studyIngredient'?'Estudo concluído: '+tx.result.effect.nome+'.':
@@ -183,6 +191,6 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   elements.alchemyFreeMode.addEventListener('click',()=>{mode='free';idA='';idB='';render();});
   elements.alchemyStudy.addEventListener('click',()=>{if(idA)execute({type:'studyIngredient',id:idA})});
   elements.alchemyBrew.addEventListener('click',()=>{if(idA&&idB&&idA!==idB)
-    execute({type:'brewPair',ingredients:[idA,idB],focusEffect:mode==='known'?effectId:null})});
+    execute({type:'brewPair',ingredients:selectedIds(),focusEffect:mode==='known'?effectId:null})});
   return {show,render,isVisible,isDynamic};
 }

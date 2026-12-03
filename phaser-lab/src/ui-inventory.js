@@ -49,7 +49,7 @@ export function inventoryViewModel(state,catalogs,{category='all',query='',selec
   // As instâncias de bancada não ficam em bag[]; são itens reais de alchemy.preparations.
   // Rótulos públicos deliberadamente não revelam propriedades desconhecidas.
   const preparations=(state.alchemy?.preparations||[]).map((prep,i)=>({
-    id:prep.id,amount:1,category:'consumable',name:'Preparo alquímico '+(i+1),
+    id:prep.id,amount:1,category:'consumable',name:prep.name||'Preparo alquímico '+(i+1),
     description:'Frasco produzido por Peren. A aplicação depende de regras já disponíveis na pré-alfa.',
     type:'Preparado da bancada',value:null,level:null,attack:null,defense:null,
     symbol:'⚗',equipped:false,zone:null,isPreparation:true

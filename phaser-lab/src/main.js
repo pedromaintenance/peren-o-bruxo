@@ -568,7 +568,7 @@ function updateBattleHint(action,state=app.registry.get('battleState')){
  const target=$('battleCommandHint');
  battleHintAction=action;
  if(action==='prepared'){
-  target.textContent=prepSelect.value?'Use o preparado selecionado. Esta versão aplica somente restauração imediata de PV/PM.':'Crie um preparado na bancada alquímica e selecione-o para testar em combate.';
+  target.textContent=prepSelect.value?'Use o preparado selecionado. Poções, venenos de arma e paralisia têm vias experimentais; misturas sem execução integral são bloqueadas.':'Crie um preparado na bancada alquímica e selecione-o para testar em combate.';
   target.dataset.status=prepSelect.value?'ready':'unavailable';
   return;
  }
