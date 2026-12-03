@@ -112,3 +112,10 @@ Nenhum desses pontos foi implementado neste ciclo. Esta lista é uma **fila de d
 - [Parecer dos 135 equipamentos](parecer-equipamentos-phb-135-v1.md) e [matriz individual](../data/auditoria-equipamentos-phb-135-v1.json): 37 armas, 98 utilitários, 0 receitas como produto ou insumo; oito decisões EQP-01 a EQP-08 não homologadas.
 - Tabelas do PHB confrontadas (PDF 152–153; impressas 151–152). Pá omitida pelo filtro de comprimento; sete armas com munições candidatas; ataque derivado do preço; 98 utilitários sem ação normal de uso/equipar no clássico. Projeção do dia 1: 8 armas e 2 utilitários distintos no sortimento. Não equivale a teste de jogo.
 - Nenhum catálogo jogável, save, fórmula, ID, engine ou cânone foi alterado. Próximo: dossiê consolidado de decisões P0 e handoff de mecânicas, com critérios de teste.
+
+
+## Oitavo aprofundamento — Dossiê geral de decisões (03/12/2026)
+
+- [Dossiê transversal](dossie-geral-decisoes-curatoriais-v1.md) e [backlog estruturado](../data/dossie-decisoes-curatoriais-v1.json): 54 decisões em 13 pacotes, 14 CRAFT-D indexados, dependências e critérios de aceite. Nenhuma nova decisão homologada.
+- Baseline revalidado: 2.785 itens, 2.316 receitas, 111 ingredientes, 53 efeitos, 102 requisitos inválidos, zero referências quebradas. S1 prevalece: compatibilidade histórica de pré-alfa dispensada, integridade da partida atual obrigatória.
+- Próximo: DG-01, correção experimental isolada dos 102 requisitos zero, preservando 11 positivos e IDs; Pá em patch separado. Nenhum runtime ou catálogo ativo modificado.

@@ -1,0 +1,817 @@
+{
+  "schema": "peren.dossie_decisoes_curatoriais.v1",
+  "data": "2026-12-03",
+  "base_commit": "f98b8c189164169fecc1b82937d768ed28ef6326",
+  "estado": "handoff_documental_nao_homologacao",
+  "fontes": [
+    {
+      "path": "docs/parecer-forja-cadeia-produtiva-equipamentos-v1.md",
+      "blob_sha": "8da6d3a53a63fdaccb2fb1b0b112b0cc8f9ecd06"
+    },
+    {
+      "path": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "blob_sha": "399b2d599bcdba761b53dddacd4e5bccfbfe4047"
+    },
+    {
+      "path": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "blob_sha": "37de361e117594374f3df6362812d4a49d601709"
+    },
+    {
+      "path": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "blob_sha": "eb340ec6f10126435830d0dec7493933cdddeadd"
+    },
+    {
+      "path": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "blob_sha": "5cdd58179f73f6d256463b6f4f727bd40bda42aa"
+    },
+    {
+      "path": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "blob_sha": "0ab6a99009b59c46a4035cdfd396e497e36cc0f4"
+    },
+    {
+      "path": "docs/parecer-equipamentos-phb-135-v1.md",
+      "blob_sha": "e44952ce80be823fc767828812536d3012cabefc"
+    },
+    {
+      "path": "docs/estado-curadoria-crafting-geral.md",
+      "blob_sha": "91feee9121e1d49c10f3b614fb9c52f53b6da54a"
+    },
+    {
+      "path": "data/itens.json",
+      "blob_sha": "e549607c26fa131fc742ce0b1a4b41e63f8a3488"
+    },
+    {
+      "path": "data/receitas.json",
+      "blob_sha": "cbc1bfba78e6e4828b6fc3daa986c7b5f614c172"
+    },
+    {
+      "path": "data/curadoria_ingredientes.json",
+      "blob_sha": "57cf86f623ecabb4c30eb3a052384d627b615aa8"
+    },
+    {
+      "path": "docs/constituicao-design-v1.md",
+      "blob_sha": "cc42285425b4edff5666a0e59f2e7b7289f06f6b"
+    },
+    {
+      "path": "docs/roadmap-crafting-mecanicas-menus.md",
+      "blob_sha": "19be39c6e0e05855bab86bc2273990689ec9d358"
+    },
+    {
+      "path": "docs/pacote-pendencias-editoriais-ingredientes.md",
+      "blob_sha": "b87c7ca325aa45327210953fdce753c195dea99a"
+    },
+    {
+      "path": "docs/parecer-editorial-sinergias-8-candidatos.md",
+      "blob_sha": "8aefbdd693d8fd1697fc30a45fe1e6dbf7be2651"
+    },
+    {
+      "path": "docs/fechamento-primeira-passagem-territorial-ingredientes.md",
+      "blob_sha": "e6f770c2d0a67628cb7e63653abc931e30122ff5"
+    },
+    {
+      "path": "docs/taxonomia-53-efeitos-alquimicos-v1.md",
+      "blob_sha": "0e48dce88cdd8588e6ff3b5589835f759a5966dc"
+    },
+    {
+      "path": "docs/plano-alquimia-gameplay-v1.md",
+      "blob_sha": "caaf6ca7606d8bb73d29a0f5505fd569d24d74af"
+    },
+    {
+      "path": "docs/qa-crafting-compilado-2026-11-10.md",
+      "blob_sha": "53a1ed5a60ae50a28a3f4b18c733d07688280a7b"
+    },
+    {
+      "path": "data/catalogo-combos-alquimicos.json",
+      "blob_sha": "86c7627c3db22da4cf8a6b65a48928d5e0552a7b"
+    },
+    {
+      "path": "prealfa/VERSION.txt",
+      "blob_sha": "8486db10df63698851a76622e8dbfe25bd784279"
+    },
+    {
+      "path": "prealfa/index.html",
+      "blob_sha": "14c0356adac4dd923f21305393bcf3bb80f136fe"
+    }
+  ],
+  "baseline": {
+    "itens": 2785,
+    "receitas": 2316,
+    "por_estacao": {
+      "alquimia": 1744,
+      "forja": 89,
+      "joalheria": 14,
+      "curtume": 20,
+      "cozinha": 16,
+      "escrita": 320,
+      "encantamento": 113
+    },
+    "ingredientes": 111,
+    "efeitos": 53,
+    "efeitos_isolados": 0,
+    "receitas_requisito_invalido": 102,
+    "referencias_quebradas": 0,
+    "phb": 135
+  },
+  "prealfa": {
+    "source_commit": "179aea81fcef4072e66a9573edf65b9fee7d609d",
+    "bundle": "./assets/game-EO8bYIYX.js",
+    "estado": "identificação estática, não teste"
+  },
+  "precedencia": [
+    "Constituição A2 prevalece: Impuro por incompatibilidade aprovada, depois sinergia aprovada, depois efeito dominante; preservar todos efeitos",
+    "S1 dispensa compatibilidade histórica da pré-alfa, não integridade da partida atual",
+    "Nenhuma decisão nova homologada"
+  ],
+  "decisoes_originais": [
+    {
+      "id": "FOR-01",
+      "tema": "Qual papel real dos cinco lingotes?",
+      "enunciado": "Não criar ciclo de fabricação infinito; confirmar IDs, conversões, saves, custos e disponibilidades",
+      "fonte": "docs/parecer-forja-cadeia-produtiva-equipamentos-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "FOR-02",
+      "tema": "Qual é a estrutura de slots?",
+      "enunciado": "Migrar save antigo com armor/weapon/relic intactos e testar todas as 12 formas",
+      "fonte": "docs/parecer-forja-cadeia-produtiva-equipamentos-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "FOR-03",
+      "tema": "Atributos e desempenho físico",
+      "enunciado": "Confirmar aplicação de `ataque`, `defesa`, `peso` e `nivel`; não descrever bônus que não atuam",
+      "fonte": "docs/parecer-forja-cadeia-produtiva-equipamentos-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "FOR-04",
+      "tema": "Nome Ferrugem e Ouro Rúnico",
+      "enunciado": "Documentar se são acabamento, liga, história cultural ou operação separada",
+      "fonte": "docs/parecer-forja-cadeia-produtiva-equipamentos-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "FOR-05",
+      "tema": "Osso de Golzdov e Escama de Dragão",
+      "enunciado": "Validar fonte, método e impacto social sem inventar loot nem produzir pessoas como recurso",
+      "fonte": "docs/parecer-forja-cadeia-produtiva-equipamentos-v1.md",
+      "pacote": "DG-10"
+    },
+    {
+      "id": "FOR-06",
+      "tema": "Economia e trabalho",
+      "enunciado": "Testar compra, coleta, refino, fabricação, venda, XP e tempo em cada cidade com estoques e mercado reais",
+      "fonte": "docs/parecer-forja-cadeia-produtiva-equipamentos-v1.md",
+      "pacote": "DG-11"
+    },
+    {
+      "id": "JOI-01",
+      "tema": "slots e beneficios",
+      "enunciado": "Anéis e colares usam relic, concedem ataque/defesa por nivel e competem com relíquias; defesa própria não é aplicada.",
+      "fonte": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "JOI-02",
+      "tema": "magia",
+      "enunciado": "Joia fisica sem encantamento ativado age como relíquia que projeta magia arcana.",
+      "fonte": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "JOI-03",
+      "tema": "gemas e lapidacao",
+      "enunciado": "Seis gemas específicas não entram em nenhuma receita; todas joias usam Pó de Gema.",
+      "fonte": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "JOI-04",
+      "tema": "lingotes",
+      "enunciado": "10 joias de cinco linhagens usam minério bruto, sem lingote intermediário.",
+      "fonte": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "JOI-05",
+      "tema": "formas",
+      "enunciado": "Pares Anel/Colar são indistinguíveis em requisitos/atributos, variando apenas nome, ID e tipo.",
+      "fonte": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "JOI-06",
+      "tema": "mercados e trabalho",
+      "enunciado": "Joias não entram nas cotas de mercador como categoria acessorio; duas oficinas oferecem tutores, mas fabricar exige nivel >=12.",
+      "fonte": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "pacote": "DG-11"
+    },
+    {
+      "id": "JOI-07",
+      "tema": "lore e procedencia",
+      "enunciado": "Gemas Lunar, Sangue, Floresta, Solar e Joias de Osso/Escama não possuem habitats/fornecimento homologados.",
+      "fonte": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "pacote": "DG-10"
+    },
+    {
+      "id": "JOI-08",
+      "tema": "economia",
+      "enunciado": "Nos dois polos de Joalheria, todos os 14 produtos têm saldo negativo sob compra hipotética de materiais no mercado e venda do produto.",
+      "fonte": "docs/parecer-joalheria-14-gemas-slots-mercados-v1.md",
+      "pacote": "DG-11"
+    },
+    {
+      "id": "CUR-01",
+      "tema": "funcao bolsas",
+      "enunciado": "Qual função de coleta, transporte ou organização devem conceder as quatro Bolsas de Coleta?",
+      "fonte": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "pacote": "DG-05"
+    },
+    {
+      "id": "CUR-02",
+      "tema": "processos",
+      "enunciado": "Curtume cobre apenas tratamento do couro ou também tecelagem, corte e costura?",
+      "fonte": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "CUR-03",
+      "tema": "materiais",
+      "enunciado": "De onde vêm couro curtido, linho de Deméter e linha de seda; quais etapas antecedem o tecido?",
+      "fonte": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "pacote": "DG-10"
+    },
+    {
+      "id": "CUR-04",
+      "tema": "fibra yokai",
+      "enunciado": "O nome Fibra de Aranha Yokai designa criatura, povo, técnica ou mercadoria de procedência mista?",
+      "fonte": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "pacote": "DG-10"
+    },
+    {
+      "id": "CUR-05",
+      "tema": "slots roupa",
+      "enunciado": "Como equipar traje, capuz, manto e braçadeiras sem substituir todas as demais armaduras?",
+      "fonte": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "CUR-06",
+      "tema": "atributos roupa",
+      "enunciado": "Qual a função distinta de forma, material e qualidade?",
+      "fonte": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "CUR-07",
+      "tema": "economia",
+      "enunciado": "Como valorar trabalho, ferramentas, tratamento e produção profissional sem arbitrar preço a partir do valor cadastral?",
+      "fonte": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "pacote": "DG-11"
+    },
+    {
+      "id": "CUR-08",
+      "tema": "identidade e social",
+      "enunciado": "Que bens atendem sobrevivência, abrigo, proteção e acessibilidade de corpos distintos na Carcaça?",
+      "fonte": "docs/parecer-curtume-20-materiais-bolsas-e-slots-v1.md",
+      "pacote": "DG-05"
+    },
+    {
+      "id": "COZ-01",
+      "tema": "consumo e sobrevivencia",
+      "enunciado": "Alimentação deve reduzir fadiga, sustentar viagem, prover saciedade ou continuar como cura simples?",
+      "fonte": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "pacote": "DG-05"
+    },
+    {
+      "id": "COZ-02",
+      "tema": "coerencia de ingredientes",
+      "enunciado": "Como resolver Guisado de Caatinga, Prato dos Anões e Ensopado de Algas sem apagar IDs antigos?",
+      "fonte": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "pacote": "DG-07"
+    },
+    {
+      "id": "COZ-03",
+      "tema": "seguranca alimentar ficcional",
+      "enunciado": "Como tratar Sal do Sangue, Cogumelo de Raiz e Uvas de Jasmim, cujas descrições levantam risco ou incerteza?",
+      "fonte": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "pacote": "DG-07"
+    },
+    {
+      "id": "COZ-04",
+      "tema": "tecnica culinaria",
+      "enunciado": "Água, moagem, fermentação, defumação, conservas e cocção são operações implícitas da estação ou consumos explícitos?",
+      "fonte": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "COZ-05",
+      "tema": "variedade nutritiva",
+      "enunciado": "Todas as 16 receitas devem restaurar apenas Vida, com potência indexada de 10 a 25?",
+      "fonte": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "pacote": "DG-05"
+    },
+    {
+      "id": "COZ-06",
+      "tema": "rendimento e tempo",
+      "enunciado": "Chás, ração, pão e banquete devem sempre gerar duas porções por uma ação?",
+      "fonte": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "COZ-07",
+      "tema": "proveniencia e cultura",
+      "enunciado": "Como distinguir prato com nome de região/povo de prato efetivamente tradicional ou produzido ali?",
+      "fonte": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "pacote": "DG-07"
+    },
+    {
+      "id": "COZ-08",
+      "tema": "economia e trabalho",
+      "enunciado": "Qual valor social e econômico da cozinha profissional, do cultivo, da pesca e da conservação dos alimentos?",
+      "fonte": "docs/parecer-cozinha-16-alimentacao-efeitos-e-procedencia-v1.md",
+      "pacote": "DG-11"
+    },
+    {
+      "id": "ESC-01",
+      "tema": "Operação de Escrita",
+      "enunciado": "Cópia, pesquisa, tradução ou invenção são o mesmo trabalho?",
+      "fonte": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "pacote": "DG-08"
+    },
+    {
+      "id": "ESC-02",
+      "tema": "Suporte",
+      "enunciado": "Por que Linho de Deméter e nenhum Pergaminho Vazio?",
+      "fonte": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "ESC-03",
+      "tema": "Inscrição",
+      "enunciado": "Toda magia é rúnica ou existem sistemas distintos?",
+      "fonte": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "ESC-04",
+      "tema": "Aprendizagem",
+      "enunciado": "Como relacionar Escrita, Arcanismo, leitura, consumo e XP?",
+      "fonte": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "pacote": "DG-08"
+    },
+    {
+      "id": "ESC-05",
+      "tema": "Alto nível",
+      "enunciado": "Como obter os 34 grimórios sem receita?",
+      "fonte": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "pacote": "DG-08"
+    },
+    {
+      "id": "ESC-06",
+      "tema": "Conteúdo",
+      "enunciado": "Como preservar efeitos de conhecimento/utilidade além do dano?",
+      "fonte": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "pacote": "DG-08"
+    },
+    {
+      "id": "ESC-07",
+      "tema": "Responsabilidade",
+      "enunciado": "Que limites têm feitiços sobre memória, mortos e autonomia alheia?",
+      "fonte": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "pacote": "DG-08"
+    },
+    {
+      "id": "ESC-08",
+      "tema": "Economia",
+      "enunciado": "Quem produz o suporte, copia, distribui, ensina e remunera o trabalho?",
+      "fonte": "docs/parecer-escrita-320-grimorios-conhecimento-circulacao-v1.md",
+      "pacote": "DG-11"
+    },
+    {
+      "id": "ENC-01",
+      "tema": "Requisitos zero",
+      "enunciado": "Omissão condicional, preservando custo; testar 113 receitas e saves.",
+      "fonte": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "pacote": "DG-01"
+    },
+    {
+      "id": "ENC-02",
+      "tema": "Suporte",
+      "enunciado": "Separar fabricar corpo, encantar corpo e fabricar objeto ritual; integração com ofícios.",
+      "fonte": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "ENC-03",
+      "tema": "Cristais",
+      "enunciado": "Definir o que armazenam, aquisição, consentimento e alternativas; não inventar proveniência.",
+      "fonte": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "pacote": "DG-10"
+    },
+    {
+      "id": "ENC-04",
+      "tema": "Artefatos",
+      "enunciado": "Revisar raridade da fonte, identidade e singularidade antes de liberar produção.",
+      "fonte": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "pacote": "DG-09"
+    },
+    {
+      "id": "ENC-05",
+      "tema": "Consumíveis e tomos",
+      "enunciado": "Distinguir consumo, leitura, munição e equipamento; avaliar ofício adequado.",
+      "fonte": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "pacote": "DG-09"
+    },
+    {
+      "id": "ENC-06",
+      "tema": "Poderes e slots",
+      "enunciado": "Mapear efeitos específicos e contexto; evitar dano arcano universal.",
+      "fonte": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "ENC-07",
+      "tema": "140 sem receita",
+      "enunciado": "Seleção autoral por natureza, raridade e aquisição, não por paridade.",
+      "fonte": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "pacote": "DG-09"
+    },
+    {
+      "id": "ENC-08",
+      "tema": "Economia",
+      "enunciado": "Medir abastecimento e trabalho no runtime ativo antes de alterar preços.",
+      "fonte": "docs/parecer-encantamento-113-reliquias-suportes-v1.md",
+      "pacote": "DG-11"
+    },
+    {
+      "id": "EQP-01",
+      "tema": "Identidade de arma",
+      "enunciado": "Separar forma, material, ataque e função; rede e zarabatana merecem primeiro teste.",
+      "fonte": "docs/parecer-equipamentos-phb-135-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "EQP-02",
+      "tema": "Munição",
+      "enunciado": "Definir unidade de lote, consumo e recarga; evitar penalidade retroativa de saves.",
+      "fonte": "docs/parecer-equipamentos-phb-135-v1.md",
+      "pacote": "DG-04"
+    },
+    {
+      "id": "EQP-03",
+      "tema": "Ferramentas",
+      "enunciado": "Distinguir requisito, bônus contextual e ferramenta durável; mineração, pesca e cozinha como pilotos.",
+      "fonte": "docs/parecer-equipamentos-phb-135-v1.md",
+      "pacote": "DG-05"
+    },
+    {
+      "id": "EQP-04",
+      "tema": "Consumíveis",
+      "enunciado": "Resolver rações, antídotos e poções em relação aos IDs ger; não fundir automaticamente.",
+      "fonte": "docs/parecer-equipamentos-phb-135-v1.md",
+      "pacote": "DG-05"
+    },
+    {
+      "id": "EQP-05",
+      "tema": "Inventário",
+      "enunciado": "Definir recipientes, capacidade, abrigo, luz e peso; não descartar excesso.",
+      "fonte": "docs/parecer-equipamentos-phb-135-v1.md",
+      "pacote": "DG-05"
+    },
+    {
+      "id": "EQP-06",
+      "tema": "Ofícios",
+      "enunciado": "Integrar suportes de escrita, focos, joias, armamento e roupa; evitar receitas forçadas.",
+      "fonte": "docs/parecer-equipamentos-phb-135-v1.md",
+      "pacote": "DG-06"
+    },
+    {
+      "id": "EQP-07",
+      "tema": "Aquisição",
+      "enunciado": "Avaliar sortimentos, especialização e circulação; não canonizar fonte regional por inferência.",
+      "fonte": "docs/parecer-equipamentos-phb-135-v1.md",
+      "pacote": "DG-11"
+    },
+    {
+      "id": "EQP-08",
+      "tema": "Extração",
+      "enunciado": "Revisar Pá omitida, nomes e unidades; preservar IDs e separar novas entradas de correções.",
+      "fonte": "docs/parecer-equipamentos-phb-135-v1.md",
+      "pacote": "DG-01"
+    }
+  ],
+  "pacotes": [
+    {
+      "id": "DG-01",
+      "titulo": "Integridade dos dados",
+      "prioridade": "P0",
+      "tipo": "correção experimental",
+      "dependencias": [],
+      "decisoes": [
+        "ENC-01",
+        "EQP-08"
+      ],
+      "roadmap": [
+        "CRAFT-D12"
+      ],
+      "proposta": "Omitir requisito zero do cristal maior, nunca substituir por 1. Pá e rótulos em patch separado; preservar IDs.",
+      "aceite": "102 zeros removidos na cópia experimental, 11 positivos mantidos, 113 receitas equivalentes em insumos positivos, 0 referências quebradas. Comparar compilado e laboratório.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-02",
+      "titulo": "Núcleo alquímico, descoberta e legado",
+      "prioridade": "P0",
+      "tipo": "lei aprovada; parâmetros abertos",
+      "dependencias": [
+        "DG-01"
+      ],
+      "decisoes": [],
+      "roadmap": [
+        "CRAFT-D01",
+        "CRAFT-D02",
+        "CRAFT-D03",
+        "CRAFT-D04",
+        "CRAFT-D05",
+        "CRAFT-D08",
+        "CRAFT-D14"
+      ],
+      "proposta": "Reutilizar protótipos já documentados após verificar fonte real. Efeitos por tipos distintos, compatibilidade antes de sinergia; não reduzir mistura a receita fixa. Classificar 1744 receitas legadas sem apagar.",
+      "aceite": "Comutatividade; repetição não duplica fontes; 3+ tipos; interseção vazia; Poção da Fada; Impuro aprovado; multiefeito comum; inventário atômico; rastrear todas as receitas legadas.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-03",
+      "titulo": "Semântica e aplicação dos 53 efeitos",
+      "prioridade": "P0",
+      "tipo": "lei aprovada; parâmetros abertos",
+      "dependencias": [
+        "DG-02"
+      ],
+      "decisoes": [],
+      "roadmap": [
+        "CRAFT-D06",
+        "CRAFT-D07"
+      ],
+      "proposta": "Definir alvo, potência, duração, aplicação, resistência, acumulação e persistência. Separar recursos correntes/máximos/taxas; doenças, vampirismo e vias de veneno. Taxonomia não é fórmula aprovada.",
+      "aceite": "53 contratos com testes ou bloqueios explícitos; mistura híbrida preservada; doença e transformação persistentes; sem Stamina nem consumo duplo.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-04",
+      "titulo": "Identidade, slots e combate",
+      "prioridade": "P0",
+      "tipo": "decisão de design",
+      "dependencias": [
+        "DG-01"
+      ],
+      "decisoes": [
+        "FOR-02",
+        "FOR-03",
+        "JOI-01",
+        "JOI-02",
+        "JOI-05",
+        "CUR-05",
+        "CUR-06",
+        "ENC-06",
+        "EQP-01",
+        "EQP-02"
+      ],
+      "roadmap": [
+        "CRAFT-D13"
+      ],
+      "proposta": "Separar forma/material/qualidade/encantamento; joias físicas não conjuram por categoria; armas com papéis táticos, munição e controle; comparar slots simples e modulares.",
+      "aceite": "Equipar peças conforme contrato; joia comum sem ataque arcano; rede com controle, munição com unidade explícita; gravação correta da build atual.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-05",
+      "titulo": "Logística, sobrevivência e ferramentas",
+      "prioridade": "P0",
+      "tipo": "decisão de design",
+      "dependencias": [
+        "DG-03",
+        "DG-04"
+      ],
+      "decisoes": [
+        "CUR-01",
+        "CUR-08",
+        "COZ-01",
+        "COZ-05",
+        "EQP-03",
+        "EQP-04",
+        "EQP-05"
+      ],
+      "roadmap": [
+        "CRAFT-D09"
+      ],
+      "proposta": "Examinar fome/sono da fonte pré-alfa; definir bolsas, recipientes, luz, abrigo, carga, pesca, mineração e consumíveis. Não fundir IDs ger/phb automaticamente.",
+      "aceite": "Bolsa, ração, antídoto, pesca e picareta com função contextual testada; distinguir recipiente e conteúdo; sem duplo débito ou perda de itens por excesso.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-06",
+      "titulo": "Cadeias materiais e trabalho artesanal",
+      "prioridade": "P1",
+      "tipo": "decisão de design",
+      "dependencias": [
+        "DG-04"
+      ],
+      "decisoes": [
+        "FOR-01",
+        "FOR-04",
+        "JOI-03",
+        "JOI-04",
+        "CUR-02",
+        "COZ-04",
+        "COZ-06",
+        "ESC-02",
+        "ESC-03",
+        "ENC-02",
+        "EQP-06"
+      ],
+      "roadmap": [
+        "CRAFT-D09",
+        "CRAFT-D13"
+      ],
+      "proposta": "Refino, lingotes, gemas, fibras, utensílios, escrita e suporte físico de encantamento; distinguir operação implícita de etapa explícita. Ferrugem/Ouro Rúnico não canonizados por inferência.",
+      "aceite": "Cinco lingotes com uso decidido ou justificativa de reserva; grafo sem ciclo produtivo infinito; amostras de cada ofício; insumos correspondem à forma.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-07",
+      "titulo": "Culinária material",
+      "prioridade": "P0",
+      "tipo": "decisão de design",
+      "dependencias": [
+        "DG-03"
+      ],
+      "decisoes": [
+        "COZ-02",
+        "COZ-03",
+        "COZ-07"
+      ],
+      "roadmap": [],
+      "proposta": "Rever Guisado de Caatinga, Prato dos Anões, Chá dos Sonhos e Ensopado de Algas; coerência de nome, técnica e insumo sem presumir toxicidade real ou tradição regional.",
+      "aceite": "16 receitas com justificativa material; quatro casos resolvidos ou bloqueados; manter IDs e distinguir tradição de topônimo.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-08",
+      "titulo": "Escrita, aprendizagem e acesso à magia",
+      "prioridade": "P0",
+      "tipo": "decisão de design",
+      "dependencias": [
+        "DG-03"
+      ],
+      "decisoes": [
+        "ESC-01",
+        "ESC-04",
+        "ESC-05",
+        "ESC-06",
+        "ESC-07"
+      ],
+      "roadmap": [],
+      "proposta": "Distinguir suporte, cópia, pesquisa, leitura, conhecimento, conjuração e XP. Rever 34 grimórios sem receita e 29 utilidades com fallback arcano; autonomia e mortos exigem deliberação.",
+      "aceite": "320 receitas e 34 sem receita com política de acesso; aprendizagem coerente entre interfaces; utilidade sem dano indevido; consumo/XP testados.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-09",
+      "titulo": "Relíquias e artefatos",
+      "prioridade": "P0",
+      "tipo": "decisão de design e autoral",
+      "dependencias": [
+        "DG-03",
+        "DG-04",
+        "DG-06"
+      ],
+      "decisoes": [
+        "ENC-04",
+        "ENC-05",
+        "ENC-07"
+      ],
+      "roadmap": [],
+      "proposta": "Separar objetos consumíveis, tomos, focos e relíquias; seleção por natureza não paridade. Três artefatos fabricáveis confirmados na fonte não homologados para produção ordinária.",
+      "aceite": "253 relíquias com classe e política de aquisição; 113 receitas rastreadas; nenhum artefato liberado sem decisão; poderes contextuais testados.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-10",
+      "titulo": "Ecologia, proveniência e cosmologia",
+      "prioridade": "P0",
+      "tipo": "decisão autoral",
+      "dependencias": [],
+      "decisoes": [
+        "FOR-05",
+        "JOI-07",
+        "CUR-03",
+        "CUR-04",
+        "ENC-03"
+      ],
+      "roadmap": [],
+      "proposta": "Preservar cinco localizações históricas com seus diferentes estatutos; 106 zonas procedurais sem homologação, 11 P0 prioritários. Não confundir Golzdov/Kindau, fibra Yokai ou cristais de alma; distinguir origem editorial e habitat.",
+      "aceite": "111 IDs e 53 efeitos preservados; zonas sem evidência explicitamente não homologadas; nenhuma origem, captura de alma ou drop de pessoas inventado.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-11",
+      "titulo": "Mercados e economia do trabalho",
+      "prioridade": "P1",
+      "tipo": "decisão de design",
+      "dependencias": [
+        "DG-05",
+        "DG-06",
+        "DG-07",
+        "DG-08",
+        "DG-09",
+        "DG-10"
+      ],
+      "decisoes": [
+        "FOR-06",
+        "JOI-06",
+        "JOI-08",
+        "CUR-07",
+        "COZ-08",
+        "ESC-08",
+        "ENC-08",
+        "EQP-07"
+      ],
+      "roadmap": [
+        "CRAFT-D10"
+      ],
+      "proposta": "Testar estoque, tempo, trabalho, rotas, extração, fabricação e venda; corrigir quotas após determinar funções. Não confundir projeção estática e lucro real.",
+      "aceite": "Uma cadeia viável por ofício; compra/venda, estoque, XP, arbitragem e escassez testados; nenhuma revisão indiscriminada de preços.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-12",
+      "titulo": "Textos, metadados e sinergias",
+      "prioridade": "P1",
+      "tipo": "decisão editorial",
+      "dependencias": [],
+      "decisoes": [],
+      "roadmap": [],
+      "proposta": "Betta, Beladona, Escamas de Piranha, Ovos de Tordo, curar_doenca/voar e oito combos candidatos. Cinco fortes, dois não promover, um condicional. Conferir sincronização do catálogo.",
+      "aceite": "Diff textual separado; atributos e IDs iguais; Poção da Fada preservada; candidatos não executáveis até aprovação.",
+      "estado": "proposto_nao_implementado"
+    },
+    {
+      "id": "DG-13",
+      "titulo": "QA e publicação isolada",
+      "prioridade": "P0 release",
+      "tipo": "gate incremental",
+      "dependencias": [
+        "DG-01",
+        "DG-02",
+        "DG-03",
+        "DG-04",
+        "DG-05",
+        "DG-06",
+        "DG-07",
+        "DG-08",
+        "DG-09",
+        "DG-10",
+        "DG-11",
+        "DG-12"
+      ],
+      "decisoes": [],
+      "roadmap": [
+        "CRAFT-D11",
+        "CRAFT-D12"
+      ],
+      "proposta": "Verificar fonte de VERSION.txt e bundle, branch isolada, pequenos commits e CI. S1 permite nova partida com chave distinta; não apagar dados antigos; promoção não automática. Gate por pacote, não bloqueio de protótipos.",
+      "aceite": "Hash, build, CI, smoke navegador, Pages e cache conferidos; partida salva corretamente; combate, coleta, mercado, oficinas, PWA e clássico preservados; teste humano quando necessário.",
+      "estado": "proposto_nao_implementado"
+    }
+  ],
+  "roadmap_ids": [
+    "CRAFT-D01",
+    "CRAFT-D02",
+    "CRAFT-D03",
+    "CRAFT-D04",
+    "CRAFT-D05",
+    "CRAFT-D06",
+    "CRAFT-D07",
+    "CRAFT-D08",
+    "CRAFT-D09",
+    "CRAFT-D10",
+    "CRAFT-D11",
+    "CRAFT-D12",
+    "CRAFT-D13",
+    "CRAFT-D14"
+  ],
+  "ordem_execucao": [
+    "DG-01: baseline e correção experimental",
+    "DG-02 e DG-04: protótipos independentes após DG-01",
+    "DG-10 e DG-12: deliberação editorial em paralelo",
+    "DG-03: semântica sobre núcleo",
+    "DG-05, DG-06, DG-07, DG-08 conforme dependências",
+    "DG-09: após suportes e funções",
+    "DG-11: economia após funções",
+    "DG-13: gate incremental por entrega e integração final"
+  ],
+  "limites": "Consolidação documental; prioridades dos pacotes não são severidades de bugs. Sem testes de execução, sem mudanças de conteúdo ativo."
+}
