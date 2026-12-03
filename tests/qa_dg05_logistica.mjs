@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {newState,step,load,capacity,inspect,BAG_IDS,WATER,OIL,TORCH} from '../ferramentas/logistica-dg05.mjs';
+const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
+const matrix=read('../data/contratos-logistica-sobrevivencia-v1.json'),items=read('../data/itens.json'),dg=read('../data/contratos-identidade-equipamentos-v1.json');
+const cat=new Map(items.map(x=>[x.id,x]));
+assert.equal(matrix.records.length,76);
+assert.equal(matrix.summary.peso_ausente,75);
+assert.equal(new Set(matrix.records.map(x=>x.id)).size,76);
+const roles=new Set(['armazenamento','luz','acampamento','coleta','ferramenta','exploracao','consumivel']);
+const expected=new Set([...dg.records.filter(x=>x.papel_proposto==='transporte_pendente'||(x.origem==='phb'&&roles.has(x.papel_proposto))).map(x=>x.id),...items.filter(x=>x.categoria==='comida'||x.id===WATER).map(x=>x.id)]);
+assert.deepEqual(new Set(matrix.records.map(x=>x.id)),expected);
+for(const row of matrix.records){assert.ok(cat.has(row.id));assert.equal(row.peso_catalogo,cat.get(row.id).peso??null)}
+const apply=(s,type,args={},ctx={})=>step(s,{type,...args},ctx);
+const reject=(s,type,args={},ctx={})=>{const snapshot=JSON.stringify(s);assert.throws(()=>apply(s,type,args,ctx));assert.equal(JSON.stringify(s),snapshot)};
+for(const id of BAG_IDS){
+ let s=newState({[id]:1,[WATER]:9});assert.equal(load(s),10);
+ s=apply(s,'equipBag',{id});assert.equal(capacity(s),15);assert.equal(s.stock[id],undefined);
+ reject(s,'equipBag',{id});s=apply(s,'unequipBag');assert.equal(s.stock[id],1);assert.equal(load(s),10);
+}
+let s=newState({[BAG_IDS[0]]:1,[WATER]:10,'phb-picareta-de-minerador':1});
+s=apply(s,'equipBag',{id:BAG_IDS[0]});reject(s,'unequipBag');
+const scenario={tasks:[{key:'veio1',kind:'minerar',output:WATER,qty:2,dark:false},{key:'veio2',kind:'minerar',output:WATER,qty:3,dark:false}],allowedOutputs:[WATER]};
+s=apply(s,'work',{key:'veio1'},scenario);reject(s,'work',{key:'veio1'},scenario);reject(s,'work',{key:'veio2'},scenario);
+let c=newState({'phb-cantil':2,[WATER]:3});
+c=apply(c,'openContainer',{id:'phb-cantil',key:'a'});c=apply(c,'openContainer',{id:'phb-cantil',key:'b'});
+const originalLoad=load(c);c=apply(c,'fill',{key:'a',fluid:WATER,qty:2});assert.equal(load(c),originalLoad);assert.equal(c.stock[WATER],1);
+reject(c,'fill',{key:'a',fluid:WATER,qty:1});reject(c,'fill',{key:'b',fluid:WATER,qty:2});reject(c,'closeContainer',{key:'a'});
+c=apply(c,'empty',{key:'a',qty:2});c=apply(c,'closeContainer',{key:'a'});c=apply(c,'closeContainer',{key:'b'});assert.deepEqual(c.stock,{[WATER]:3,'phb-cantil':2});
+let l=newState({[TORCH]:1,'phb-lanterna-coberta':1,'phb-caixa-de-fogo':1,[OIL]:1,'phb-equipamento-de-pescaria':1,'phb-tenda-para-duas-pessoas':1});
+const dark={dark:true,tasks:[{key:'pesca',kind:'pescar',output:WATER,qty:1,dark:true}],allowedOutputs:[WATER]};
+reject(l,'work',{key:'pesca'},dark);reject(l,'pitchShelter');
+l=apply(l,'ignite',{id:TORCH});assert.equal(inspect(l,dark).lit,true);l=apply(l,'advance',{elapsed:59});assert.equal(l.light.remaining,1);
+l=apply(l,'advance',{elapsed:1});assert.equal(inspect(l,dark).lit,false);reject(l,'work',{key:'pesca'},dark);
+l=apply(l,'extinguish');assert.equal(l.stock[TORCH],undefined);
+l=apply(l,'ignite',{id:'phb-lanterna-coberta'});assert.equal(l.stock[OIL],undefined);l=apply(l,'work',{key:'pesca'},dark);reject(l,'work',{key:'pesca'},dark);
+l=apply(l,'pitchShelter',{}, {canCamp:true});assert.equal(inspect(l).sheltered,true);l=apply(l,'packShelter');
+l=apply(l,'advance',{elapsed:120});l=apply(l,'extinguish');assert.equal(l.stock['phb-lanterna-coberta'],1);reject(l,'ignite',{id:'phb-lanterna-coberta'});
+reject(l,'advance',{elapsed:-1});assert.deepEqual(JSON.parse(JSON.stringify(l)),l);
+const noTool=newState({});reject(noTool,'work',{key:'pesca'},dark);reject(noTool,'ignite',{id:TORCH});reject(noTool,'fill',{key:'missing',fluid:WATER,qty:1});
+console.log('DG-05: 76 contratos, 5 bolsas, conservação de recipientes, carga, luz, combustível, trabalho e abrigo OK');
