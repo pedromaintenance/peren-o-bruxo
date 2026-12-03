@@ -30,7 +30,7 @@ export function regionEpochState(regionId,clock,flags){
  const c=normalizeWorldClock(clock);
  const history=knownHistory(c,flags);
  const invaded=regionId==='boca-abismo'&&history.some(x=>x.id==='invasao-abismo-983');
- return {id:regionId,year:c.year,invaded,riftCount:invaded?5:0,
+ return {id:regionId,year:c.year,invaded,riftCountMax:invaded?5:0,
   subtitle:invaded?'A invasão demoníaca atravessa o Abismo.':'',
   atmosphere:invaded?'abismo-invadido':'original'};
 }
