@@ -1,0 +1,26 @@
+name: DG-04 — QA identidade e equipamentos
+on:
+  push:
+    branches: ['experimento/dg-04-identidade-equipamentos']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar contratos e protótipo modular
+        run: node tests/qa_dg04_equipamentos.mjs
+      - name: Testar equipamento na fonte real da prealfa
+        run: |
+          git fetch origin 0810c57ffa03dfcc3ed90a6ea4de2b83ecbdbfa9
+          git worktree add --detach /tmp/dg04-source 0810c57ffa03dfcc3ed90a6ea4de2b83ecbdbfa9
+          cd /tmp/dg04-source/phaser-lab
+          node --test tests/equipment-consumables.test.mjs

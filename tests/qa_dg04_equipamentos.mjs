@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {buildEquipmentContracts} from '../ferramentas/identidade-equipamentos-dg04.mjs';
+import {emptyEquipment,equipmentCommand,validateState,attackIntent,arcaneAbilities} from '../ferramentas/slots-equipamentos-dg04.mjs';
+const read=n=>JSON.parse(readFileSync('data/'+n+'.json','utf8')),d=read('contratos-identidade-equipamentos-v1');
+const rebuilt=buildEquipmentContracts(...['itens','receitas','auditoria-forja-89-v1','auditoria-joalheria-14-v1','auditoria-curtume-20-v1','auditoria-encantamento-113-v1','auditoria-equipamentos-phb-135-v1'].map(read));
+assert.deepEqual(rebuilt,d.records);assert.equal(rebuilt.length,506);assert.equal(new Set(rebuilt.map(x=>x.id)).size,506);
+const ix=new Map(rebuilt.map(x=>[x.id,x]));
+const ids=['eq-adaga-de-ferrugem','eq-peitoral-de-ferrugem','eq-elmo-de-ferrugem','eq-botas-de-ferrugem','eq-broquel-de-ferrugem','eq-anel-de-ferrugem','eq-colar-de-ferrugem','eq-capuz-de-couro-curtido','eq-manto-de-couro-curtido','eq-bracadeiras-de-couro-curtido','phb-arco-longo','phb-flechas-20','phb-rede','dmg-adaga-de-envenenamento'];
+let s=emptyEquipment(Object.fromEntries(ids.map(id=>[id,id==='eq-anel-de-ferrugem'?2:1])));
+const snapshot=JSON.stringify(s);
+const stock=(state,id)=>(state.bag[id]||0)+Object.values(state.equip).filter(x=>x===id).length;
+function run(cmd,ok=true){const before=s,r=equipmentCommand(s,{context:'exploration',...cmd},d);assert.equal(r.ok,ok,JSON.stringify(cmd));if(!ok)assert.strictEqual(r.state,before);s=r.state;return r}
+for(const [id,slot] of [[ids[0],'weapon'],[ids[1],'torso'],[ids[2],'head'],[ids[3],'feet'],[ids[4],'offhand'],[ids[5],'ring_left'],[ids[5],'ring_right'],[ids[6],'neck'],[ids[8],'back'],[ids[9],'wrists']])run({type:'equip',id,slot});
+assert.equal(arcaneAbilities(s,d).length,0);for(const id of ids)assert.equal(stock(s,id),id===ids[5]?2:1);
+run({type:'equip',id:ids[7],slot:'head'});assert.equal(s.bag[ids[2]],1);assert.equal(s.equip.torso,ids[1]);
+run({type:'equip',id:ids[10],slot:'weapon'},false);
+run({type:'unequip',slot:'offhand'});run({type:'equip',id:ids[10],slot:'weapon'});
+run({type:'equip',id:ids[4],slot:'offhand'},false);
+assert.equal(attackIntent(s,d).reason,'municao_insuficiente');
+run({type:'openAmmo',id:ids[11]});assert.equal(s.ammo[ids[11]],20);assert.equal(s.bag[ids[11]],undefined);run({type:'openAmmo',id:ids[11]},false);
+assert.equal(attackIntent(s,d).ammoRequirement.unidades_por_disparo,1);
+run({type:'equip',id:ids[12],slot:'weapon'});assert.equal(attackIntent(s,d).directDamage,0);
+run({type:'equip',id:ids[13],slot:'weapon'},false);
+run({type:'equip',id:ids[0],slot:'weapon',context:'combat'},false);
+const restored=JSON.parse(JSON.stringify(s));validateState(restored,d);assert.deepEqual(restored,s);
+for(const r of rebuilt.filter(x=>x.slots_propostos.length)){const z=emptyEquipment({[r.id]:1}),e=equipmentCommand(z,{type:'equip',context:'exploration',id:r.id,slot:r.slots_propostos[0]},d);assert.equal(e.ok,true,r.id);assert.equal(stock(e.state,r.id),1);const u=equipmentCommand(e.state,{type:'unequip',context:'exploration',slot:r.slots_propostos[0]},d);assert.deepEqual(u.state,z)}
+for(const r of rebuilt.filter(x=>x.origem==='joalheria'))assert.equal(r.encantamento.efeitos_aprovados.length,0);
+for(const path of ['data/itens.json','data/receitas.json','game.js','prealfa/VERSION.txt','prealfa/data/itens.json'])assert.deepEqual(readFileSync(path),execFileSync('git',['show','c46afeabb900b406f4088c41d50a5a07f5a17656:'+path],{maxBuffer:20*1024*1024}));
+console.log('DG-04: 506 contratos, equipar/desequipar todos os candidatos, conflitos, munição, rede, joias e roundtrip QA.');
