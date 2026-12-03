@@ -29,7 +29,7 @@ async function completeMilestone(year,title){
  assert.equal(await page.locator('#worldEventYear').textContent(),year+' EC');
  assert.equal(await page.evaluate(()=>window.__perenProgress.save.worlds.clock.year),year);
  await page.locator('#worldEventAcknowledge').click();
- await page.waitForSelector('#worldEventOverlay[hidden]');
+ await page.waitForSelector('#worldEventOverlay',{state:'hidden'});
 }
 try{
  await page.goto(address,{waitUntil:'domcontentloaded'});
