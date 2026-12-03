@@ -1,0 +1,26 @@
+name: DG-01 — QA experimental de integridade
+on:
+  push:
+    branches:
+      - 'experimento/dg-01-integridade-dados'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comparação integral e diagnóstico do Laboratório
+        run: node tests/qa_dg01_dados.mjs
+      - name: Teste do bloco gerador
+        run: python tests/qa_dg01_gerador.py

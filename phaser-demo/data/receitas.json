@@ -43739,10 +43739,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -43766,10 +43762,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -43795,10 +43787,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -43822,10 +43810,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -43851,10 +43835,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -43878,10 +43858,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -43907,10 +43883,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -43934,10 +43906,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -43963,10 +43931,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -43990,10 +43954,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44019,10 +43979,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44047,10 +44003,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44074,10 +44026,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44131,10 +44079,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44159,10 +44103,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44186,10 +44126,6 @@
     "pericia": "encantamento",
     "nivel": 48,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44271,10 +44207,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44298,10 +44230,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44327,10 +44255,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44354,10 +44278,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44383,10 +44303,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44410,10 +44326,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44439,10 +44351,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44467,10 +44375,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44494,10 +44398,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44551,10 +44451,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44578,10 +44474,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44607,10 +44499,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44634,10 +44522,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44663,10 +44547,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44690,10 +44570,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44719,10 +44595,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44746,10 +44618,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44775,10 +44643,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44802,10 +44666,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44831,10 +44691,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44858,10 +44714,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44887,10 +44739,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44914,10 +44762,6 @@
     "pericia": "encantamento",
     "nivel": 48,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44943,10 +44787,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -44970,10 +44810,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -44999,10 +44835,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45027,10 +44859,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45054,10 +44882,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45111,10 +44935,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45138,10 +44958,6 @@
     "pericia": "encantamento",
     "nivel": 48,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45167,10 +44983,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45195,10 +45007,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45222,10 +45030,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45279,10 +45083,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45307,10 +45107,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45334,10 +45130,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45391,10 +45183,6 @@
     "nivel": 48,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45418,10 +45206,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45447,10 +45231,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45474,10 +45254,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45503,10 +45279,6 @@
     "nivel": 48,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45530,10 +45302,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45559,10 +45327,6 @@
     "nivel": 48,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45586,10 +45350,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45615,10 +45375,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45642,10 +45398,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45671,10 +45423,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45699,10 +45447,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45726,10 +45470,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45783,10 +45523,6 @@
     "nivel": 48,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45811,10 +45547,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45838,10 +45570,6 @@
     "pericia": "encantamento",
     "nivel": 48,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45895,10 +45623,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45922,10 +45646,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -45951,10 +45671,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -45978,10 +45694,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46007,10 +45719,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46034,10 +45742,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46063,10 +45767,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46090,10 +45790,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46119,10 +45815,6 @@
     "nivel": 48,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46146,10 +45838,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46175,10 +45863,6 @@
     "nivel": 48,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46202,10 +45886,6 @@
     "pericia": "encantamento",
     "nivel": 48,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46231,10 +45911,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46258,10 +45934,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46315,10 +45987,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46342,10 +46010,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46371,10 +46035,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46398,10 +46058,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46427,10 +46083,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46454,10 +46106,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46483,10 +46131,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46510,10 +46154,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46539,10 +46179,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46566,10 +46202,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46595,10 +46227,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46622,10 +46250,6 @@
     "pericia": "encantamento",
     "nivel": 48,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46651,10 +46275,6 @@
     "nivel": 48,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46678,10 +46298,6 @@
     "pericia": "encantamento",
     "nivel": 48,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46707,10 +46323,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46735,10 +46347,6 @@
     "nivel": 48,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46762,10 +46370,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
@@ -46819,10 +46423,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46847,10 +46447,6 @@
     "nivel": 32,
     "ingredientes": [
       {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
-      {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
       },
@@ -46874,10 +46470,6 @@
     "pericia": "encantamento",
     "nivel": 32,
     "ingredientes": [
-      {
-        "item": "mat-cristal-de-alma-maior",
-        "quantidade": 0
-      },
       {
         "item": "mat-cristal-de-alma-menor",
         "quantidade": 1
