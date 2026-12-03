@@ -24,7 +24,7 @@ function radialStick(rawX, rawY) {
   const magnitude = Math.min(1, (length - GAMEPAD_DEADZONE) / (1 - GAMEPAD_DEADZONE));
   return {x: rawX / length * magnitude, y: rawY / length * magnitude};
 }
-const emptyButtons = () => ({a:false,b:false,x:false,y:false,menu:false,view:false,up:false,down:false,left:false,right:false});
+const emptyButtons = () => ({a:false,b:false,x:false,y:false,lb:false,rb:false,menu:false,view:false,up:false,down:false,left:false,right:false});
 export function readXboxPad(gamepads = []) {
   // Prefer the browser's Standard Gamepad mapping (used by Xbox on USB/Bluetooth).
   const connected = Array.from(gamepads || []).filter(p => p && p.connected !== false);
@@ -36,7 +36,7 @@ export function readXboxPad(gamepads = []) {
   if (dpadX || dpadY) {const size=Math.hypot(dpadX,dpadY);move={x:dpadX/size,y:dpadY/size};}
   const buttons = {
     a:btn(pad,XBOX.A),b:btn(pad,XBOX.B),x:btn(pad,XBOX.X),y:btn(pad,XBOX.Y),
-    menu:btn(pad,XBOX.MENU),view:btn(pad,XBOX.VIEW),
+    menu:btn(pad,XBOX.MENU),view:btn(pad,XBOX.VIEW),lb:btn(pad,XBOX.LB),rb:btn(pad,XBOX.RB),
     up:btn(pad,XBOX.UP) || move.y < -.78,
     down:btn(pad,XBOX.DOWN) || move.y > .78,
     left:btn(pad,XBOX.LEFT) || move.x < -.78,

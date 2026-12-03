@@ -76,7 +76,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   const root=doc.getElementById('inventoryUI'),grid=doc.getElementById('invGrid'),tablist=doc.getElementById('invTabs');
   const queryInput=doc.getElementById('invSearch');
   if(!root||!grid||!tablist||!queryInput)throw Error('Estrutura do inventário M1g-B ausente.');
-  let category='all',selectedId=null,lastFocus=null,model=null;
+  let category='all',selectedId=null,lastFocus=null,model=null,lastItemAction=-Infinity;
   const useButton=doc.getElementById('invUsePreparation'),useStatus=doc.getElementById('invPrepFeedback');
   const itemButton=doc.getElementById('invItemAction');
   if(!itemButton)throw Error('Controle de item ausente.');
@@ -190,12 +190,19 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   }
   function performItemAction(command){
     if(!isOpen()||!canItemAction()||!onItemAction){useStatus.textContent='Ação indisponível neste momento.';return false;}
+    if(performance.now()-lastItemAction<350)return false;
     try{
       const tx=onItemAction(command);
+      if(tx.applied)lastItemAction=performance.now();
       render();
       useStatus.textContent=tx.applied?'Ação realizada. Progresso salvo.':'Nenhuma alteração.';
       return Boolean(tx.applied);
     }catch(error){render();useStatus.textContent=String(error?.message||error);return false;}
+  }
+  function focusEquipmentSlot(delta){
+    const buttons=[...root.querySelectorAll('[data-unequip-slot]:not(:disabled)')];if(!buttons.length)return;
+    const i=buttons.indexOf(doc.activeElement);
+    buttons[(i<0?(delta>0?0:buttons.length-1):(i+delta+buttons.length)%buttons.length)].focus({preventScroll:true});
   }
   function useSelectedItem(){
     const focused=doc.activeElement;
@@ -275,5 +282,5 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     atlas.onload=()=>{ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,48,64);ctx.drawImage(atlas,0,0,48,64,0,0,48,64)};
     atlas.src=({'m1h':'./art-m1h/characters/peren/peren-atlas.png','m1hb':'./art-m1hb/characters/peren/peren-atlas.png','m1hc':'./art-m1hc/characters/peren/peren-atlas.png','m1hd':'./art-m1hd/characters/peren/peren-atlas.png'})[new URLSearchParams(location.search).get('art')]||'./art/characters/peren/peren-atlas.png';
   }
-  return {open,close,isOpen,move,cycleTab,render,useSelectedPreparation,useSelectedItem,get view(){return model},get category(){return category}};
+  return {open,close,isOpen,move,cycleTab,render,useSelectedPreparation,useSelectedItem,focusEquipmentSlot,get view(){return model},get category(){return category}};
 }

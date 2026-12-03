@@ -97,3 +97,5 @@
 #inventoryUI #invUsePreparation:disabled{opacity:.48;cursor:not-allowed}
 #inventoryUI .inv-prep-feedback{display:block;min-height:18px;margin-top:8px;color:var(--ui-gold-bright);font:12px/1.4 var(--ui-font-sans);overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){#inventoryUI *{scroll-behavior:auto!important;transition:none!important}}
+
+.inv-remove{min-height:32px;font-size:10px;padding:4px 6px;flex-shrink:0}.inv-remove:focus-visible{outline:2px solid #e9d5a4;outline-offset:2px}#invItemAction{min-height:44px;white-space:normal}#invActionPreview{display:block;color:#ddcba4;line-height:1.4;margin:6px 0}.inv-equipped-copy{min-width:0;overflow-wrap:anywhere}

@@ -49,6 +49,8 @@ jobs:
       - name: Usar preparado no inventário e validar pausa na floresta
         run: node scripts/prepared-exploration-browser-smoke.mjs
 
+      - name: Fabricar, equipar, consumir e iniciar combate no Chromium
+        run: node scripts/equipment-consumables-browser-smoke.mjs
       - name: Navegar por dez regiões procedurais no Chromium
         run: node scripts/regions-browser-smoke.mjs
       - name: Validar cenários e battlers em dez biomas no Chromium

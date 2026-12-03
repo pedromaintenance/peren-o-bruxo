@@ -499,6 +499,7 @@ function pollXbox(){
   }
   if(inventory.isOpen()){
     if(key.b||key.menu){inventory.close();return;}
+    if(key.lb||key.rb){inventory.focusEquipmentSlot(key.rb?1:-1);return;}
     if(key.y||key.a){inventory.useSelectedItem();return;}
     if(key.x){inventory.cycleTab(1);return;}
     if(key.up)inventory.move(0,-1);
