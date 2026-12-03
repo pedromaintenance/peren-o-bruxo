@@ -98,3 +98,10 @@ Nenhum desses pontos foi implementado neste ciclo. Esta lista é uma **fila de d
 - **29** das magias fabricáveis com função `utilidade` possuem tipo de combate `arcane` genérico; isso pede distinção entre conhecimento, mundo e uso em combate. A triagem semântica inicial tem **24 P0, 205 P1 e 91 P2**, sem homologação automática.
 - **QA integrado de dados:** pela primeira vez os dois compilados grandes de [itens e receitas foram lidos integralmente](qa-crafting-compilado-2026-11-10.md). **572/572** receitas não alquímicas conferidas com os registros do compilado, **0 referências quebradas** e **102 requisitos com quantidade zero em Encantamento**, com [IDs individualizados](../data/qa-crafting-compilado-2026-11-10.json). Essa checagem supera a antiga ressalva de leitura, **mas não** executa teste em jogo nem valida Phaser.
 - **0** alterações em itens, receitas, magias, atributos, mercados, gerador, motores, saves ou cânone. Próximo ciclo: **Encantamento 113/113**.
+
+
+## Sexto aprofundamento — Encantamento 113/113 (03/12/2026)
+
+- [Parecer de Encantamento](parecer-encantamento-113-reliquias-suportes-v1.md) e [matriz por ID](../data/auditoria-encantamento-113-v1.json): 113 receitas e 140 relíquias sem receita, 253 itens. Classificação semântica preliminar, não revisão integral de poderes.
+- 102 requisitos zero; 113 sem corpo físico; três artefatos fabricáveis confirmados na fonte, com alerta de raridade. Oito decisões ENC-01 a ENC-08 não aprovadas.
+- Aprofundamento editorial inicial: **572/572 receitas não alquímicas**. Nenhuma alteração em catálogo ativo, gerador, gameplay, saves ou cânone. Próximo: 135 equipamentos PHB sem receita.
