@@ -20,7 +20,7 @@ export const GUIDE_SECTIONS=Object.freeze([
  {id:'cidade',label:'Portomonte',symbol:'⌂',title:'ENTRE A OFICINA E A ESTRADA',intro:'Tudo o que recolher e conquistar pertence ao mesmo progresso experimental.',
   lines:[
    ['Oficina','A bancada usa receitas e ingredientes reais do catálogo. Verifique o custo antes de fabricar.'],
-   ['Comércio e inventário','Compre e venda itens em Portomonte. Consulte a bolsa para conferir os materiais carregados.'],
+   ['Comércio e inventário','Compre e venda itens em Portomonte. Na bolsa, escolha armas, armaduras e relíquias para equipar; alimentos e poções comuns podem ser utilizados fora de combate. A/Y confirma o item selecionado.'],
    ['Diário','O Diário reúne crônicas e transações já presentes no seu save. Pesquise, filtre e exporte Markdown quando quiser.'],
    ['Calendário da Carcaça','O ano é 922 EC no início. Cinco estações erisianas de 73 dias e semanas de cinco dias. Tempo avança enquanto explora ou faz ações.'],
     ['Fome e sono','Comer rações repõe saciedade; dormir 1 a 12 horas repõe descanso. Sem limite de ações diárias: tudo consome tempo.'],

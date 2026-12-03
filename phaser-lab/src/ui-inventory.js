@@ -1,6 +1,6 @@
 // M1g-B — consulta de itens e uso contextual explícito de preparados na pré-alfa.
 // Toda alteração passa pelo progress bridge; nunca sintetiza equipamento.
-import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal} from './progress.js';
+import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview} from './progress.js';
 
 export const INVENTORY_TABS=Object.freeze([
   {id:'all',label:'Todos',symbol:'▦'},
@@ -20,7 +20,7 @@ const fold=v=>text(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLo
 export function inventoryCategory(item){
   if(!item)return 'other';
   const id=fold(item.id),cat=fold(item.categoria||item.tipo||''),name=fold(item.nome);
-  if(/^(eq-|arma-|armadura-|relic-)/.test(id)||/(equip|arma|armadura|reliquia|escudo)/.test(cat))return 'equipment';
+  if(/^(eq-|arma-|armadura-|relic-)/.test(id)||/(equip|arma|armadura|reliquia|escudo|acessorio)/.test(cat))return 'equipment';
   if(/^(mis-|quest-|qst-)/.test(id)||/(missao|quest|chave de missao)/.test(cat))return 'quest';
   if(/^(ing-|mat-)/.test(id)||/(ingrediente|materia|recurso|mineral|flora)/.test(cat))return 'ingredient';
   if(/^(ger-pocao|ger-rac|ger-comida|cons-)/.test(id)||/(consumo|consum|pocao|tonico|comida|alimento|mantimento)/.test(cat))return 'consumable';
@@ -72,12 +72,14 @@ function element(doc,tag,className,content){
   const el=doc.createElement(tag);if(className)el.className=className;if(content!==undefined)el.textContent=text(content);return el;
 }
 
-export function createInventoryScreen({document:doc,bridge,catalogs,onUsePreparation=null,canUsePreparation=()=>true,onOpen=()=>{},onClose=()=>{}}){
+export function createInventoryScreen({document:doc,bridge,catalogs,onUsePreparation=null,canUsePreparation=()=>true,onItemAction=null,canItemAction=()=>true,onOpen=()=>{},onClose=()=>{}}){
   const root=doc.getElementById('inventoryUI'),grid=doc.getElementById('invGrid'),tablist=doc.getElementById('invTabs');
   const queryInput=doc.getElementById('invSearch');
   if(!root||!grid||!tablist||!queryInput)throw Error('Estrutura do inventário M1g-B ausente.');
-  let category='all',selectedId=null,lastFocus=null,model=null;
+  let category='all',selectedId=null,lastFocus=null,model=null,lastItemAction=-Infinity;
   const useButton=doc.getElementById('invUsePreparation'),useStatus=doc.getElementById('invPrepFeedback');
+  const itemButton=doc.getElementById('invItemAction');
+  if(!itemButton)throw Error('Controle de item ausente.');
   if(!useButton||!useStatus)throw Error('Controles de preparados da pré-alfa ausentes.');
   const isOpen=()=>!root.hidden;
   const tabs=INVENTORY_TABS.map(tab=>{
@@ -107,7 +109,15 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       const symbol=element(doc,'span','inv-equipped-symbol',slot.symbol);
       const content=element(doc,'div','inv-equipped-copy');
       content.append(element(doc,'small','',slot.label),element(doc,'strong','',slot.name));
-      card.append(symbol,content);slots.append(card);
+      card.append(symbol,content);
+      if(slot.id){
+        const remove=element(doc,'button','ui-button inv-remove','Desequipar');
+        remove.type='button';remove.dataset.unequipSlot=slot.key;
+        remove.disabled=!onItemAction||!canItemAction();remove.setAttribute('aria-label','Desequipar '+slot.label);
+        remove.addEventListener('click',()=>performItemAction({type:'unequip',slot:slot.key}));
+        card.append(remove);
+      }
+      slots.append(card);
     }
     tabs.forEach((tab,i)=>{
       const active=INVENTORY_TABS[i].id===category;
@@ -147,6 +157,14 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     setText(doc,'invSelectedSymbol',selected?.symbol||'◇');
     useButton.hidden=!selected?.isPreparation;
     useButton.disabled=!selected?.isPreparation||!onUsePreparation||!canUsePreparation();
+    const gear=selected&&!selected.isPreparation?equipmentPreview(bridge.state,catalogs,selected.id):null;
+    const consumable=selected&&!selected.isPreparation?consumablePreview(bridge.state,catalogs,selected.id):null;
+    const action=gear||consumable;
+    itemButton.hidden=!action;
+    itemButton.disabled=!action?.allowed||!onItemAction||!canItemAction();
+    itemButton.textContent=gear?'EQUIPAR':consumable?.type==='eat'?'COMER':'USAR POÇÃO';
+    const signed=v=>(v>=0?'+':'')+v;
+    setText(doc,'invActionPreview',gear?('Troca: '+signed(gear.attack)+' ataque · '+signed(gear.defense)+' defesa · '+signed(gear.hp)+' PV máximo'+(gear.old?' · substitui '+catalogs.itensById[gear.old]?.nome:'')+(gear.reason?' · '+gear.reason:'')):consumable?('Recupera até '+consumable.hp+' PV · '+consumable.mp+' PM · '+Math.round(consumable.hunger)+' saciedade'+(consumable.reason?' · '+consumable.reason:'')):'');
     const active=grid.querySelector('.is-selected');
     active?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     if(focusItem)active?.focus({preventScroll:true});
@@ -170,6 +188,37 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       return false;
     }
   }
+  function performItemAction(command){
+    if(!isOpen()||!canItemAction()||!onItemAction){useStatus.textContent='Ação indisponível neste momento.';return false;}
+    if(performance.now()-lastItemAction<350)return false;
+    try{
+      const tx=onItemAction(command);
+      if(tx.applied)lastItemAction=performance.now();
+      render();
+      useStatus.textContent=tx.applied?'Ação realizada. Progresso salvo.':'Nenhuma alteração.';
+      return Boolean(tx.applied);
+    }catch(error){render();useStatus.textContent=String(error?.message||error);return false;}
+  }
+  function focusEquipmentSlot(delta){
+    const buttons=[...root.querySelectorAll('[data-unequip-slot]:not(:disabled)')];if(!buttons.length)return;
+    const i=buttons.indexOf(doc.activeElement);
+    buttons[(i<0?(delta>0?0:buttons.length-1):(i+delta+buttons.length)%buttons.length)].focus({preventScroll:true});
+  }
+  function useSelectedItem(){
+    const focused=doc.activeElement;
+    if(focused?.dataset?.unequipSlot)return performItemAction({type:'unequip',slot:focused.dataset.unequipSlot});
+    const item=model?.selected;
+    if(!item)return false;
+    if(item.isPreparation)return useSelectedPreparation();
+    const gear=equipmentPreview(bridge.state,catalogs,item.id),consumable=consumablePreview(bridge.state,catalogs,item.id);
+    if(gear?.allowed)return performItemAction({type:'equip',id:item.id});
+    if(consumable?.allowed)return performItemAction({type:consumable.type,id:item.id});
+    useStatus.textContent=gear?.reason||consumable?.reason||'Este item ainda não possui uma ação implementada.';
+    return false;
+  }
+  // Controller uses X to cycle tabs and Y to act; A activates a focused
+  // equipment-slot removal or the selected item. L/R selection uses grid.
+  itemButton.addEventListener('click',useSelectedItem);
   useButton.addEventListener('click',useSelectedPreparation);
   function setCategory(next){
     if(!INVENTORY_TABS.some(t=>t.id===next))return;
@@ -233,5 +282,5 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     atlas.onload=()=>{ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,48,64);ctx.drawImage(atlas,0,0,48,64,0,0,48,64)};
     atlas.src=({'m1h':'./art-m1h/characters/peren/peren-atlas.png','m1hb':'./art-m1hb/characters/peren/peren-atlas.png','m1hc':'./art-m1hc/characters/peren/peren-atlas.png','m1hd':'./art-m1hd/characters/peren/peren-atlas.png'})[new URLSearchParams(location.search).get('art')]||'./art/characters/peren/peren-atlas.png';
   }
-  return {open,close,isOpen,move,cycleTab,render,useSelectedPreparation,get view(){return model},get category(){return category}};
+  return {open,close,isOpen,move,cycleTab,render,useSelectedPreparation,useSelectedItem,focusEquipmentSlot,get view(){return model},get category(){return category}};
 }

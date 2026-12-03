@@ -61,10 +61,21 @@ const inventory=createInventoryScreen({
  onClose:()=>{
   if(!inventoryPausedExploration)return;
   inventoryPausedExploration=false;
-  if($('hub').hidden&&$('encounterModal').hidden&&$('battleUI').hidden)
+  if($('hub').hidden&&$('encounterModal').hidden&&$('battleUI').hidden&&$('deathOverlay').hidden&&$('worldEventOverlay').hidden)
    app.scene.resume('ExplorationScene');
  },
  canUsePreparation:()=>!app.registry.get('battleState')&&$('battleUI').hidden&&$('encounterModal').hidden,
+ canItemAction:()=>!app.registry.get('battleState')&&$('battleUI').hidden&&$('encounterModal').hidden&&$('deathOverlay').hidden&&$('worldEventOverlay').hidden,
+ onItemAction:command=>{
+  if(! $('battleUI').hidden||! $('encounterModal').hidden||! $('deathOverlay').hidden||! $('worldEventOverlay').hidden||app.registry.get('battleState'))throw Error('Ação indisponível neste momento.');
+  const tx=bridge.execute({...command,context:'exploration'});
+  if(tx.applied){
+   app.registry.set('combatProfile',bridge.combatProfile());
+   app.registry.set('status','Inventário atualizado.');
+   renderHub();updateHud();
+  }
+  return tx;
+ },
  onUsePreparation:(id)=>{
   // A UI não executa comandos: o controlador continua responsável pelo bridge.
   const tx=bridge.execute({type:'usePreparation',id,context:'exploration'});
@@ -488,13 +499,14 @@ function pollXbox(){
   }
   if(inventory.isOpen()){
     if(key.b||key.menu){inventory.close();return;}
-    if(key.y){inventory.useSelectedPreparation();return;}
+    if(key.lb||key.rb){inventory.focusEquipmentSlot(key.rb?1:-1);return;}
+    if(key.y||key.a){inventory.useSelectedItem();return;}
     if(key.x){inventory.cycleTab(1);return;}
     if(key.up)inventory.move(0,-1);
     else if(key.down)inventory.move(0,1);
     else if(key.left)inventory.move(-1,0);
     else if(key.right)inventory.move(1,0);
-    else if(key.a)inventory.move(0,0);
+
     return;
   }
   if(!$('bagPanel').hidden){
