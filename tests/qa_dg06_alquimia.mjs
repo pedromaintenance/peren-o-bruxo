@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createBench,previewBench,brew,inspectDG06Use,inspectPurification} from '../prototipos/bancada-alquimia-dg06.mjs';
+import {examineMixture} from '../prototipos/estudo-fontes-adicionais.mjs';
+const read=p=>JSON.parse(readFileSync(p,'utf8'));
+const cur=read('data/curadoria_ingredientes.json'),combos=read('data/catalogo-combos-alquimicos.json'),contracts=read('data/contratos-semanticos-alquimia-53-v1.json');
+const ids=Object.keys(cur.itens).sort();let valid=0,invalid=0;let validPair,invalidPair;
+for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+ const pair=[ids[i],ids[j]],mix=examineMixture(cur,combos,pair),s=createBench(Object.fromEntries(pair.map(x=>[x,1])));
+ const preview=previewBench(s,cur,combos,pair);
+ assert.deepEqual(preview,{ingredientIds:mix.ingredientIds,knownEffectIds:[],canAttempt:true});
+ const tx=brew(s,cur,combos,{txId:'pair',ingredientIds:pair});
+ assert.equal(tx.receipt.valid,mix.effects.length>0);assert.deepEqual(tx.next.bag,{});assert.equal(tx.next.elapsed,50);assert.equal(Object.keys(s.bag).length,2);
+ if(mix.effects.length){valid++;validPair??=pair;assert.deepEqual(tx.next.preparations[0].effects,mix.effects)}
+ else{invalid++;invalidPair??=pair;assert.equal(tx.next.failed,1);assert.deepEqual(tx.next.known,{});assert.equal(tx.next.preparations.length,0)}
+ assert.equal(brew(tx.next,cur,combos,{txId:'pair',ingredientIds:[...pair].reverse()}).applied,false);
+}
+assert.equal(valid,1365);assert.equal(invalid,4740);
+const a=(id,intensidade)=>({id,intensidade});
+const fake={itens:{a:{atributos:[a('aumentar_carisma',1),a('aumentar_ilusao',2)]},b:{atributos:[a('aumentar_carisma',2)]},c:{atributos:[a('aumentar_ilusao',3),a('diminuir_forca',1)]},d:{atributos:[a('diminuir_forca',2)]},e:{atributos:[a('aumentar_forca',2),a('resistencia_eletricidade',2)]},f:{atributos:[a('aumentar_forca',1),a('resistencia_eletricidade',1)]}}};
+const start=createBench({a:3,b:3,c:3,d:3,e:1,f:1},{a:['aumentar_carisma'],b:['aumentar_carisma']});
+const preview=previewBench(start,fake,combos,['a','b','c']);
+assert.deepEqual(preview.knownEffectIds,['aumentar_carisma']);assert.equal(Object.keys(preview).length,3);
+let tx=brew(start,fake,combos,{txId:'three',ingredientIds:['c','b','a']});
+assert.equal(tx.receipt.classification.name,'Poção da Fada');assert.equal(tx.next.preparations[0].effects.length,2);
+assert.deepEqual(tx.next.known.b,['aumentar_carisma']);assert.deepEqual(tx.next.known.c,['aumentar_ilusao']);
+assert.deepEqual(tx.next.known.a,['aumentar_carisma','aumentar_ilusao']);
+assert.equal(tx.next.bag.a,2);assert.equal(tx.next.preparations[0].potency,null);
+assert.deepEqual(tx,brew(start,fake,combos,{txId:'three',ingredientIds:['a','b','c']}));
+const four=brew(tx.next,fake,combos,{txId:'four',ingredientIds:['a','b','c','d']});
+assert.equal(four.receipt.classification.kind,'impuro');assert.equal(four.next.preparations[1].effects.length,3);
+assert.deepEqual(four.next.known.d,['diminuir_forca']);assert.deepEqual(four.next.known.b,['aumentar_carisma']);
+assert.equal(inspectPurification(four.next.preparations[1]).ready,false);
+assert.equal(inspectDG06Use(four.next.preparations[1],contracts,'combat').code,'purificacao_sem_contrato');
+assert.equal(inspectDG06Use(tx.next.preparations[0],contracts,'combat').ready,false);
+const ordinary=brew(four.next,fake,combos,{txId:'ordinary',ingredientIds:['e','f']});
+assert.equal(ordinary.receipt.classification.kind,'comum');assert.equal(ordinary.receipt.classification.name,null);
+assert.equal(ordinary.next.preparations.length,3);
+const again=brew(ordinary.next,fake,combos,{txId:'again',ingredientIds:['a','b','c']});
+assert.notEqual(again.next.preparations[0].id,again.next.preparations[3].id);
+assert.deepEqual(again.next.preparations[0],tx.next.preparations[0]);
+assert.deepEqual(JSON.parse(JSON.stringify(again.next)),again.next);
+const snapshot=JSON.stringify(start);
+for(const bad of [['a','a'],['a'],['a','b','c','d','e'],['a','missing']])assert.throws(()=>brew(start,fake,combos,{txId:'bad',ingredientIds:bad}));
+assert.throws(()=>brew(ordinary.next,fake,combos,{txId:'no-stock',ingredientIds:['e','f']}));
+assert.throws(()=>brew(tx.next,fake,combos,{txId:'three',ingredientIds:['a','b']}));
+assert.equal(JSON.stringify(start),snapshot);
+const full=createBench({a:1,b:1},{},Array.from({length:400},(_,i)=>({id:'legacy-'+i})));
+assert.throws(()=>brew(full,fake,combos,{txId:'full',ingredientIds:['a','b']}));
+assert.equal(full.preparations.length,400);assert.deepEqual(full.bag,{a:1,b:1});
+const candidates={...combos,sinergias:[...combos.sinergias,{id:'candidate',nome:'Não aprovado',estado:'proposto_nao_aprovado',efeitos_necessarios:['aumentar_forca','resistencia_eletricidade']}]};
+assert.equal(brew(start,fake,candidates,{txId:'candidate',ingredientIds:['e','f']}).receipt.classification.kind,'comum');
+for(const f of ['data/curadoria_ingredientes.json','data/catalogo-combos-alquimicos.json','data/receitas.json','data/itens.json','game.js','prealfa/VERSION.txt','prealfa/data/receitas.json','phaser-lab/src/progress.js','phaser-lab/src/alchemy.js'])assert.deepEqual(readFileSync(f),execFileSync('git',['show','feafe00182b865ae4189d8f77ce7c45934991680:'+f],{maxBuffer:20*1024*1024}),f);
+console.log('DG-06: 6105 pares, 1365 válidos, 4740 falhas; 3–4 fontes, sigilo, descoberta por fonte, A2, idempotência e preservação de catálogo OK');
