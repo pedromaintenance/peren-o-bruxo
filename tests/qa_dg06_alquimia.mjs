@@ -51,5 +51,6 @@ assert.throws(()=>brew(full,fake,combos,{txId:'full',ingredientIds:['a','b']}));
 assert.equal(full.preparations.length,400);assert.deepEqual(full.bag,{a:1,b:1});
 const candidates={...combos,sinergias:[...combos.sinergias,{id:'candidate',nome:'Não aprovado',estado:'proposto_nao_aprovado',efeitos_necessarios:['aumentar_forca','resistencia_eletricidade']}]};
 assert.equal(brew(start,fake,candidates,{txId:'candidate',ingredientIds:['e','f']}).receipt.classification.kind,'comum');
-for(const f of ['data/curadoria_ingredientes.json','data/catalogo-combos-alquimicos.json','data/receitas.json','data/itens.json','game.js','prealfa/VERSION.txt','prealfa/data/receitas.json','phaser-lab/src/progress.js','phaser-lab/src/alchemy.js'])assert.deepEqual(readFileSync(f),execFileSync('git',['show','feafe00182b865ae4189d8f77ce7c45934991680:'+f],{maxBuffer:20*1024*1024}),f);
+for(const f of ['data/curadoria_ingredientes.json','data/catalogo-combos-alquimicos.json','data/receitas.json','data/itens.json','game.js','prealfa/VERSION.txt','prealfa/data/receitas.json'])assert.deepEqual(readFileSync(f),execFileSync('git',['show','feafe00182b865ae4189d8f77ce7c45934991680:'+f],{maxBuffer:20*1024*1024}),f);
+execFileSync('git',['diff','--exit-code','feafe00182b865ae4189d8f77ce7c45934991680','HEAD','--','phaser-lab/']);
 console.log('DG-06: 6105 pares, 1365 válidos, 4740 falhas; 3–4 fontes, sigilo, descoberta por fonte, A2, idempotência e preservação de catálogo OK');
