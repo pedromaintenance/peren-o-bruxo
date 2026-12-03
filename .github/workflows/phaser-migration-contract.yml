@@ -51,6 +51,8 @@ jobs:
 
       - name: Fabricar, equipar, consumir e iniciar combate no Chromium
         run: node scripts/equipment-consumables-browser-smoke.mjs
+      - name: Negociar com mercadores e vender preparado no Chromium
+        run: node scripts/economy-browser-smoke.mjs
       - name: Navegar por dez regiões procedurais no Chromium
         run: node scripts/regions-browser-smoke.mjs
       - name: Validar cenários e battlers em dez biomas no Chromium

@@ -1,7 +1,6 @@
 /**
- * M1g-D — Portomonte marketplace presentation layer.
- * Stock is the existing *city supplies* of the Phaser hub, not invented stock
- * tied to an NPC. Merchant identities/descriptions come from cidades.json.
+ * Regional marketplace. Merchant identities come from cidades.json;
+ * experimental individual stocks and demand come from economy.js.
  */
 import {purchasePrice,salePrice,marketQuote} from './progress.js';
 import {merchantStockIds,merchantAccepts,stockAvailable,demandAvailable,merchantDay,preparationValue} from './economy.js';
@@ -96,7 +95,7 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
      button.type='button';button.dataset.merchantId=merchant.id;
      button.setAttribute('aria-pressed',String(merchant.id===merchantId));
      if(merchant.id===merchantId)button.classList.add('is-active');
-     button.addEventListener('click',()=>{merchantId=merchant.id;render();});
+     button.addEventListener('click',()=>{merchantId=merchant.id;selectedId=null;amount.value='1';search.value='';render();});
      seller.append(button);
    }
    list.replaceChildren();
@@ -145,6 +144,11 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    put(doc,'tradeFeedback','Escolha um item e confirme a quantidade.');
    doc.getElementById('tradeFeedback').dataset.state='';
    render();
+ }
+ function moveMerchant(delta){
+   if(!isOpen()||!model?.merchants.length)return;
+   const i=model.merchants.findIndex(m=>m.id===merchantId),n=model.merchants.length;
+   merchantId=model.merchants[(i+delta+n)%n].id;selectedId=null;amount.value='1';search.value='';render();
  }
  function adjustQuantity(delta){
    if(!isOpen())return;
@@ -217,6 +221,6 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
      event.preventDefault();event.stopPropagation();adjustQuantity(event.key==='ArrowRight'?1:-1);
    }
  });
- return {open,close,render,isOpen,transact,move,adjustQuantity,setMode,
+ return {open,close,render,isOpen,transact,move,moveMerchant,adjustQuantity,setMode,
    get mode(){return mode},get view(){return model}};
 }
