@@ -20,7 +20,7 @@ Essas condições não alteram taxas de fome, dano, detecção, sorte, comércio
 
 ## Consequências dos marcos históricos
 
-**983 EC — Invasão do Abismo**: quando o relógio efetivamente cruza o marco, a transação existente persiste `abismo_invadido_por_demonios` e `templo_das_sombras_destruido`. Agora o jogador também recebe aviso em tela e a **Boca do Abismo ganha fendas carmesins cenográficas** geradas em posições livres, próximas à passagem. Cada entrada em nova seed dessa região reproduz as marcas após o evento. Não há demônios adicionados, dano, novos tesouros ou regras inventadas. A posição do Templo das Sombras é desconhecida no mapa da pré-alfa e não foi fabricada.
+**983 EC — Invasão do Abismo**: quando o relógio efetivamente cruza o marco, a transação existente persiste `abismo_invadido_por_demonios` e `templo_das_sombras_destruido`. Agora o jogador também recebe aviso em tela e a **Boca do Abismo ganha até cinco fendas carmesins cenográficas** geradas em posições livres, próximas à passagem. Cada entrada em nova seed dessa região reproduz as marcas após o evento. Não há demônios adicionados, dano, novos tesouros ou regras inventadas. A posição do Templo das Sombras é desconhecida no mapa da pré-alfa e não foi fabricada.
 
 **984 EC — Golpe em Gualápolis**: aparece aviso em tela, a ocupação fica registrada na crônica e o estado `gualapolis_tomada_pelo_senhor_do_rio` persiste. Gualápolis não integra os nove assentamentos do catálogo atual; **não** é reposicionada em Drakport ou no Rio Ancestral por inferência.
 
