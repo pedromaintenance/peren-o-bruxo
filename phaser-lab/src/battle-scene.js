@@ -106,7 +106,7 @@ export class BattleScene extends Phaser.Scene {
     this.activeCaster=null;this.activeCasterSheet=null;
     if(this.peren?.active)this.peren.setVisible(true).play('peren-battler-idle-loop',true);
   }
-    publicState(){if(!this.state)return null;const b=this.state,p=this.registry.get('combatProfile')||defaultProfile();return {status:b.status,round:b.round,enemyId:b.enemyId,monster:b.enemyName,enemyHp:b.hp,enemyMaxHp:b.maxHp,hp:b.playerHp,maxHp:b.playerMaxHp,mp:b.playerMp,maxMp:b.playerMaxMp,potions:b.potions,preparations:(b.preparations||[]).map((p,i)=>({id:p.id,label:'Preparo '+(i+1)})),log:b.log.slice(0,3),busy:this.busy,level:p.level,gold:p.gold,xp:p.xp,bag:p.bag,key:b.key,reward:this.reward||null};}
+    publicState(){if(!this.state)return null;const b=this.state,p=this.registry.get('combatProfile')||defaultProfile();return {status:b.status,round:b.round,enemyId:b.enemyId,monster:b.enemyName,enemyHp:b.hp,enemyMaxHp:b.maxHp,hp:b.playerHp,maxHp:b.playerMaxHp,mp:b.playerMp,maxMp:b.playerMaxMp,potions:b.potions,preparations:(b.preparations||[]).map((p,i)=>({id:p.id,label:p.name||'Preparo '+(i+1)})),log:b.log.slice(0,3),busy:this.busy,level:p.level,gold:p.gold,xp:p.xp,bag:p.bag,key:b.key,reward:this.reward||null};}
   updateBar(){if(!this.hpBar||!this.foe)return;const f=this.state;
     this.hpBar.clear();const x=this.foe.x-56,y=this.foe.y-this.foe.displayHeight-25;
     this.hpBar.fillStyle(0x090f13,.93);this.hpBar.fillRoundedRect(x,y,112,11,3);
