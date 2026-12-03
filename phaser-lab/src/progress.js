@@ -6,6 +6,7 @@
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {SPELLS,MAGIC_BY_ID,healingAmount,STUDY_COST,STUDY_POINTS,STUDY_MINUTES,LEARN_MINUTES} from './magic.js';
 import {resolveAlchemyMix,classifyMix,discoverMix,nextStudyEffect} from './alchemy.js';
+import {normalizeField,permanentHp,vampireStage,advanceField,applyFieldPreparation,processPreparation,REFINEMENT_LEVEL,PURIFICATION_LEVEL} from './field-alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
 import {resourceAction,routeRenewRemaining} from './ecology.js';
@@ -84,11 +85,11 @@ export function normalizeClassic(raw,catalog){
  }
  n.alchemy={known,preparations:Array.isArray(rawAlchemy.preparations)?
   rawAlchemy.preparations.slice(-400).filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.effects)&&Array.isArray(p.ingredients)):[],
-  failed:integer(rawAlchemy.failed,0,MAX_COUNT)};
+  failed:integer(rawAlchemy.failed,0,MAX_COUNT),field:normalizeField(rawAlchemy.field,n.equip)};
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
-export function maxClassicHp(s,c){const relic=c.itensById[s.equip?.relic];return 100+s.level*14+Math.floor(skillLevel(s.skills?.combate)*.8)+((relic?.nome||'').toUpperCase().includes('SAÚDE')?15:0)}
+export function maxClassicHp(s,c){const relic=c.itensById[s.equip?.relic];return 100+s.level*14+Math.floor(skillLevel(s.skills?.combate)*.8)+((relic?.nome||'').toUpperCase().includes('SAÚDE')?15:0)+permanentHp(s.alchemy?.field)}
 export function maxClassicMp(s){return 58+s.level*10+Math.floor(skillLevel(s.skills?.arcanismo)*.5)}
 export function weaponStats(s,c){const w=c.itensById[s.equip?.weapon],a=c.itensById[s.equip?.armor],r=c.itensById[s.equip?.relic];return {
  attack:10+s.level*2+Math.floor(skillLevel(s.skills?.combate)*.3)+(w?.ataque||0)+((r?.nivel||0)*2),
@@ -172,13 +173,13 @@ function checkEnvelope(raw,c){
 export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
  return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
-  playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,weaponId:s.equip?.weapon||null,
+  playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,weaponId:s.equip?.weapon||null,field:jsonCopy(s.alchemy.field||{}),vampireDay:vampireStage(s.alchemy.field)===3&&env.worlds.clock.dimension==='carcaca'&&env.worlds.clock.minute>=360&&env.worlds.clock.minute<1080,
   potions:s.bag['ger-pocao-restauradora']||0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
 }
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,refinePreparation:45,purifyPreparation:60,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -301,13 +302,26 @@ export function applyTransaction(env,command,c){
   result={type,status:b.status,key:b.key||null};record(char,b.status==='fled'?'Escapou de uma batalha.':'Foi resgatado após uma derrota.');
  }else if(type==='usePreparation'){
   if(command.context!=='exploration')throw Error('Uso fora de combate exige contexto de exploração.');
-  const evaluated=applyExplorationPreparation(char,command.id,maxClassicHp(char,c),maxClassicMp(char));
+  const matches=char.alchemy.preparations.filter(p=>p.id===command.id);
+  if(matches.length!==1)throw Error('Preparado indisponível ou duplicado.');
+  const prep=matches[0],restoration=prep.family==='pocao'&&prep.effects.every(e=>['restaurar_saude','restaurar_magia'].includes(e.id));
+  const evaluated=prep.advanced===1&&!restoration?{character:applyFieldPreparation(char,prep,command.slot,maxClassicHp(char,c),maxClassicMp(char)),publicMessage:'Peren aplicou um preparado alquímico.'}:applyExplorationPreparation(char,command.id,maxClassicHp(char,c),maxClassicMp(char));
   if(evaluated.error)throw Error(evaluated.error);
   // A transação inteira (frascos, PV, PM, recibo) é gravada em uma revisão.
   char.hp=evaluated.character.hp;char.mp=evaluated.character.mp;
   char.alchemy=evaluated.character.alchemy;
   result={type,id:command.id,quantityConsumed:1,cost:{dailyActions:0},message:evaluated.publicMessage};
   record(char,evaluated.publicMessage);
+ }else if(type==='refinePreparation'||type==='purifyPreparation'){
+  if(command.context!=='city'||!c.cidadesById[char.city]?.estacoes?.includes('alquimia'))throw Error('Procure uma bancada alquímica na cidade.');
+  const threshold=type==='purifyPreparation'?PURIFICATION_LEVEL:REFINEMENT_LEVEL;
+  if(skillLevel(char.skills.alquimia)<threshold)throw Error('Requer Alquimia nível '+threshold+'.');
+  const material='mat-agua-purificada';if((char.bag[material]||0)<1)throw Error('Requer água purificada.');
+  const matches=char.alchemy.preparations.filter(p=>p.id===command.id);if(matches.length!==1)throw Error('Preparado indisponível.');
+  const prep=processPreparation(matches[0],command);add(char,material,-1,c);char.skills.alquimia+=5;
+  char.alchemy.preparations=char.alchemy.preparations.map(p=>p.id===prep.id?prep:p);
+  result={type,id:prep.id,preparation:prep,cost:{items:1}};
+  record(char,type==='purifyPreparation'?'Purificou um preparado.':'Refinou um preparado em '+prep.family+'.');
  }else if(type==='studyArcana'||type==='learnSpell'||type==='castField'){
   if(!['city','exploration'].includes(command.context))throw Error('Magia indisponível neste contexto.');
   const id=type==='studyArcana'?'study-arcana':String(command.id||'');
@@ -421,7 +435,8 @@ export function applyTransaction(env,command,c){
    result={type,item:old,slot};
    record(char,'Desequipou '+c.itensById[old].nome+'.');
   }
-  char.hp=Math.min(char.hp,maxClassicHp(char,c));
+  char.alchemy.field=normalizeField(char.alchemy.field,char.equip);
+   char.hp=Math.min(char.hp,maxClassicHp(char,c));
   char.mp=Math.min(char.mp,maxClassicMp(char));
  }else if(type==='eat'||type==='useItem'){
   const id=String(command.id||(type==='eat'?'ger-racoes-de-viagem':''));
@@ -454,6 +469,9 @@ export function applyTransaction(env,command,c){
   if(moved.elapsed){
    const biology=advanceSurvival(char.survival,moved.elapsed,{sleeping:result.type==='sleep',hp:char.hp,maximumHp:maxClassicHp(char,c)});
    char.survival=biology.survival;char.hp=biology.hp;
+   const stageBefore=vampireStage(char.alchemy.field),pulse=advanceField(char.alchemy.field,char.equip,moved.elapsed);char.alchemy.field=pulse.field;
+   if(char.survival.alive&&char.hp>0){char.hp=Math.min(maxClassicHp(char,c),char.hp+pulse.hp);char.mp=Math.min(maxClassicMp(char),char.mp+pulse.mp);}
+   if(vampireStage(pulse.field)>stageBefore)record(char,'Vampirismo avançou ao estágio '+vampireStage(pulse.field)+'.');
    char.fatigue=Math.round(100-char.survival.rest);
    char.day=Math.floor(clockPosition(moved.clock)/1440)-Math.floor(clockPosition(newWorldClock())/1440)+1;
    if(result.type==='sleep'&&char.survival.alive){

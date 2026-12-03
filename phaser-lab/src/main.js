@@ -72,7 +72,7 @@ const inventory=createInventoryScreen({
  inCity:()=>!$('hub').hidden,
  onItemAction:command=>{
   if(! $('battleUI').hidden||! $('encounterModal').hidden||! $('deathOverlay').hidden||! $('worldEventOverlay').hidden||app.registry.get('battleState'))throw Error('Ação indisponível neste momento.');
-  const tx=bridge.execute({...command,context:['studyArcana','learnSpell','castField'].includes(command.type)&&!$('hub').hidden?'city':'exploration'});
+  const tx=bridge.execute({...command,context:['studyArcana','learnSpell','castField','refinePreparation','purifyPreparation'].includes(command.type)&&!$('hub').hidden?'city':'exploration'});
   if(tx.applied){
    app.registry.set('combatProfile',bridge.combatProfile());
    app.registry.set('status','Inventário atualizado.');
@@ -80,9 +80,9 @@ const inventory=createInventoryScreen({
   }
   return tx;
  },
- onUsePreparation:(id)=>{
+ onUsePreparation:(id,slot)=>{
   // A UI não executa comandos: o controlador continua responsável pelo bridge.
-  const tx=bridge.execute({type:'usePreparation',id,context:'exploration'});
+  const tx=bridge.execute({type:'usePreparation',id,slot,context:'exploration'});
   if(tx.applied){
    app.registry.set('combatProfile',bridge.combatProfile());
    app.registry.set('status','Peren usou um preparado alquímico.');
@@ -677,7 +677,7 @@ function renderBattleState(state){
   $('battleRound').textContent=state.status==='active'?`RODADA ${state.round}`:'DESFECHO';
   const ui=battleViewModel(state);
   $('battleMonster').textContent=ui.monster+' · '+ui.enemyHp+'/'+ui.enemyMaxHp+' PV';
-  $('battleStats').textContent=ui.hp+'/'+ui.maxHp+' PV · '+ui.mp+'/'+ui.maxMp+' PM';
+  $('battleStats').textContent=ui.hp+'/'+ui.maxHp+' PV · '+ui.mp+'/'+ui.maxMp+' PM'+(state.alchemyConditions?.length?' · '+state.alchemyConditions.join(' | '):'');
   $('battlePotionCount').textContent='Poções: '+ui.potions+' · Preparos: '+(state.preparations?.length||0);
   // A batalha é a fonte de verdade para consumo até a liquidação única.
   const eligible=state.preparations||[];
