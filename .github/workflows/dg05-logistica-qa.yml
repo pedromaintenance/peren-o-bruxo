@@ -1,0 +1,39 @@
+name: DG-05 — QA logística e sobrevivência
+on:
+  push:
+    branches: ['experimento/dg-05-logistica-sobrevivencia']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/qa_dg05_logistica.mjs
+      - run: node tests/qa_dg04_equipamentos.mjs
+      - name: Smoke da sobrevivência existente na fonte Phaser
+        run: |
+          git fetch origin 0810c57ffa03dfcc3ed90a6ea4de2b83ecbdbfa9
+          git worktree add --detach /tmp/dg05-source 0810c57ffa03dfcc3ed90a6ea4de2b83ecbdbfa9
+          cd /tmp/dg05-source/phaser-lab
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {newSurvival, advanceSurvival, eatMeal} from './src/survival.js';
+          const start=newSurvival();
+          const awake=advanceSurvival(start,480);
+          assert.equal(awake.survival.hunger,84);
+          assert.equal(awake.survival.rest,76);
+          const slept=advanceSurvival(awake.survival,480,{sleeping:true,hp:awake.hp});
+          assert.equal(slept.survival.rest,100);
+          assert.equal(slept.survival.hunger,76);
+          assert.equal(eatMeal(slept.survival).hunger,100);
+          assert.equal(advanceSurvival({...start,physiology:{...start.physiology,diet:'none',sleep:'none'}},480).survival.hunger,100);
+          console.log('Biologia da pré-alfa preservada');
+          JS
