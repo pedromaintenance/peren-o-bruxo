@@ -15,7 +15,7 @@ jobs:
       - name: Obter fonte da pré-alfa verificada
         uses: actions/checkout@v4
         with:
-          ref: 948254920918bfa7d3046d37578c2df4a8c1c4ed
+          ref: 179aea81fcef4072e66a9573edf65b9fee7d609d
           path: source
       - name: Obter site atual sem sobrescrever o clássico
         uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
           npm run build
       - name: Provar integridade do gerador procedural
         working-directory: source/phaser-lab
-        run: node --test tests/regions.test.mjs tests/battle-visuals.test.mjs tests/carcaca-time.test.mjs tests/survival-time.test.mjs
+        run: node --test tests/regions.test.mjs tests/battle-visuals.test.mjs tests/carcaca-time.test.mjs tests/survival-time.test.mjs tests/world-epoch.test.mjs
       - name: Publicar apenas a subpasta prealfa
         shell: bash
         run: |
@@ -48,5 +48,5 @@ jobs:
           if git diff --cached --quiet; then echo 'Prévia já atualizada'; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "deploy(prealfa): calendário 922 EC, fome e sono — clássico preservado"
+          git commit -m "deploy(prealfa): crônica viva, eras e ambiente — clássico preservado"
           git push origin HEAD:main
