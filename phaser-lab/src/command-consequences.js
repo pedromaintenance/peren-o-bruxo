@@ -3,6 +3,7 @@
  * No RNG roll, save writes, estimated victory chance, or future-hit prediction.
  */
 import {SPELLS} from './combat.js';
+import {spellDescription} from './magic.js';
 
 const effects=Object.freeze({
  attack:{title:'ATAQUE FÍSICO',note:'Causa dano físico variável. Se a criatura resistir, poderá contra-atacar.'},
@@ -16,7 +17,7 @@ const effects=Object.freeze({
 export function commandConsequences(action,state,learned){
  const key=String(action||'');
  const spell=key.startsWith('spell:')?SPELLS.find(x=>x.id===key.slice(6)):null;
- const rule=effects[spell?.id||key];
+ const rule=effects[spell?.id||key]||(spell?{title:spell.name.toUpperCase(),note:spellDescription(spell)}:null);
  if(!rule)return {status:'unknown',title:'AÇÃO DESCONHECIDA',text:'Esta ação não está disponível.'};
  const active=state?.status==='active';
  const mana=Number.isFinite(state?.mp)?state.mp:0;

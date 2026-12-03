@@ -13,7 +13,7 @@ export const PEREN_BATTLE_ART=Object.freeze({
 });
 export const BATTLE_ART_FILES=Object.freeze(Object.values(PEREN_BATTLE_ART));
 export function casterForAction(action){
- if(action==='spell:mag-raio-de-fogo')return PEREN_BATTLE_ART.fire;
+ if(['spell:mag-raio-de-fogo','spell:mag-maos-flamejantes','spell:mag-bola-de-fogo'].includes(action))return PEREN_BATTLE_ART.fire;
  if(action==='spell:mag-raio-de-gelo')return PEREN_BATTLE_ART.ice;
  return action?.startsWith('spell:')?PEREN_BATTLE_ART.neutral:null;
 }

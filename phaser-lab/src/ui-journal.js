@@ -30,6 +30,9 @@ const TYPES=Object.freeze({
  passTime:{category:'other',name:'Tempo transcorrido',icon:'⌛'},
  selectRegion:{category:'other',name:'Viagem regional',icon:'✦'},
  studyIngredient:{category:'craft',name:'Estudo alquímico',icon:'⚗'},
+ studyArcana:{category:'other',name:'Estudo arcano',icon:'✦'},
+ learnSpell:{category:'other',name:'Magia aprendida',icon:'✦'},
+ castField:{category:'other',name:'Conjuração',icon:'✦'},
  brewPair:{category:'craft',name:'Preparado alquímico',icon:'⚗'},
  selectSeed:{category:'other',name:'Nova rota',icon:'✦'}
 });
