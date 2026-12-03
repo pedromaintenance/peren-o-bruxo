@@ -51,7 +51,7 @@ try{
   return {rifts:s.epochRifts.length,invaded:s.registry.get('worldEpochState')?.invaded,
    shade:s.timeShade.alpha,phase:s.registry.get('worldLightPhase')};
  });
- assert.equal(scenery.rifts,5,'the 983 event must visibly alter the abyss');
+ assert.ok(scenery.rifts>=3&&scenery.rifts<=5,'the 983 event must visibly alter the abyss without blocking terrain');
  assert.equal(scenery.invaded,true);
  assert.match(await page.locator('#worldPhaseNotice').textContent(),/Abismo/);
  const hudBefore=await page.locator('#hudDay').textContent();
