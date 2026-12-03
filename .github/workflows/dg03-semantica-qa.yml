@@ -1,0 +1,22 @@
+name: DG-03 — QA experimental de semântica
+on:
+  push:
+    branches: ['experimento/dg-03-semantica-efeitos']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Obter fonte atual da pré-alfa para teste
+        run: git fetch origin a802756e43b8a4254588aaa34365fa8d6c87be62
+      - name: Testar contratos, pares e executor
+        run: node tests/qa_dg03_semantica.mjs

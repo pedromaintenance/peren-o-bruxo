@@ -1,0 +1,3792 @@
+{
+  "schema": "peren.dg03.contratos_semanticos.v1",
+  "data": "2026-12-03",
+  "status": "contratos_propostos_nao_homologados",
+  "base_commit": "924a9d764a64696fbf52cadb28990b811d5856bd",
+  "fonte_prealfa_atual_inspecionada": "a802756e43b8a4254588aaa34365fa8d6c87be62",
+  "fontes": [
+    {
+      "path": "data/curadoria_ingredientes.json",
+      "commit": "924a9d764a64696fbf52cadb28990b811d5856bd",
+      "sha": "57cf86f623ecabb4c30eb3a052384d627b615aa8"
+    },
+    {
+      "path": "data/catalogo-combos-alquimicos.json",
+      "commit": "924a9d764a64696fbf52cadb28990b811d5856bd",
+      "sha": "86c7627c3db22da4cf8a6b65a48928d5e0552a7b"
+    },
+    {
+      "path": "data/taxonomia-efeitos-alquimicos-proposta.json",
+      "commit": "d4f1597f608cc65a80277a63f3aceec93c1d01f7",
+      "sha": "4e6b31ddbc7d1bbea6becdfc4a851f55f0803e66"
+    },
+    {
+      "path": "data/contrato-recursos-alquimicos-proposta.json",
+      "commit": "d26677cdc407bf3d290448dd14dc8409cad70c85",
+      "sha": "abd499dfda174dd1e6fd59e8103cf2b0b77fc320"
+    },
+    {
+      "path": "data/contrato-aplicacao-contextual-alquimia-proposta.json",
+      "commit": "fab681893eb0688bf3803f00594cc5291172c2ee",
+      "sha": "1bf247ec83f1d71ee5276929ce7ae35defab157a"
+    },
+    {
+      "path": "prototipos/recursos-alquimicos-experimental.mjs",
+      "commit": "d26677cdc407bf3d290448dd14dc8409cad70c85",
+      "sha": "6f439fa1f2e8286de54c05f8c15e4c806ba736c9"
+    },
+    {
+      "path": "prototipos/aplicacao-contextual-alquimia.mjs",
+      "commit": "fab681893eb0688bf3803f00594cc5291172c2ee",
+      "sha": "769aca2a6dd174a7c5948bd13360648051043f77"
+    },
+    {
+      "path": "phaser-lab/src/prepared-use.js",
+      "commit": "a802756e43b8a4254588aaa34365fa8d6c87be62",
+      "sha": "b5b9400cfa9ede8b8765f838866fe84bc3010258"
+    },
+    {
+      "path": "prototipos/estudo-fontes-adicionais.mjs",
+      "commit": "924a9d764a64696fbf52cadb28990b811d5856bd",
+      "sha": "99fd022ff96ff599b322d4cdca808d5ba7765178"
+    }
+  ],
+  "politica": {
+    "ativacao": "dois tipos distintos por efeito; preservar todos os efeitos",
+    "classificacao": "A2; impureza antes de sinergia; não altera efeitos",
+    "uso": "pré-validação integral, sem execução parcial; não concede via de uso por família",
+    "potencia": "intensidade de origem I–III não é potência final; sem novos valores",
+    "persistencia": "S1: integridade da partida atual, não compatibilidade histórica obrigatória",
+    "bloqueio": "contrato não é executor; nenhum novo efeito liberado"
+  },
+  "estatisticas": {
+    "total": 53,
+    "executor": 2,
+    "simulacao": 8,
+    "bloqueado": 43,
+    "grupos": {
+      "aperfeicoamento_habilidade": 9,
+      "capacidade_e_defesa": 5,
+      "modificador_atributo": 10,
+      "doenca": 2,
+      "recurso_atual": 4,
+      "fluxo_de_recurso": 3,
+      "movimento_e_exploracao": 6,
+      "fraqueza": 5,
+      "estado_comportamental": 3,
+      "resistencia": 5,
+      "transformacao": 1
+    },
+    "pares": {
+      "total": 6105,
+      "validos": 1365,
+      "apenas_efeitos_com_executor": 106,
+      "mistos_bloqueados": 21,
+      "sem_executor": 1238
+    }
+  },
+  "efeitos": [
+    {
+      "id": "aumentar_alteracao",
+      "nome": "Aumentar Alteração",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-burnt-spriggan-wood",
+          "intensidade": 3,
+          "nome": "Aumentar Alteração"
+        },
+        {
+          "ingrediente": "ing-grass-pod",
+          "intensidade": 2,
+          "nome": "Aumentar Alteração"
+        },
+        {
+          "ingrediente": "ing-spriggan-sap",
+          "intensidade": 2,
+          "nome": "Aumentar Alteração"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.alteracao",
+      "operacao_proposta": "modificar eficácia da escola Alteração",
+      "alvo_proposto": "praticante",
+      "temporalidade_proposta": "uso condicionado ou estado a decidir",
+      "dependencia": "conjuração de Alteração",
+      "limite": "Não concede magia nem muda escolas não relacionadas.",
+      "criterio_aceite": "Apenas ações da escola elegível são afetadas.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_carga",
+      "nome": "Aumentar Capacidade de Carga",
+      "nomes_alternativos": [],
+      "grupo": "capacidade_e_defesa",
+      "fontes": [
+        {
+          "ingrediente": "ing-creep-cluster",
+          "intensidade": 2,
+          "nome": "Aumentar Capacidade de Carga"
+        },
+        {
+          "ingrediente": "ing-netch-jelly",
+          "intensidade": 2,
+          "nome": "Aumentar Capacidade de Carga"
+        },
+        {
+          "ingrediente": "ing-scaly-pholiota",
+          "intensidade": 2,
+          "nome": "Aumentar Capacidade de Carga"
+        },
+        {
+          "ingrediente": "ing-trama-root",
+          "intensidade": 2,
+          "nome": "Aumentar Capacidade de Carga"
+        }
+      ],
+      "estado_alterado_proposto": "capacidade.carga",
+      "operacao_proposta": "elevar limite de carga",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "inventário e logística DG-05",
+      "limite": "Não cria espaço físico nem descarta excesso na expiração.",
+      "criterio_aceite": "Quando expira com mochila cheia, itens permanecem; tratar excedente.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_carisma",
+      "nome": "Aumentar Carisma",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-daedra-heart",
+          "intensidade": 3,
+          "nome": "Aumentar Carisma"
+        },
+        {
+          "ingrediente": "ing-dragon-s-tongue",
+          "intensidade": 1,
+          "nome": "Aumentar Carisma"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.carisma",
+      "operacao_proposta": "somar modificador de Carisma",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado temporário ou duradouro a decidir",
+      "dependencia": "testes sociais",
+      "limite": "Não implica controle mental nem sucesso automático.",
+      "criterio_aceite": "A fala fica mais eficaz sem impor obediência; ao expirar retorna ao valor base.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_conjuracao",
+      "nome": "Aumentar Conjuração",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-ancestor-moth-wing",
+          "intensidade": 2,
+          "nome": "Aumentar Conjuração"
+        },
+        {
+          "ingrediente": "ing-berit-s-ashes",
+          "intensidade": 2,
+          "nome": "Aumentar Conjuração"
+        },
+        {
+          "ingrediente": "ing-blue-mountain-flower",
+          "intensidade": 1,
+          "nome": "Aumentar Conjuração"
+        },
+        {
+          "ingrediente": "ing-bone-meal",
+          "intensidade": 2,
+          "nome": "Aumentar Conjuração"
+        },
+        {
+          "ingrediente": "ing-chaurus-hunter-antennae",
+          "intensidade": 2,
+          "nome": "Aumentar Conjuração"
+        },
+        {
+          "ingrediente": "ing-hagraven-feathers",
+          "intensidade": 3,
+          "nome": "Aumentar Conjuração"
+        },
+        {
+          "ingrediente": "ing-lavender",
+          "intensidade": 1,
+          "nome": "Aumentar Conjuração"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.conjuracao",
+      "operacao_proposta": "modificar eficácia de Conjuração",
+      "alvo_proposto": "praticante",
+      "temporalidade_proposta": "uso condicionado ou estado a decidir",
+      "dependencia": "conjuração",
+      "limite": "Não aumenta automaticamente número ou duração de invocações.",
+      "criterio_aceite": "Uma invocação só muda conforme parâmetro explícito da escola.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_constituicao",
+      "nome": "Aumentar Constituição",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-bear-claws",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-blue-mountain-flower",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-boar-tusk",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-chaurus-eggs",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-chicken-s-egg",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-felsaad-tern-feathers",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-garlic",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-giant-s-toe",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-histcarp",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-honeycomb",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-large-antlers",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-lavender",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-mora-tapinella",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-mudcrab-chitin",
+          "intensidade": 3,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-netch-jelly",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-pearl",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-salmon-roe",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-silverside-perch",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-tundra-cotton",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-wheat",
+          "intensidade": 2,
+          "nome": "Aumentar Constituição"
+        },
+        {
+          "ingrediente": "ing-yellow-mountain-flower",
+          "intensidade": 1,
+          "nome": "Aumentar Constituição"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.constituicao",
+      "operacao_proposta": "somar modificador de Constituição",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "esforço, robustez e resistência definidos pelo sistema",
+      "limite": "Não criar Stamina; não aumentar PV atual por inferência.",
+      "criterio_aceite": "Muda Constituição sem alterar PV diretamente nem criar reserva de vigor.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_defesa",
+      "nome": "Aumentar Defesa",
+      "nomes_alternativos": [],
+      "grupo": "capacidade_e_defesa",
+      "fontes": [
+        {
+          "ingrediente": "ing-beehive-husk",
+          "intensidade": 1,
+          "nome": "Aumentar Defesa"
+        },
+        {
+          "ingrediente": "ing-bleeding-crown",
+          "intensidade": 2,
+          "nome": "Aumentar Defesa"
+        },
+        {
+          "ingrediente": "ing-honeycomb",
+          "intensidade": 1,
+          "nome": "Aumentar Defesa"
+        },
+        {
+          "ingrediente": "ing-ice-wraith-teeth",
+          "intensidade": 2,
+          "nome": "Aumentar Defesa"
+        },
+        {
+          "ingrediente": "ing-sabre-cat-tooth",
+          "intensidade": 2,
+          "nome": "Aumentar Defesa"
+        },
+        {
+          "ingrediente": "ing-slaughterfish-scales",
+          "intensidade": 2,
+          "nome": "Aumentar Defesa"
+        },
+        {
+          "ingrediente": "ing-thistle-branch",
+          "intensidade": 1,
+          "nome": "Aumentar Defesa"
+        },
+        {
+          "ingrediente": "ing-white-cap",
+          "intensidade": 1,
+          "nome": "Aumentar Defesa"
+        }
+      ],
+      "estado_alterado_proposto": "defesa.valor",
+      "operacao_proposta": "elevar defesa geral",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "cálculo de defesa DG-04",
+      "limite": "Não equivale a evasão ou resistência elemental.",
+      "criterio_aceite": "Ataque passa pela defesa e resistência sem dupla contabilização implícita.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_destreza",
+      "nome": "Aumentar Destreza",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-bee",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-blue-dartwing",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-canis-root",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-eye-of-sabre-cat",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-hawk-beak",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-hawk-s-egg",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-juniper-berries",
+          "intensidade": 1,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-orange-dartwing",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-pine-thrush-egg",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-purple-mountain-flower",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-river-betty",
+          "intensidade": 3,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-rock-warbler-egg",
+          "intensidade": 1,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-skeever-tail",
+          "intensidade": 1,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-slaughterfish-egg",
+          "intensidade": 1,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-small-antlers",
+          "intensidade": 1,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-small-pearl",
+          "intensidade": 1,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-spider-egg",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        },
+        {
+          "ingrediente": "ing-torchbug-thorax",
+          "intensidade": 2,
+          "nome": "Aumentar Destreza"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.destreza",
+      "operacao_proposta": "somar modificador de Destreza",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "coordenação, precisão e testes de Destreza",
+      "limite": "Não equivale a velocidade de movimento.",
+      "criterio_aceite": "Teste de coordenação muda; velocidade só muda se houver regra explícita.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_destruicao",
+      "nome": "Aumentar Destruição",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-ash-creep-cluster",
+          "intensidade": 2,
+          "nome": "Aumentar Destruição"
+        },
+        {
+          "ingrediente": "ing-glow-dust",
+          "intensidade": 2,
+          "nome": "Aumentar Destruição"
+        },
+        {
+          "ingrediente": "ing-glowing-mushroom",
+          "intensidade": 2,
+          "nome": "Aumentar Destruição"
+        },
+        {
+          "ingrediente": "ing-wisp-wrappings",
+          "intensidade": 2,
+          "nome": "Aumentar Destruição"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.destruicao",
+      "operacao_proposta": "modificar eficácia da escola Destruição",
+      "alvo_proposto": "praticante",
+      "temporalidade_proposta": "uso condicionado ou estado a decidir",
+      "dependencia": "magias de Destruição",
+      "limite": "Não transforma dano físico ou veneno em magia.",
+      "criterio_aceite": "Ataque não mágico mantém cálculo anterior.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_encantamento",
+      "nome": "Aumentar Encantamento",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-ancestor-moth-wing",
+          "intensidade": 3,
+          "nome": "Aumentar Encantamento"
+        },
+        {
+          "ingrediente": "ing-blue-butterfly-wing",
+          "intensidade": 2,
+          "nome": "Aumentar Encantamento"
+        },
+        {
+          "ingrediente": "ing-chaurus-hunter-antennae",
+          "intensidade": 2,
+          "nome": "Aumentar Encantamento"
+        },
+        {
+          "ingrediente": "ing-hagraven-claw",
+          "intensidade": 3,
+          "nome": "Aumentar Encantamento"
+        },
+        {
+          "ingrediente": "ing-snowberries",
+          "intensidade": 1,
+          "nome": "Aumentar Encantamento"
+        },
+        {
+          "ingrediente": "ing-spawn-ash",
+          "intensidade": 2,
+          "nome": "Aumentar Encantamento"
+        },
+        {
+          "ingrediente": "ing-spriggan-sap",
+          "intensidade": 3,
+          "nome": "Aumentar Encantamento"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.encantamento",
+      "operacao_proposta": "modificar aptidão do artesão",
+      "alvo_proposto": "praticante",
+      "temporalidade_proposta": "uso condicionado ou estado a decidir",
+      "dependencia": "ofício Encantamento",
+      "limite": "Não encanta diretamente um objeto nem libera artefatos.",
+      "criterio_aceite": "Receita continua exigindo suporte e insumos positivos.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_ferraria",
+      "nome": "Aumentar Ferraria",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-glowing-mushroom",
+          "intensidade": 2,
+          "nome": "Aumentar Ferraria"
+        },
+        {
+          "ingrediente": "ing-spriggan-sap",
+          "intensidade": 2,
+          "nome": "Aumentar Ferraria"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.ferraria",
+      "operacao_proposta": "modificar aptidão do ferreiro",
+      "alvo_proposto": "praticante",
+      "temporalidade_proposta": "uso condicionado ou estado a decidir",
+      "dependencia": "ofício Forja",
+      "limite": "Não cria lingotes, materiais ou qualidade garantida.",
+      "criterio_aceite": "Sem insumos não fabrica; benefício só no ofício.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_forca",
+      "nome": "Aumentar Força",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-bear-claws",
+          "intensidade": 2,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-boar-tusk",
+          "intensidade": 2,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-fly-amanita",
+          "intensidade": 2,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-giant-s-toe",
+          "intensidade": 3,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-large-antlers",
+          "intensidade": 2,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-mudcrab-chitin",
+          "intensidade": 2,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-powdered-mammoth-tusk",
+          "intensidade": 3,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-river-betty",
+          "intensidade": 2,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-sabre-cat-tooth",
+          "intensidade": 2,
+          "nome": "Aumentar Força"
+        },
+        {
+          "ingrediente": "ing-troll-fat",
+          "intensidade": 2,
+          "nome": "Aumentar Força"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.forca",
+      "operacao_proposta": "somar modificador de Força",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "testes de Força",
+      "limite": "Carga e dano só por regra dependente explícita.",
+      "criterio_aceite": "Atributo muda, sem multiplicar todo dano nem aumentar capacidade automaticamente.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_furtividade",
+      "nome": "Aumentar Furtividade",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-abecean-longfin",
+          "intensidade": 2,
+          "nome": "Aumentar Furtividade"
+        },
+        {
+          "ingrediente": "ing-ashen-grass-pod",
+          "intensidade": 2,
+          "nome": "Aumentar Furtividade"
+        },
+        {
+          "ingrediente": "ing-beehive-husk",
+          "intensidade": 1,
+          "nome": "Aumentar Furtividade"
+        },
+        {
+          "ingrediente": "ing-frost-mirriam",
+          "intensidade": 2,
+          "nome": "Aumentar Furtividade"
+        },
+        {
+          "ingrediente": "ing-human-flesh",
+          "intensidade": 2,
+          "nome": "Aumentar Furtividade"
+        },
+        {
+          "ingrediente": "ing-powdered-mammoth-tusk",
+          "intensidade": 1,
+          "nome": "Aumentar Furtividade"
+        },
+        {
+          "ingrediente": "ing-purple-mountain-flower",
+          "intensidade": 1,
+          "nome": "Aumentar Furtividade"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.furtividade",
+      "operacao_proposta": "modificar teste de ocultação",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "detecção",
+      "limite": "Não torna invisível nem silencioso por si só.",
+      "criterio_aceite": "Detector pode perceber o alvo conforme canal sensorial.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_ilusao",
+      "nome": "Aumentar Ilusão",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-dragon-s-tongue",
+          "intensidade": 2,
+          "nome": "Aumentar Ilusão"
+        },
+        {
+          "ingrediente": "ing-nightshade",
+          "intensidade": 2,
+          "nome": "Aumentar Ilusão"
+        },
+        {
+          "ingrediente": "ing-scaly-pholiota",
+          "intensidade": 2,
+          "nome": "Aumentar Ilusão"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.ilusao",
+      "operacao_proposta": "modificar eficácia da escola Ilusão",
+      "alvo_proposto": "praticante",
+      "temporalidade_proposta": "uso condicionado ou estado a decidir",
+      "dependencia": "magias de Ilusão",
+      "limite": "Poção da Fada não concede bônus adicional por nome.",
+      "criterio_aceite": "Aptidão e Carisma permanecem efeitos independentes.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_inteligencia",
+      "nome": "Aumentar Inteligência",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-emperor-parasol-moss",
+          "intensidade": 1,
+          "nome": "Aumentar Inteligência"
+        },
+        {
+          "ingrediente": "ing-taproot",
+          "intensidade": 2,
+          "nome": "Aumentar Inteligência"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.inteligencia",
+      "operacao_proposta": "somar modificador de Inteligência",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "raciocínio e testes de Inteligência",
+      "limite": "Não concede magia conhecida nem conhecimento instantâneo.",
+      "criterio_aceite": "Fim do efeito não apaga feitiços aprendidos independentemente.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_magia",
+      "nome": "Aumentar Magia",
+      "nomes_alternativos": [],
+      "grupo": "capacidade_e_defesa",
+      "fontes": [
+        {
+          "ingrediente": "ing-briar-heart",
+          "intensidade": 3,
+          "nome": "Aumentar Magia"
+        },
+        {
+          "ingrediente": "ing-daedra-heart",
+          "intensidade": 3,
+          "nome": "Aumentar Magia"
+        },
+        {
+          "ingrediente": "ing-ectoplasm",
+          "intensidade": 2,
+          "nome": "Aumentar Magia"
+        },
+        {
+          "ingrediente": "ing-histcarp",
+          "intensidade": 2,
+          "nome": "Aumentar Magia"
+        },
+        {
+          "ingrediente": "ing-jazbay-grapes",
+          "intensidade": 2,
+          "nome": "Aumentar Magia"
+        },
+        {
+          "ingrediente": "ing-nightshade",
+          "intensidade": 3,
+          "nome": "Aumentar Magia"
+        },
+        {
+          "ingrediente": "ing-red-mountain-flower",
+          "intensidade": 1,
+          "nome": "Aumentar Magia"
+        },
+        {
+          "ingrediente": "ing-tundra-cotton",
+          "intensidade": 1,
+          "nome": "Aumentar Magia"
+        },
+        {
+          "ingrediente": "ing-void-salts",
+          "intensidade": 3,
+          "nome": "Aumentar Magia"
+        }
+      ],
+      "estado_alterado_proposto": "magia.maximo",
+      "operacao_proposta": "elevar máximo de PM (hipótese)",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "capacidade de PM",
+      "limite": "Não repõe PM atual automaticamente.",
+      "criterio_aceite": "Testar preservar atual, déficit e proporção; expiração explícita.",
+      "estado": "simulacao_qa_sem_executor",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_percepcao",
+      "nome": "Aumentar Percepção",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-eye-of-sabre-cat",
+          "intensidade": 2,
+          "nome": "Aumentar Percepção"
+        },
+        {
+          "ingrediente": "ing-falmer-ear",
+          "intensidade": 2,
+          "nome": "Aumentar Percepção"
+        },
+        {
+          "ingrediente": "ing-hawk-s-egg",
+          "intensidade": 2,
+          "nome": "Aumentar Percepção"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.percepcao",
+      "operacao_proposta": "modificar capacidade de perceber sinais",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "detecção e exploração",
+      "limite": "Não equivale a visão remota ou alcance ilimitado.",
+      "criterio_aceite": "Teste sensorial melhora sem aumentar alcance visual por inferência.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_restauracao",
+      "nome": "Aumentar Restauração",
+      "nomes_alternativos": [],
+      "grupo": "aperfeicoamento_habilidade",
+      "fontes": [
+        {
+          "ingrediente": "ing-abecean-longfin",
+          "intensidade": 2,
+          "nome": "Aumentar Restauração"
+        },
+        {
+          "ingrediente": "ing-cyrodilic-spadetail",
+          "intensidade": 2,
+          "nome": "Aumentar Restauração"
+        },
+        {
+          "ingrediente": "ing-salt-pile",
+          "intensidade": 1,
+          "nome": "Aumentar Restauração"
+        },
+        {
+          "ingrediente": "ing-small-antlers",
+          "intensidade": 2,
+          "nome": "Aumentar Restauração"
+        },
+        {
+          "ingrediente": "ing-small-pearl",
+          "intensidade": 1,
+          "nome": "Aumentar Restauração"
+        },
+        {
+          "ingrediente": "ing-yellow-mountain-flower",
+          "intensidade": 2,
+          "nome": "Aumentar Restauração"
+        }
+      ],
+      "estado_alterado_proposto": "aptidao.restauracao",
+      "operacao_proposta": "modificar eficácia da escola Restauração",
+      "alvo_proposto": "praticante",
+      "temporalidade_proposta": "uso condicionado ou estado a decidir",
+      "dependencia": "magias de Restauração",
+      "limite": "Não cura por si só nem multiplica poção automaticamente.",
+      "criterio_aceite": "Sem conjuração não há restauração imediata.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "aumentar_saude",
+      "nome": "Aumentar Saúde",
+      "nomes_alternativos": [],
+      "grupo": "capacidade_e_defesa",
+      "fontes": [
+        {
+          "ingrediente": "ing-bear-claws",
+          "intensidade": 1,
+          "nome": "Aumentar Saúde"
+        },
+        {
+          "ingrediente": "ing-hanging-moss",
+          "intensidade": 2,
+          "nome": "Aumentar Saúde"
+        }
+      ],
+      "estado_alterado_proposto": "saude.maximo",
+      "operacao_proposta": "elevar máximo de PV (hipótese)",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "capacidade de PV",
+      "limite": "Não cura nem revive automaticamente.",
+      "criterio_aceite": "Testar PV atual e máximo separadamente, incluindo expiração.",
+      "estado": "simulacao_qa_sem_executor",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "curar_doenca",
+      "nome": "Curar doença",
+      "nomes_alternativos": [
+        "Curar Doença"
+      ],
+      "grupo": "doenca",
+      "fontes": [
+        {
+          "ingrediente": "ing-felsaad-tern-feathers",
+          "intensidade": 3,
+          "nome": "Curar doença"
+        },
+        {
+          "ingrediente": "ing-garlic",
+          "intensidade": 2,
+          "nome": "Curar Doença"
+        }
+      ],
+      "estado_alterado_proposto": "condicao.doenca",
+      "operacao_proposta": "tratar doença elegível",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "intervenção com resultado a decidir",
+      "dependencia": "catálogo de doenças e estágios",
+      "limite": "Não cura PV nem reverte vampirismo automaticamente.",
+      "criterio_aceite": "Remove/reduz condição específica sem mexer em outras; sem doença não inventar cura.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "dano_magia",
+      "nome": "Dano à Magia",
+      "nomes_alternativos": [],
+      "grupo": "recurso_atual",
+      "fontes": [
+        {
+          "ingrediente": "ing-butterfly-wing",
+          "intensidade": 1,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-glow-dust",
+          "intensidade": 1,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-hagraven-claw",
+          "intensidade": 1,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-hanging-moss",
+          "intensidade": 1,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-human-heart",
+          "intensidade": 3,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-luna-moth-wing",
+          "intensidade": 1,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-namira-s-rot",
+          "intensidade": 1,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-nordic-barnacle",
+          "intensidade": 1,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-scathecraw",
+          "intensidade": 2,
+          "nome": "Dano à Magia"
+        },
+        {
+          "ingrediente": "ing-torchbug-thorax",
+          "intensidade": 1,
+          "nome": "Dano à Magia"
+        }
+      ],
+      "estado_alterado_proposto": "magia.atual",
+      "operacao_proposta": "reduzir PM atual",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "pontual proposto",
+      "dependencia": "reserva atual de PM",
+      "limite": "Não altera máximo nem taxa por padrão.",
+      "criterio_aceite": "PM não fica negativo; máximo permanece.",
+      "estado": "simulacao_qa_sem_executor",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "dano_saude",
+      "nome": "Dano à Saúde",
+      "nomes_alternativos": [],
+      "grupo": "recurso_atual",
+      "fontes": [
+        {
+          "ingrediente": "ing-crimson-nirnroot",
+          "intensidade": 2,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-deathbell",
+          "intensidade": 2,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-ectoplasm",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-emperor-parasol-moss",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-falmer-ear",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-giant-lichen",
+          "intensidade": 2,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-human-flesh",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-human-heart",
+          "intensidade": 2,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-imp-stool",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-jarrin-root",
+          "intensidade": 3,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-jazbay-grapes",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-mora-tapinella",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-nightshade",
+          "intensidade": 3,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-orange-dartwing",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-poison-bloom",
+          "intensidade": 3,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-red-mountain-flower",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-scathecraw",
+          "intensidade": 3,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-skeever-tail",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-slaughterfish-egg",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        },
+        {
+          "ingrediente": "ing-slaughterfish-scales",
+          "intensidade": 1,
+          "nome": "Dano à Saúde"
+        }
+      ],
+      "estado_alterado_proposto": "saude.atual",
+      "operacao_proposta": "reduzir PV atual",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "pontual proposto",
+      "dependencia": "reserva atual de PV",
+      "limite": "Tipo de dano e via de aplicação abertos; não é veneno automaticamente.",
+      "criterio_aceite": "PV não fica negativo; derrota segue contrato; sem cura parcial oculta.",
+      "estado": "simulacao_qa_sem_executor",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "diminuir_carisma",
+      "nome": "Diminuir Carisma",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-charred-skeever-hide",
+          "intensidade": 3,
+          "nome": "Diminuir Carisma"
+        },
+        {
+          "ingrediente": "ing-namira-s-rot",
+          "intensidade": 2,
+          "nome": "Diminuir Carisma"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.carisma",
+      "operacao_proposta": "subtrair modificador de Carisma",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "testes sociais",
+      "limite": "Não obriga terceiros a hostilidade.",
+      "criterio_aceite": "Redução temporária cessa sem alterar relações sociais automaticamente.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "diminuir_constituicao",
+      "nome": "Diminuir Constituição",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-ancestor-moth-wing",
+          "intensidade": 1,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-ash-creep-cluster",
+          "intensidade": 1,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-bee",
+          "intensidade": 1,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-berit-s-ashes",
+          "intensidade": 2,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-bone-meal",
+          "intensidade": 1,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-crimson-nirnroot",
+          "intensidade": 3,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-cyrodilic-spadetail",
+          "intensidade": 1,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-jarrin-root",
+          "intensidade": 3,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-scathecraw",
+          "intensidade": 2,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-skeever-tail",
+          "intensidade": 2,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-spawn-ash",
+          "intensidade": 2,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-spider-egg",
+          "intensidade": 1,
+          "nome": "Diminuir Constituição"
+        },
+        {
+          "ingrediente": "ing-wisp-wrappings",
+          "intensidade": 1,
+          "nome": "Diminuir Constituição"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.constituicao",
+      "operacao_proposta": "subtrair modificador de Constituição",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "robustez e testes dependentes",
+      "limite": "Não equivale a dano à Saúde nem perda de Stamina.",
+      "criterio_aceite": "Redução não gera perda imediata de PV sem contrato.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "diminuir_destreza",
+      "nome": "Diminuir Destreza",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-blue-butterfly-wing",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-burnt-spriggan-wood",
+          "intensidade": 2,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-chaurus-hunter-antennae",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-giant-s-toe",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-honeycomb",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-jarrin-root",
+          "intensidade": 3,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-large-antlers",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-nirnroot",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-salt-pile",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-thistle-branch",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        },
+        {
+          "ingrediente": "ing-wheat",
+          "intensidade": 1,
+          "nome": "Diminuir Destreza"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.destreza",
+      "operacao_proposta": "subtrair modificador de Destreza",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "coordenação e precisão",
+      "limite": "Não equivale a paralisia ou lentidão.",
+      "criterio_aceite": "Alvo continua capaz de se mover salvo outro efeito.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "diminuir_forca",
+      "nome": "Diminuir Força",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-blisterwort",
+          "intensidade": 1,
+          "nome": "Diminuir Força"
+        },
+        {
+          "ingrediente": "ing-butterfly-wing",
+          "intensidade": 1,
+          "nome": "Diminuir Força"
+        },
+        {
+          "ingrediente": "ing-canis-root",
+          "intensidade": 1,
+          "nome": "Diminuir Força"
+        },
+        {
+          "ingrediente": "ing-jarrin-root",
+          "intensidade": 3,
+          "nome": "Diminuir Força"
+        },
+        {
+          "ingrediente": "ing-silverside-perch",
+          "intensidade": 1,
+          "nome": "Diminuir Força"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.forca",
+      "operacao_proposta": "subtrair modificador de Força",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "testes de Força",
+      "limite": "Incompatibilidade canônica com Aumentar Carisma conserva os dois efeitos.",
+      "criterio_aceite": "Impuro não remove a redução; fim do modificador restaura base.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "diminuir_magia",
+      "nome": "Diminuir Magia",
+      "nomes_alternativos": [],
+      "grupo": "capacidade_e_defesa",
+      "fontes": [
+        {
+          "ingrediente": "ing-hagraven-claw",
+          "intensidade": 2,
+          "nome": "Diminuir Magia"
+        },
+        {
+          "ingrediente": "ing-orange-dartwing",
+          "intensidade": 1,
+          "nome": "Diminuir Magia"
+        }
+      ],
+      "estado_alterado_proposto": "magia.maximo_ou_eficacia",
+      "operacao_proposta": "reduzir capacidade ou eficácia arcana; escolha aberta",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "capacidade/eficácia arcana",
+      "limite": "Não confundir com Dano à Magia.",
+      "criterio_aceite": "Comparar redução de máximo e eficácia sem executar uma delas silenciosamente.",
+      "estado": "simulacao_qa_sem_executor",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "diminuir_regeneracao_magia",
+      "nome": "Diminuir Regeneração de Magia",
+      "nomes_alternativos": [],
+      "grupo": "fluxo_de_recurso",
+      "fontes": [
+        {
+          "ingrediente": "ing-blue-butterfly-wing",
+          "intensidade": 1,
+          "nome": "Diminuir Regeneração de Magia"
+        },
+        {
+          "ingrediente": "ing-chicken-s-egg",
+          "intensidade": 1,
+          "nome": "Diminuir Regeneração de Magia"
+        },
+        {
+          "ingrediente": "ing-frost-mirriam",
+          "intensidade": 1,
+          "nome": "Diminuir Regeneração de Magia"
+        },
+        {
+          "ingrediente": "ing-hanging-moss",
+          "intensidade": 1,
+          "nome": "Diminuir Regeneração de Magia"
+        },
+        {
+          "ingrediente": "ing-spider-egg",
+          "intensidade": 1,
+          "nome": "Diminuir Regeneração de Magia"
+        }
+      ],
+      "estado_alterado_proposto": "magia.taxa",
+      "operacao_proposta": "reduzir taxa de recuperação de PM",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado com intervalo a decidir",
+      "dependencia": "relógio e taxa",
+      "limite": "Não subtrai PM imediatamente; degeneração não decidida.",
+      "criterio_aceite": "Taxa diminui ao avançar intervalo; recurso atual não muda na aplicação.",
+      "estado": "simulacao_qa_sem_executor",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "diminuir_sabedoria",
+      "nome": "Diminuir Sabedoria",
+      "nomes_alternativos": [],
+      "grupo": "modificador_atributo",
+      "fontes": [
+        {
+          "ingrediente": "ing-fly-amanita",
+          "intensidade": 2,
+          "nome": "Diminuir Sabedoria"
+        },
+        {
+          "ingrediente": "ing-river-betty",
+          "intensidade": 1,
+          "nome": "Diminuir Sabedoria"
+        }
+      ],
+      "estado_alterado_proposto": "atributo.sabedoria",
+      "operacao_proposta": "subtrair modificador de Sabedoria",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "discernimento e testes de Sabedoria",
+      "limite": "Não equivale a perda de memória ou controle mental.",
+      "criterio_aceite": "Não apaga conhecimento nem determina ações do jogador.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "diminuir_velocidade",
+      "nome": "Diminuir Velocidade",
+      "nomes_alternativos": [],
+      "grupo": "movimento_e_exploracao",
+      "fontes": [
+        {
+          "ingrediente": "ing-deathbell",
+          "intensidade": 2,
+          "nome": "Diminuir Velocidade"
+        },
+        {
+          "ingrediente": "ing-poison-bloom",
+          "intensidade": 1,
+          "nome": "Diminuir Velocidade"
+        },
+        {
+          "ingrediente": "ing-trama-root",
+          "intensidade": 2,
+          "nome": "Diminuir Velocidade"
+        }
+      ],
+      "estado_alterado_proposto": "movimento.velocidade",
+      "operacao_proposta": "reduzir velocidade de deslocamento",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "movimento, relógio e terreno",
+      "limite": "Não reduz Destreza nem concede imobilidade.",
+      "criterio_aceite": "Deslocamento muda sem alterar coordenação, e retorna ao fim.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "fraqueza_eletricidade",
+      "nome": "Fraqueza à Eletricidade",
+      "nomes_alternativos": [],
+      "grupo": "fraqueza",
+      "fontes": [
+        {
+          "ingrediente": "ing-ashen-grass-pod",
+          "intensidade": 1,
+          "nome": "Fraqueza à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-bee",
+          "intensidade": 1,
+          "nome": "Fraqueza à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-hagraven-feathers",
+          "intensidade": 1,
+          "nome": "Fraqueza à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-trama-root",
+          "intensidade": 1,
+          "nome": "Fraqueza à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-void-salts",
+          "intensidade": 1,
+          "nome": "Fraqueza à Eletricidade"
+        }
+      ],
+      "estado_alterado_proposto": "vulnerabilidade.eletricidade",
+      "operacao_proposta": "ampliar suscetibilidade a eletricidade",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça eletricidade",
+      "limite": "Não cria dano, nem converte ameaça de outro tipo.",
+      "criterio_aceite": "Ataque compatível usa vulnerabilidade; teste de coexistência com resistência sem anular por nome.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "fraqueza_fogo",
+      "nome": "Fraqueza ao Fogo",
+      "nomes_alternativos": [],
+      "grupo": "fraqueza",
+      "fontes": [
+        {
+          "ingrediente": "ing-bleeding-crown",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Fogo"
+        },
+        {
+          "ingrediente": "ing-burnt-spriggan-wood",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Fogo"
+        },
+        {
+          "ingrediente": "ing-frost-salts",
+          "intensidade": 2,
+          "nome": "Fraqueza ao Fogo"
+        },
+        {
+          "ingrediente": "ing-ice-wraith-teeth",
+          "intensidade": 2,
+          "nome": "Fraqueza ao Fogo"
+        },
+        {
+          "ingrediente": "ing-juniper-berries",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Fogo"
+        },
+        {
+          "ingrediente": "ing-moon-sugar",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Fogo"
+        },
+        {
+          "ingrediente": "ing-powdered-mammoth-tusk",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Fogo"
+        }
+      ],
+      "estado_alterado_proposto": "vulnerabilidade.fogo",
+      "operacao_proposta": "ampliar suscetibilidade a fogo",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça fogo",
+      "limite": "Não cria dano, nem converte ameaça de outro tipo.",
+      "criterio_aceite": "Ataque compatível usa vulnerabilidade; teste de coexistência com resistência sem anular por nome.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "fraqueza_gelo",
+      "nome": "Fraqueza ao Gelo",
+      "nomes_alternativos": [],
+      "grupo": "fraqueza",
+      "fontes": [
+        {
+          "ingrediente": "ing-abecean-longfin",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Gelo"
+        },
+        {
+          "ingrediente": "ing-ash-hopper-jelly",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Gelo"
+        },
+        {
+          "ingrediente": "ing-elves-ear",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Gelo"
+        },
+        {
+          "ingrediente": "ing-fire-salts",
+          "intensidade": 2,
+          "nome": "Fraqueza ao Gelo"
+        },
+        {
+          "ingrediente": "ing-white-cap",
+          "intensidade": 1,
+          "nome": "Fraqueza ao Gelo"
+        }
+      ],
+      "estado_alterado_proposto": "vulnerabilidade.gelo",
+      "operacao_proposta": "ampliar suscetibilidade a gelo",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça gelo",
+      "limite": "Não cria dano, nem converte ameaça de outro tipo.",
+      "criterio_aceite": "Ataque compatível usa vulnerabilidade; teste de coexistência com resistência sem anular por nome.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "fraqueza_magia",
+      "nome": "Fraqueza à Magia",
+      "nomes_alternativos": [],
+      "grupo": "fraqueza",
+      "fontes": [
+        {
+          "ingrediente": "ing-creep-cluster",
+          "intensidade": 1,
+          "nome": "Fraqueza à Magia"
+        },
+        {
+          "ingrediente": "ing-dwarven-oil",
+          "intensidade": 1,
+          "nome": "Fraqueza à Magia"
+        },
+        {
+          "ingrediente": "ing-rock-warbler-egg",
+          "intensidade": 1,
+          "nome": "Fraqueza à Magia"
+        },
+        {
+          "ingrediente": "ing-scaly-pholiota",
+          "intensidade": 1,
+          "nome": "Fraqueza à Magia"
+        },
+        {
+          "ingrediente": "ing-taproot",
+          "intensidade": 1,
+          "nome": "Fraqueza à Magia"
+        },
+        {
+          "ingrediente": "ing-torchbug-thorax",
+          "intensidade": 1,
+          "nome": "Fraqueza à Magia"
+        }
+      ],
+      "estado_alterado_proposto": "vulnerabilidade.magia",
+      "operacao_proposta": "ampliar suscetibilidade a magia",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça magia",
+      "limite": "Não cria dano, nem converte ameaça de outro tipo.",
+      "criterio_aceite": "Ataque compatível usa vulnerabilidade; teste de coexistência com resistência sem anular por nome.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "fraqueza_veneno",
+      "nome": "Fraqueza a Veneno",
+      "nomes_alternativos": [],
+      "grupo": "fraqueza",
+      "fontes": [
+        {
+          "ingrediente": "ing-chaurus-eggs",
+          "intensidade": 1,
+          "nome": "Fraqueza a Veneno"
+        },
+        {
+          "ingrediente": "ing-deathbell",
+          "intensidade": 1,
+          "nome": "Fraqueza a Veneno"
+        },
+        {
+          "ingrediente": "ing-giant-lichen",
+          "intensidade": 1,
+          "nome": "Fraqueza a Veneno"
+        },
+        {
+          "ingrediente": "ing-pine-thrush-egg",
+          "intensidade": 1,
+          "nome": "Fraqueza a Veneno"
+        },
+        {
+          "ingrediente": "ing-sabre-cat-tooth",
+          "intensidade": 1,
+          "nome": "Fraqueza a Veneno"
+        },
+        {
+          "ingrediente": "ing-small-antlers",
+          "intensidade": 1,
+          "nome": "Fraqueza a Veneno"
+        }
+      ],
+      "estado_alterado_proposto": "vulnerabilidade.veneno",
+      "operacao_proposta": "ampliar suscetibilidade a veneno",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça veneno",
+      "limite": "Não cria dano, nem converte ameaça de outro tipo.",
+      "criterio_aceite": "Ataque compatível usa vulnerabilidade; teste de coexistência com resistência sem anular por nome.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "frenesi",
+      "nome": "Frenesi",
+      "nomes_alternativos": [],
+      "grupo": "estado_comportamental",
+      "fontes": [
+        {
+          "ingrediente": "ing-blisterwort",
+          "intensidade": 2,
+          "nome": "Frenesi"
+        },
+        {
+          "ingrediente": "ing-boar-tusk",
+          "intensidade": 1,
+          "nome": "Frenesi"
+        },
+        {
+          "ingrediente": "ing-fly-amanita",
+          "intensidade": 2,
+          "nome": "Frenesi"
+        },
+        {
+          "ingrediente": "ing-hagraven-feathers",
+          "intensidade": 2,
+          "nome": "Frenesi"
+        },
+        {
+          "ingrediente": "ing-human-heart",
+          "intensidade": 3,
+          "nome": "Frenesi"
+        },
+        {
+          "ingrediente": "ing-troll-fat",
+          "intensidade": 1,
+          "nome": "Frenesi"
+        }
+      ],
+      "estado_alterado_proposto": "controle.frenesi",
+      "operacao_proposta": "induzir estado de comportamento frenético",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado com término a decidir",
+      "dependencia": "agência, seleção de alvo e IA",
+      "limite": "Não impor ataque específico sem regra.",
+      "criterio_aceite": "Ações permitidas e resistência definidas; fim restaura controle.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "infligir_doenca",
+      "nome": "Infligir Doença",
+      "nomes_alternativos": [],
+      "grupo": "doenca",
+      "fontes": [
+        {
+          "ingrediente": "ing-charred-skeever-hide",
+          "intensidade": 1,
+          "nome": "Infligir Doença"
+        },
+        {
+          "ingrediente": "ing-skeever-tail",
+          "intensidade": 2,
+          "nome": "Infligir Doença"
+        }
+      ],
+      "estado_alterado_proposto": "condicao.doenca",
+      "operacao_proposta": "introduzir doença elegível",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "condição persistente a decidir",
+      "dependencia": "catálogo de doenças, exposição e progressão",
+      "limite": "Não é dano imediato nem doença escolhida por nome aleatório.",
+      "criterio_aceite": "Exposição, resistência, incubação e tratamento passam por estados explícitos.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "invisibilidade",
+      "nome": "Invisibilidade",
+      "nomes_alternativos": [],
+      "grupo": "movimento_e_exploracao",
+      "fontes": [
+        {
+          "ingrediente": "ing-chaurus-eggs",
+          "intensidade": 2,
+          "nome": "Invisibilidade"
+        },
+        {
+          "ingrediente": "ing-crimson-nirnroot",
+          "intensidade": 3,
+          "nome": "Invisibilidade"
+        },
+        {
+          "ingrediente": "ing-ice-wraith-teeth",
+          "intensidade": 2,
+          "nome": "Invisibilidade"
+        },
+        {
+          "ingrediente": "ing-luna-moth-wing",
+          "intensidade": 2,
+          "nome": "Invisibilidade"
+        },
+        {
+          "ingrediente": "ing-nirnroot",
+          "intensidade": 3,
+          "nome": "Invisibilidade"
+        },
+        {
+          "ingrediente": "ing-vampire-dust",
+          "intensidade": 2,
+          "nome": "Invisibilidade"
+        }
+      ],
+      "estado_alterado_proposto": "deteccao.visibilidade",
+      "operacao_proposta": "reduzir ou suprimir visibilidade visual",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "detecção visual e quebra de ocultação",
+      "limite": "Não equivale a silêncio ou intangibilidade.",
+      "criterio_aceite": "Canal visual e sonoro separados; colisões continuam.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "medo",
+      "nome": "Medo",
+      "nomes_alternativos": [],
+      "grupo": "estado_comportamental",
+      "fontes": [
+        {
+          "ingrediente": "ing-blue-dartwing",
+          "intensidade": 1,
+          "nome": "Medo"
+        },
+        {
+          "ingrediente": "ing-cyrodilic-spadetail",
+          "intensidade": 1,
+          "nome": "Medo"
+        },
+        {
+          "ingrediente": "ing-daedra-heart",
+          "intensidade": 3,
+          "nome": "Medo"
+        },
+        {
+          "ingrediente": "ing-namira-s-rot",
+          "intensidade": 2,
+          "nome": "Medo"
+        },
+        {
+          "ingrediente": "ing-poison-bloom",
+          "intensidade": 2,
+          "nome": "Medo"
+        }
+      ],
+      "estado_alterado_proposto": "controle.medo",
+      "operacao_proposta": "induzir estado de medo",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado com término a decidir",
+      "dependencia": "agência, fuga e IA",
+      "limite": "Não garante fuga nem obediência.",
+      "criterio_aceite": "Alvo resiste conforme contrato; ações e término verificáveis.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "paralisia",
+      "nome": "Paralisia",
+      "nomes_alternativos": [],
+      "grupo": "estado_comportamental",
+      "fontes": [
+        {
+          "ingrediente": "ing-briar-heart",
+          "intensidade": 1,
+          "nome": "Paralisia"
+        },
+        {
+          "ingrediente": "ing-canis-root",
+          "intensidade": 2,
+          "nome": "Paralisia"
+        },
+        {
+          "ingrediente": "ing-gleamblossom",
+          "intensidade": 1,
+          "nome": "Paralisia"
+        },
+        {
+          "ingrediente": "ing-human-flesh",
+          "intensidade": 3,
+          "nome": "Paralisia"
+        },
+        {
+          "ingrediente": "ing-imp-stool",
+          "intensidade": 2,
+          "nome": "Paralisia"
+        },
+        {
+          "ingrediente": "ing-netch-jelly",
+          "intensidade": 2,
+          "nome": "Paralisia"
+        },
+        {
+          "ingrediente": "ing-swamp-fungal-pod",
+          "intensidade": 2,
+          "nome": "Paralisia"
+        }
+      ],
+      "estado_alterado_proposto": "controle.paralisia",
+      "operacao_proposta": "restringir ações motoras",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado com término a decidir",
+      "dependencia": "movimento, ações e resistência",
+      "limite": "Não equivale a morte ou controle permanente.",
+      "criterio_aceite": "Ações motoras elegíveis bloqueadas, recuperação e duração explicitadas.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "regenerar_magia",
+      "nome": "Regenerar Magia",
+      "nomes_alternativos": [],
+      "grupo": "fluxo_de_recurso",
+      "fontes": [
+        {
+          "ingrediente": "ing-dwarven-oil",
+          "intensidade": 2,
+          "nome": "Regenerar Magia"
+        },
+        {
+          "ingrediente": "ing-fire-salts",
+          "intensidade": 2,
+          "nome": "Regenerar Magia"
+        },
+        {
+          "ingrediente": "ing-jazbay-grapes",
+          "intensidade": 2,
+          "nome": "Regenerar Magia"
+        },
+        {
+          "ingrediente": "ing-moon-sugar",
+          "intensidade": 2,
+          "nome": "Regenerar Magia"
+        },
+        {
+          "ingrediente": "ing-salmon-roe",
+          "intensidade": 2,
+          "nome": "Regenerar Magia"
+        },
+        {
+          "ingrediente": "ing-salt-pile",
+          "intensidade": 2,
+          "nome": "Regenerar Magia"
+        },
+        {
+          "ingrediente": "ing-taproot",
+          "intensidade": 3,
+          "nome": "Regenerar Magia"
+        }
+      ],
+      "estado_alterado_proposto": "magia.taxa",
+      "operacao_proposta": "elevar taxa de recuperação de PM",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado com intervalo a decidir",
+      "dependencia": "relógio e taxa",
+      "limite": "Não é Restaurar Magia; não usar a equivalência do clássico.",
+      "criterio_aceite": "Avançar tempo produz recuperação limitada ao máximo; sem recuperação duplicada.",
+      "estado": "simulacao_qa_sem_executor",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "regenerar_saude",
+      "nome": "Regenerar Saúde",
+      "nomes_alternativos": [],
+      "grupo": "fluxo_de_recurso",
+      "fontes": [
+        {
+          "ingrediente": "ing-emperor-parasol-moss",
+          "intensidade": 2,
+          "nome": "Regenerar Saúde"
+        },
+        {
+          "ingrediente": "ing-garlic",
+          "intensidade": 2,
+          "nome": "Regenerar Saúde"
+        },
+        {
+          "ingrediente": "ing-gleamblossom",
+          "intensidade": 2,
+          "nome": "Regenerar Saúde"
+        },
+        {
+          "ingrediente": "ing-juniper-berries",
+          "intensidade": 2,
+          "nome": "Regenerar Saúde"
+        },
+        {
+          "ingrediente": "ing-luna-moth-wing",
+          "intensidade": 2,
+          "nome": "Regenerar Saúde"
+        },
+        {
+          "ingrediente": "ing-namira-s-rot",
+          "intensidade": 1,
+          "nome": "Regenerar Saúde"
+        },
+        {
+          "ingrediente": "ing-nordic-barnacle",
+          "intensidade": 1,
+          "nome": "Regenerar Saúde"
+        },
+        {
+          "ingrediente": "ing-vampire-dust",
+          "intensidade": 1,
+          "nome": "Regenerar Saúde"
+        }
+      ],
+      "estado_alterado_proposto": "saude.taxa",
+      "operacao_proposta": "elevar taxa de recuperação de PV",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado com intervalo a decidir",
+      "dependencia": "relógio e taxa",
+      "limite": "Não é Restaurar Saúde nem ressurreição.",
+      "criterio_aceite": "Avançar tempo produz recuperação limitada ao máximo; PV zero não revive.",
+      "estado": "simulacao_qa_sem_executor",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "resistencia_eletricidade",
+      "nome": "Resistência à Eletricidade",
+      "nomes_alternativos": [],
+      "grupo": "resistencia",
+      "fontes": [
+        {
+          "ingrediente": "ing-ash-hopper-jelly",
+          "intensidade": 2,
+          "nome": "Resistência à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-blue-dartwing",
+          "intensidade": 2,
+          "nome": "Resistência à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-glow-dust",
+          "intensidade": 2,
+          "nome": "Resistência à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-glowing-mushroom",
+          "intensidade": 1,
+          "nome": "Resistência à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-hawk-beak",
+          "intensidade": 1,
+          "nome": "Resistência à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-pearl",
+          "intensidade": 2,
+          "nome": "Resistência à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-pine-thrush-egg",
+          "intensidade": 1,
+          "nome": "Resistência à Eletricidade"
+        },
+        {
+          "ingrediente": "ing-swamp-fungal-pod",
+          "intensidade": 1,
+          "nome": "Resistência à Eletricidade"
+        }
+      ],
+      "estado_alterado_proposto": "mitigacao.eletricidade",
+      "operacao_proposta": "mitigar ameaça tipada eletricidade",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça eletricidade",
+      "limite": "Não implica imunidade ou proteção contra tipos não previstos.",
+      "criterio_aceite": "Dano/estado do tipo correto pode ser mitigado; tipo não elegível não muda; sem dupla redução.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "resistencia_fogo",
+      "nome": "Resistência ao Fogo",
+      "nomes_alternativos": [],
+      "grupo": "resistencia",
+      "fontes": [
+        {
+          "ingrediente": "ing-ash-creep-cluster",
+          "intensidade": 2,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-ashen-grass-pod",
+          "intensidade": 2,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-berit-s-ashes",
+          "intensidade": 2,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-bone-meal",
+          "intensidade": 1,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-dragon-s-tongue",
+          "intensidade": 2,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-elves-ear",
+          "intensidade": 1,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-fire-salts",
+          "intensidade": 3,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-fly-amanita",
+          "intensidade": 2,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-snowberries",
+          "intensidade": 1,
+          "nome": "Resistência ao Fogo"
+        },
+        {
+          "ingrediente": "ing-spawn-ash",
+          "intensidade": 2,
+          "nome": "Resistência ao Fogo"
+        }
+      ],
+      "estado_alterado_proposto": "mitigacao.fogo",
+      "operacao_proposta": "mitigar ameaça tipada fogo",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça fogo",
+      "limite": "Não implica imunidade ou proteção contra tipos não previstos.",
+      "criterio_aceite": "Dano/estado do tipo correto pode ser mitigado; tipo não elegível não muda; sem dupla redução.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "resistencia_gelo",
+      "nome": "Resistência ao Gelo",
+      "nomes_alternativos": [],
+      "grupo": "resistencia",
+      "fontes": [
+        {
+          "ingrediente": "ing-frost-mirriam",
+          "intensidade": 2,
+          "nome": "Resistência ao Gelo"
+        },
+        {
+          "ingrediente": "ing-frost-salts",
+          "intensidade": 3,
+          "nome": "Resistência ao Gelo"
+        },
+        {
+          "ingrediente": "ing-hawk-beak",
+          "intensidade": 2,
+          "nome": "Resistência ao Gelo"
+        },
+        {
+          "ingrediente": "ing-purple-mountain-flower",
+          "intensidade": 1,
+          "nome": "Resistência ao Gelo"
+        },
+        {
+          "ingrediente": "ing-silverside-perch",
+          "intensidade": 2,
+          "nome": "Resistência ao Gelo"
+        },
+        {
+          "ingrediente": "ing-slaughterfish-scales",
+          "intensidade": 2,
+          "nome": "Resistência ao Gelo"
+        },
+        {
+          "ingrediente": "ing-small-pearl",
+          "intensidade": 2,
+          "nome": "Resistência ao Gelo"
+        },
+        {
+          "ingrediente": "ing-snowberries",
+          "intensidade": 2,
+          "nome": "Resistência ao Gelo"
+        }
+      ],
+      "estado_alterado_proposto": "mitigacao.gelo",
+      "operacao_proposta": "mitigar ameaça tipada gelo",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça gelo",
+      "limite": "Não implica imunidade ou proteção contra tipos não previstos.",
+      "criterio_aceite": "Dano/estado do tipo correto pode ser mitigado; tipo não elegível não muda; sem dupla redução.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "resistencia_magia",
+      "nome": "Resistência à Magia",
+      "nomes_alternativos": [],
+      "grupo": "resistencia",
+      "fontes": [
+        {
+          "ingrediente": "ing-bleeding-crown",
+          "intensidade": 2,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-chicken-s-egg",
+          "intensidade": 1,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-gleamblossom",
+          "intensidade": 2,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-hagraven-claw",
+          "intensidade": 2,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-hawk-s-egg",
+          "intensidade": 1,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-lavender",
+          "intensidade": 2,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-nirnroot",
+          "intensidade": 2,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-tundra-cotton",
+          "intensidade": 2,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-void-salts",
+          "intensidade": 2,
+          "nome": "Resistência à Magia"
+        },
+        {
+          "ingrediente": "ing-wisp-wrappings",
+          "intensidade": 3,
+          "nome": "Resistência à Magia"
+        }
+      ],
+      "estado_alterado_proposto": "mitigacao.magia",
+      "operacao_proposta": "mitigar ameaça tipada magia",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça magia",
+      "limite": "Não implica imunidade ou proteção contra tipos não previstos.",
+      "criterio_aceite": "Dano/estado do tipo correto pode ser mitigado; tipo não elegível não muda; sem dupla redução.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "resistencia_veneno",
+      "nome": "Resistência a Veneno",
+      "nomes_alternativos": [],
+      "grupo": "resistencia",
+      "fontes": [
+        {
+          "ingrediente": "ing-beehive-husk",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-charred-skeever-hide",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-falmer-ear",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-garlic",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-grass-pod",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-mudcrab-chitin",
+          "intensidade": 1,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-slaughterfish-egg",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-thistle-branch",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-troll-fat",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        },
+        {
+          "ingrediente": "ing-yellow-mountain-flower",
+          "intensidade": 2,
+          "nome": "Resistência a Veneno"
+        }
+      ],
+      "estado_alterado_proposto": "mitigacao.veneno",
+      "operacao_proposta": "mitigar ameaça tipada veneno",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "classificação de ameaça veneno",
+      "limite": "Não implica imunidade ou proteção contra tipos não previstos.",
+      "criterio_aceite": "Dano/estado do tipo correto pode ser mitigado; tipo não elegível não muda; sem dupla redução.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "respirar_na_agua",
+      "nome": "Respirar na Água",
+      "nomes_alternativos": [],
+      "grupo": "movimento_e_exploracao",
+      "fontes": [
+        {
+          "ingrediente": "ing-histcarp",
+          "intensidade": 2,
+          "nome": "Respirar na Água"
+        },
+        {
+          "ingrediente": "ing-nordic-barnacle",
+          "intensidade": 2,
+          "nome": "Respirar na Água"
+        },
+        {
+          "ingrediente": "ing-salmon-roe",
+          "intensidade": 2,
+          "nome": "Respirar na Água"
+        }
+      ],
+      "estado_alterado_proposto": "ambiente.respiracao_subaquatica",
+      "operacao_proposta": "habilitar respiração subaquática",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "água, respiração e acesso ambiental",
+      "limite": "Não equivale a nadar mais rápido ou resistir a pressão.",
+      "criterio_aceite": "Submersão não impõe falta de ar enquanto efeito ativo; expiração tem tratamento seguro explícito.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "restaurar_magia",
+      "nome": "Restaurar Magia",
+      "nomes_alternativos": [],
+      "grupo": "recurso_atual",
+      "fontes": [
+        {
+          "ingrediente": "ing-briar-heart",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-creep-cluster",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-dwarven-oil",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-ectoplasm",
+          "intensidade": 3,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-elves-ear",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-frost-salts",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-giant-lichen",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-grass-pod",
+          "intensidade": 1,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-moon-sugar",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-mora-tapinella",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-pearl",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-red-mountain-flower",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-taproot",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        },
+        {
+          "ingrediente": "ing-white-cap",
+          "intensidade": 2,
+          "nome": "Restaurar Magia"
+        }
+      ],
+      "estado_alterado_proposto": "magia.atual",
+      "operacao_proposta": "repor PM atual",
+      "alvo_proposto": "Peren na via existente; outros alvos abertos",
+      "temporalidade_proposta": "pontual na pré-alfa",
+      "dependencia": "PM atual",
+      "limite": "Não aumenta máximo ou taxa.",
+      "criterio_aceite": "Executor atual limita ao máximo, consome uma instância e não repete débito.",
+      "estado": "executor_prealfa_provisorio",
+      "execucao_prealfa": {
+        "field": "playerMp",
+        "maximum": "playerMaxMp",
+        "amount": 12,
+        "contextos": [
+          "combat",
+          "exploration"
+        ],
+        "familia": "pocao",
+        "alvo": "Peren",
+        "valores_provisorios": true
+      },
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "restaurar_saude",
+      "nome": "Restaurar Saúde",
+      "nomes_alternativos": [],
+      "grupo": "recurso_atual",
+      "fontes": [
+        {
+          "ingrediente": "ing-ash-hopper-jelly",
+          "intensidade": 2,
+          "nome": "Restaurar Saúde"
+        },
+        {
+          "ingrediente": "ing-blisterwort",
+          "intensidade": 2,
+          "nome": "Restaurar Saúde"
+        },
+        {
+          "ingrediente": "ing-blue-mountain-flower",
+          "intensidade": 2,
+          "nome": "Restaurar Saúde"
+        },
+        {
+          "ingrediente": "ing-butterfly-wing",
+          "intensidade": 2,
+          "nome": "Restaurar Saúde"
+        },
+        {
+          "ingrediente": "ing-eye-of-sabre-cat",
+          "intensidade": 1,
+          "nome": "Restaurar Saúde"
+        },
+        {
+          "ingrediente": "ing-imp-stool",
+          "intensidade": 2,
+          "nome": "Restaurar Saúde"
+        },
+        {
+          "ingrediente": "ing-rock-warbler-egg",
+          "intensidade": 2,
+          "nome": "Restaurar Saúde"
+        },
+        {
+          "ingrediente": "ing-swamp-fungal-pod",
+          "intensidade": 2,
+          "nome": "Restaurar Saúde"
+        },
+        {
+          "ingrediente": "ing-wheat",
+          "intensidade": 2,
+          "nome": "Restaurar Saúde"
+        }
+      ],
+      "estado_alterado_proposto": "saude.atual",
+      "operacao_proposta": "repor PV atual",
+      "alvo_proposto": "Peren na via existente; outros alvos abertos",
+      "temporalidade_proposta": "pontual na pré-alfa",
+      "dependencia": "PV atual",
+      "limite": "Não revive nem aumenta máximo.",
+      "criterio_aceite": "Executor atual limita ao máximo; PV zero bloqueia uso.",
+      "estado": "executor_prealfa_provisorio",
+      "execucao_prealfa": {
+        "field": "playerHp",
+        "maximum": "playerMaxHp",
+        "amount": 24,
+        "contextos": [
+          "combat",
+          "exploration"
+        ],
+        "familia": "pocao",
+        "alvo": "Peren",
+        "valores_provisorios": true
+      },
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "vampirismo",
+      "nome": "Vampirismo",
+      "nomes_alternativos": [],
+      "grupo": "transformacao",
+      "fontes": [
+        {
+          "ingrediente": "ing-briar-heart",
+          "intensidade": 2,
+          "nome": "Vampirismo"
+        },
+        {
+          "ingrediente": "ing-vampire-dust",
+          "intensidade": 3,
+          "nome": "Vampirismo"
+        }
+      ],
+      "estado_alterado_proposto": "transformacao.vampirismo",
+      "operacao_proposta": "exposição e possível transformação progressiva em vampiro",
+      "alvo_proposto": "criatura elegível a definir",
+      "temporalidade_proposta": "progressão persistente; estágios a decidir",
+      "dependencia": "estado, relógio, save, cosmologia e reversão",
+      "limite": "Transformação com o tempo aprovada; não reduzir a drenagem ou buff.",
+      "criterio_aceite": "Avanço entre sessões mantém estado; critérios de progressão e reversão não inventados.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "velocidade",
+      "nome": "Velocidade",
+      "nomes_alternativos": [],
+      "grupo": "movimento_e_exploracao",
+      "fontes": [
+        {
+          "ingrediente": "ing-blue-dartwing",
+          "intensidade": 2,
+          "nome": "Velocidade"
+        },
+        {
+          "ingrediente": "ing-hawk-feathers",
+          "intensidade": 1,
+          "nome": "Velocidade"
+        }
+      ],
+      "estado_alterado_proposto": "movimento.velocidade",
+      "operacao_proposta": "elevar velocidade de deslocamento",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "movimento, relógio e terreno",
+      "limite": "Não concede ações extras automaticamente.",
+      "criterio_aceite": "Comparar distância por tempo sem mudar Destreza ou número de turnos por inferência.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "visao_a_distancia",
+      "nome": "Visão à Distância",
+      "nomes_alternativos": [],
+      "grupo": "movimento_e_exploracao",
+      "fontes": [
+        {
+          "ingrediente": "ing-eye-of-sabre-cat",
+          "intensidade": 2,
+          "nome": "Visão à Distância"
+        },
+        {
+          "ingrediente": "ing-hawk-feathers",
+          "intensidade": 3,
+          "nome": "Visão à Distância"
+        }
+      ],
+      "estado_alterado_proposto": "sentidos.alcance_visual",
+      "operacao_proposta": "ampliar alcance de visão",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "campo visual, distância e oclusão",
+      "limite": "Não revela através de paredes nem permite clarividência.",
+      "criterio_aceite": "Objeto distante visível se linha de visão válida; obstáculo continua ocluindo.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    },
+    {
+      "id": "voar",
+      "nome": "Voar",
+      "nomes_alternativos": [
+        "Voo"
+      ],
+      "grupo": "movimento_e_exploracao",
+      "fontes": [
+        {
+          "ingrediente": "ing-felsaad-tern-feathers",
+          "intensidade": 1,
+          "nome": "Voar"
+        },
+        {
+          "ingrediente": "ing-hawk-feathers",
+          "intensidade": 2,
+          "nome": "Voo"
+        }
+      ],
+      "estado_alterado_proposto": "movimento.capacidade_aerea",
+      "operacao_proposta": "habilitar deslocamento aéreo",
+      "alvo_proposto": "criatura",
+      "temporalidade_proposta": "estado a decidir",
+      "dependencia": "navegação aérea, terreno e altura",
+      "limite": "Não é teleporte nem imunidade a queda.",
+      "criterio_aceite": "Cruzar obstáculo elegível; expiração em altitude tem política explícita de queda/aterrissagem.",
+      "estado": "contrato_proposto_bloqueado",
+      "execucao_prealfa": null,
+      "parametros_pendentes": {
+        "potencia_final": null,
+        "unidade": null,
+        "duracao": null,
+        "resistencia": null,
+        "empilhamento": null,
+        "dissipacao": null,
+        "contribuicao_fontes_extra": null,
+        "veiculo": null,
+        "consentimento": null
+      },
+      "aprovacao_numerica": false,
+      "decisoes": [
+        "SEM-D01",
+        "SEM-D02",
+        "SEM-D03",
+        "SEM-D04",
+        "SEM-D05",
+        "SEM-D06"
+      ]
+    }
+  ]
+}
