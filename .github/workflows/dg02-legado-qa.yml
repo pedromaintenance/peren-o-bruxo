@@ -1,0 +1,22 @@
+name: DG-02 — QA experimental do legado
+on:
+  push:
+    branches: ['experimento/dg-02-legado-alquimico']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Obter fonte pinada para paridade
+        run: git fetch origin 179aea81fcef4072e66a9573edf65b9fee7d609d
+      - name: Reproduzir matriz e testar núcleo puro
+        run: node tests/qa_dg02_legado.mjs
