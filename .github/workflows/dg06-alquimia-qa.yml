@@ -1,0 +1,22 @@
+name: DG-06 — QA bancada alquímica
+on:
+  push:
+    branches: ['experimento/dg-06-alquimia-avancada']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/qa_dg06_alquimia.mjs
+      - run: node tests/qa_dg02_legado.mjs
+      - run: node tests/qa_dg03_semantica.mjs
+      - run: node tests/qa_dg05_logistica.mjs
