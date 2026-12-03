@@ -37,7 +37,7 @@ test('o marco 983 muda visualmente somente a Boca do Abismo, nunca os 9 outros m
   assert.equal(regionEpochState(regionId,c,flags).invaded,false,regionId);
  }
  const abyss=regionEpochState('boca-abismo',c,flags);
- assert.equal(abyss.invaded,true);assert.equal(abyss.riftCount,5);
+ assert.equal(abyss.invaded,true);assert.equal(abyss.riftCountMax,5);
  assert.match(abyss.subtitle,/invasão demoníaca/);
  const save={...c,year:984};
  assert.equal(regionEpochState('boca-abismo',save,flags).invaded,true);
