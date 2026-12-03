@@ -13,6 +13,13 @@ try{
  await page.goto(process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.__perenProgress?.save);
  const save=()=>page.evaluate(()=>window.__perenProgress.save);
+ // Portomonte has no forge. Travel to the canonical forge in Thargrid.
+ await page.locator('#regionSelect').selectOption('thargrid');
+ await page.locator('#travelRegion').click();
+ await page.waitForFunction(()=>window.__perenLab?.scene?.getScene('ExplorationScene')?.world?.regionId==='thargrid'&&window.__perenLab.scene.isActive('ExplorationScene'));
+ await page.keyboard.press('Escape');
+ await page.waitForSelector('#hub:not([hidden])');
+ assert.equal((await save()).character.city,'thargrid');
  await page.locator('#showCraft').click();
  await page.locator('#craftStations [data-station="forja"]').click();
  await page.locator('#craftSearch').fill('Espada de Ferrugem');

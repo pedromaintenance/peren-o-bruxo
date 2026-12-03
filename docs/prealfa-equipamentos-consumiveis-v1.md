@@ -9,7 +9,7 @@ Base publicada: 179aea81 (Crônica Viva). Esta entrega mantém o relógio, a cro
 - Alimentos do catálogo recuperam saciedade (40 pontos antes do custo temporal, regra provisória reaproveitada das rações); refeições com Restore Health usam a potência catalogada. Pão e rações não recebem cura inventada. Poção Restauradora +36 PV (mesmo valor do Phaser em batalha), Poção de Foco +34 PM (referência clássica). Usos comuns em exploração/cidade; nenhum veneno ou efeito ainda não implementado é consumido.
 - Equipar/desequipar/usar poção: 2 minutos provisórios; refeições: 10 minutos já existentes. Não há limite diário nem novo modo.
 - Teclado e toque por botões; controle A/Y confirma, X categoria, LB/RB foco dos slots equipados, B fecha. Preparados alquímicos mantêm sua transação própria.
-- Testes Node e Chromium verificam a receita canônica da espada de ferrugem, conservação de itens, perfil de batalha, consumíveis e falhas atômicas.
+- Testes Node e Chromium verificam viagem real à forja de Thargrid (Portomonte não possui forja), a receita canônica da espada de ferrugem, conservação de itens, perfil de batalha, consumíveis e falhas atômicas.
 
 ## Pendências
 Revisão de slots, efeitos mágicos de equipamento, peso, economia regional, combate com poções de foco e demais consumíveis, teste físico de controle e celular. Não modificar a curadoria nem a cronologia.

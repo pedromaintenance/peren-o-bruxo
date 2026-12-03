@@ -7,7 +7,7 @@ const data=Object.fromEntries(['itens','receitas','magias','monstros','cidades',
 const c=buildCatalogs(data),run=(env,cmd)=>applyTransaction(env,{...cmd,context:'exploration'},c);
 const fresh=()=>stageFromClassic(newClassicState(),c);
 test('real recipe -> equipped weapon -> new battle, no duplication and no healing by swapping',()=>{
- let env=fresh();env.character.skills.forja=100;env.character.hp=50;
+ let env=fresh();env.character.city='thargrid';env.character.skills.forja=100;env.character.hp=50;
  const original=JSON.stringify(env),oldAttack=toCombatProfile(env,c).attack;
  const crafted=run(env,{type:'craft',id:'rec-espada-de-ferrugem'}).next;
  assert.equal(crafted.character.bag['eq-espada-de-ferrugem'],1);
