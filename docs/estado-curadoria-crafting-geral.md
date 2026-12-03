@@ -105,3 +105,10 @@ Nenhum desses pontos foi implementado neste ciclo. Esta lista é uma **fila de d
 - [Parecer de Encantamento](parecer-encantamento-113-reliquias-suportes-v1.md) e [matriz por ID](../data/auditoria-encantamento-113-v1.json): 113 receitas e 140 relíquias sem receita, 253 itens. Classificação semântica preliminar, não revisão integral de poderes.
 - 102 requisitos zero; 113 sem corpo físico; três artefatos fabricáveis confirmados na fonte, com alerta de raridade. Oito decisões ENC-01 a ENC-08 não aprovadas.
 - Aprofundamento editorial inicial: **572/572 receitas não alquímicas**. Nenhuma alteração em catálogo ativo, gerador, gameplay, saves ou cânone. Próximo: 135 equipamentos PHB sem receita.
+
+
+## Sétimo aprofundamento — Equipamentos convencionais PHB 135/135 (03/12/2026)
+
+- [Parecer dos 135 equipamentos](parecer-equipamentos-phb-135-v1.md) e [matriz individual](../data/auditoria-equipamentos-phb-135-v1.json): 37 armas, 98 utilitários, 0 receitas como produto ou insumo; oito decisões EQP-01 a EQP-08 não homologadas.
+- Tabelas do PHB confrontadas (PDF 152–153; impressas 151–152). Pá omitida pelo filtro de comprimento; sete armas com munições candidatas; ataque derivado do preço; 98 utilitários sem ação normal de uso/equipar no clássico. Projeção do dia 1: 8 armas e 2 utilitários distintos no sortimento. Não equivale a teste de jogo.
+- Nenhum catálogo jogável, save, fórmula, ID, engine ou cânone foi alterado. Próximo: dossiê consolidado de decisões P0 e handoff de mecânicas, com critérios de teste.
