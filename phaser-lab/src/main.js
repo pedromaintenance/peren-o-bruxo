@@ -3,6 +3,7 @@ import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
 import {erisianDate,WORLD_HISTORY,INITIAL_HISTORY} from './carcaca-time.js';
 import {survivalSummary} from './survival.js';
+import {lightForClock,regionEpochState,worldChronicleSnapshot,historicalNotice} from './world-epoch.js';
 import {XboxPadTracker} from './gamepad.js';
 import {BattleScene} from './battle-scene.js';
 import {SPELLS,defaultProfile} from './combat.js';
@@ -167,16 +168,57 @@ regionSelect.replaceChildren(...REGIONS.map(region=>{
 regionSelect.value=regionFromSeed(seed).id;
 function regionHint(){
  const region=REGION_BY_ID[regionSelect.value];
- $('regionSummary').textContent=region?`${region.subtitle} · Assentamento: ${catalogs.cidadesById[region.city]?.nome||region.city} · nível de ameaça ${region.danger}`:'Região desconhecida';
+ const era=region?regionEpochState(region.id,bridge.clock,bridge.historicalFlags):null;
+ $('regionSummary').textContent=region?`${region.subtitle} · Assentamento: ${catalogs.cidadesById[region.city]?.nome||region.city} · nível de ameaça ${region.danger}${era?.invaded?' · ⚠ INVASÃO DEMONÍACA APÓS 983 EC':''}`:'Região desconhecida';
 }
 regionSelect.addEventListener('change',regionHint);regionHint();
 app.registry.set('combatProfile',bridge.combatProfile());
 let last='';
+let acknowledgedHistory=new Set(bridge.historicalEvents),historicalQueue=[],historicalVisible=false;
+let historicalPausedExploration=false;
+function historicalNext(){
+ if(historicalVisible||!historicalQueue.length||!bridge.state.survival.alive)return;
+ const notice=historicalNotice(historicalQueue.shift());
+ if(!notice){historicalNext();return;}
+ historicalVisible=true;
+ if(app.scene.isActive('ExplorationScene')){
+   app.scene.pause('ExplorationScene');historicalPausedExploration=true;
+ }
+ $('worldEventYear').textContent=notice.year+' EC';
+ $('worldEventTitle').textContent=notice.title;
+ $('worldEventDescription').textContent=notice.description;
+ $('worldEventOverlay').hidden=false;
+ $('worldEventAcknowledge').focus();
+}
+function scanWorldHistory(){
+ for(const id of bridge.historicalEvents){
+  if(acknowledgedHistory.has(id))continue;
+  acknowledgedHistory.add(id);historicalQueue.push(id);
+ }
+ historicalNext();
+}
+function resetWorldHistoryNotices(){
+ acknowledgedHistory=new Set(bridge.historicalEvents);
+ historicalQueue=[];historicalVisible=false;historicalPausedExploration=false;
+ $('worldEventOverlay').hidden=true;
+}
+$('worldEventAcknowledge').addEventListener('click',()=>{
+ $('worldEventOverlay').hidden=true;historicalVisible=false;
+ if(historicalQueue.length){historicalNext();return;}
+ if(historicalPausedExploration&&$('hub').hidden&&$('battleUI').hidden&&
+    $('encounterModal').hidden&&$('deathOverlay').hidden&&!inventory.isOpen())
+  app.scene.resume('ExplorationScene');
+ historicalPausedExploration=false;
+});
 function updateNeeds(){
  const bio=survivalSummary(bridge.state.survival),clock=erisianDate(bridge.clock);
  for(const [id,value] of [['hudHunger',Math.round(bio.hunger)+'%'],['hudRest',Math.round(bio.rest)+'%']])$(id).textContent=value;
  for(const [id,value] of [['hudHungerFill',bio.hunger],['hudRestFill',bio.rest]])$(id).style.width=value+'%';
  $('hudDay').textContent=clock.label;
+ const light=lightForClock(bridge.clock),era=regionEpochState(regionFromSeed(app.registry.get('seed')).id,bridge.clock,bridge.historicalFlags);
+ $('worldPhaseNotice').dataset.epoch=era.atmosphere;
+ $('worldPhaseNotice').textContent=`${light.label} · ${clock.time} · ${era.subtitle||'Céu da Carcaça'}`;
+ scanWorldHistory();
  $('fieldEatBtn').disabled=!bio.alive||bio.hunger>=100||(bridge.state.bag['ger-racoes-de-viagem']||0)<=0;
  const dead=$('deathOverlay');dead.hidden=bio.alive;
  if(!bio.alive){
@@ -268,6 +310,7 @@ function updateHud(){
 }
 app.events.on('step',updateHud);
 app.events.on('peren-progress-change',updateHud);
+app.events.on('peren-world-clock',()=>{updateHud();regionHint()});
 // Touch joystick lives in DOM so camera zoom and map scrolling never crop it.
 const pad=$('joystick'),knob=$('joystick-knob');
 function joyScene(){return app.scene.getScene('ExplorationScene')}
@@ -298,7 +341,7 @@ $('eatBtn').addEventListener('click',eatRation);
 $('sneakBtn').addEventListener('click',()=>app.scene.getScene('ExplorationScene')?.command('sneak'));
 $('sprintBtn').addEventListener('pointerdown',()=>app.scene.getScene('ExplorationScene')?.command('sprint'));
 for(const evt of ['pointerup','pointercancel','pointerleave'])$('sprintBtn').addEventListener(evt,()=>app.scene.getScene('ExplorationScene')?.command('walk'));
-function hub(show){$('hub').hidden=!show;$('controls').hidden=show;if(show){app.scene.pause('ExplorationScene');$('hubStatus').textContent='PRÉ-ALFA · mapas procedurais e progresso isolado do Peren clássico.';renderHub();}else app.scene.resume('ExplorationScene')}
+function hub(show){$('hub').hidden=!show;$('controls').hidden=show;if(show){app.scene.pause('ExplorationScene');$('hubStatus').textContent='PRÉ-ALFA · mapas procedurais e progresso isolado do Peren clássico.';renderHub();}else if($('worldEventOverlay').hidden)app.scene.resume('ExplorationScene')}
 $('returnBtn').addEventListener('click',()=>hub(true));
 $('goForest').addEventListener('click',()=>hub(false));
 let regionNonce=0;
@@ -706,7 +749,8 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  $('hubServicesRegion').textContent=city.nome+' · Serviços';
  $('goForestRegion').textContent=region.name;
  $('hubStoryTitle').textContent=region.name;
- $('hubStoryBody').textContent=region.subtitle+'. Explore a região, recolha ingredientes, enfrente ameaças e retorne para negociar ou fabricar.';
+ const era=regionEpochState(region.id,bridge.clock,bridge.historicalFlags);
+ $('hubStoryBody').textContent=region.subtitle+'. Explore a região, recolha ingredientes, enfrente ameaças e retorne para negociar ou fabricar.'+(era.invaded?' '+era.subtitle:'');
  const scenery=document.querySelector('.m1g-scenery');
  if(region.id!=='murin')scenery.style.backgroundImage=`linear-gradient(135deg,${region.colors[0]},${region.colors[3]})`;
  else scenery.style.backgroundImage='linear-gradient(0deg,#061017ed 1%,#09202d50 60%,#0a1b2433 100%),url("./art/regions/portomonte/visao-carcaca.webp")';
@@ -717,7 +761,10 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  $('cityMeta').textContent=`${clock.label} · ${city.nome} · PV ${s.hp} · PM ${s.mp}`;
  $('hubDay').textContent=clock.label;
  $('endDayBtn').disabled=!bio.alive;$('eatBtn').disabled=!bio.alive||bio.hunger>=100||(s.bag['ger-racoes-de-viagem']||0)<1;
- $('worldChronicleIntro').textContent=INITIAL_HISTORY.map(e=>e.description).join(' ');
+ const chronicle=worldChronicleSnapshot(bridge.clock,bridge.historicalFlags);
+ $('worldChronicleIntro').textContent=chronicle.initial.join(' ');
+ $('hubWorldStatus').textContent=`${chronicle.phase} · ${chronicle.headline}${era.invaded?' · '+era.subtitle:''}`;
+ $('hubWorldStatus').dataset.epoch=era.atmosphere;
  const events=bridge.historicalEvents;
  $('worldChronicleList').replaceChildren(...events.map(id=>{
   const event=WORLD_HISTORY.find(e=>e.id===id);const li=document.createElement('li');
@@ -747,6 +794,7 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  if(workshop.isOpen())workshop.render();
  if(marketplace.isOpen())marketplace.render();
  if(journal?.isOpen())journal.render();
+ scanWorldHistory();
 }
 $('showCraft').addEventListener('click',()=>{hubTab='craft';renderHub();workshop.open()});
 $('showShop').addEventListener('click',()=>{hubTab='shop';renderHub();marketplace.open('buy')});
@@ -761,7 +809,7 @@ $('exportProgress').addEventListener('click',()=>{
 });
 $('importProgress').addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';if(!file)return;
- try{if(file.size>2_000_000)throw Error('Backup excede 2 MB.');bridge.restore(await file.text());
+ try{if(file.size>2_000_000)throw Error('Backup excede 2 MB.');bridge.restore(await file.text());resetWorldHistoryNotices();
     app.registry.set('combatProfile',bridge.combatProfile());app.registry.set('seed',bridge.read().worlds.activeSeed||'murin-001');
      regionSelect.value=regionFromSeed(app.registry.get('seed')).id;regionHint();
     app.scene.stop('ExplorationScene');app.scene.start('ExplorationScene');renderHub();
@@ -779,6 +827,7 @@ $('deathImport').addEventListener('change',async event=>{
   const content=await file.text(),candidate=validatePhaserBackup(content,catalogs);
   if(!candidate.character.survival.alive)throw Error('O backup selecionado também contém Peren morto.');
   bridge.restore(content);
+  resetWorldHistoryNotices();
   app.registry.set('combatProfile',bridge.combatProfile());
   app.registry.set('seed',bridge.read().worlds.activeSeed||'murin-001');
   regionSelect.value=regionFromSeed(app.registry.get('seed')).id;regionHint();
