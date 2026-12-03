@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import {nearestResource,validExit,TILE,WIDTH,HEIGHT} from './world.js';
 import {buildExpedition,spawnRegionalCreatures} from './regions.js';
 import {installRegionTextures,regionGroundKey,regionObstacleKey} from './region-art.js';
+import {lightForClock,regionEpochState,abyssRiftTiles} from './world-epoch.js';
 import {MURIN_BEASTS,monsterDecision,worldWeather,environmentAt,safeRetreat} from './encounters.js';
 import {encounterKey,defaultProfile} from './combat.js';
 import {harvestProximity} from './harvest-proximity.js';
@@ -104,9 +105,47 @@ export class ExplorationScene extends Phaser.Scene {
     // a few subtle environmental motes, spatial and not interactive
     const motes=this.add.particles(0,0,'rune',{x:{min:0,max:WIDTH*TILE},y:{min:0,max:HEIGHT*TILE},scale:{start:.08,end:0},alpha:{start:.32,end:0},lifespan:1800,frequency:400,quantity:1,blendMode:'ADD'}).setDepth(1000);
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)motes.stop();
+    // Overworld nightfall and historical scenery are read from the persisted
+    // world clock. They never alter collision, loot, combat or the save.
+    this.epochRifts=[];this.epochRiftState='';this.worldEpochLight='';
+    this.timeShade=this.add.rectangle(WIDTH*TILE/2,HEIGHT*TILE/2,WIDTH*TILE,HEIGHT*TILE,0x081326,0).setDepth(10000);
+    this.updateEpochVisuals();
     const arrivingFromTravel=this.registry.get('regionTransitionInProgress')===true;
     this.registry.set('regionTransitionInProgress',false);
     if(!arrivingFromTravel&&!document.getElementById('hub').hidden)this.scene.pause();
+  }
+  updateEpochVisuals(){
+    const bridge=this.registry.get('progressBridge');
+    if(!bridge)return;
+    const light=lightForClock(bridge.clock);
+    const flags=bridge.historicalFlags;
+    const local=regionEpochState(this.world.regionId,bridge.clock,flags);
+    const phaseKey=light.phase+':'+light.dimension+':'+(local.invaded?'invadido':'normal');
+    if(this.worldEpochLight!==phaseKey){
+      this.worldEpochLight=phaseKey;
+      // A mild crimson tint replaces the usual blue night only in the
+      // post-983 Abyss. The effect is visual, not an invented damage mechanic.
+      this.timeShade.setFillStyle(local.invaded?0x3b081d:0x081326,1);
+      this.timeShade.setAlpha(light.alpha);
+      this.registry.set('worldLightPhase',light.label);
+    }
+    const stateKey=local.invaded?'post-983':'pre-983';
+    if(this.epochRiftState!==stateKey){
+      for(const g of this.epochRifts)g.destroy();
+      this.epochRifts=[];this.epochRiftState=stateKey;
+      if(local.invaded){
+        for(const tile of abyssRiftTiles(this.world)){
+          const x=(tile.x+.5)*TILE,y=(tile.y+.5)*TILE;
+          const crack=this.add.graphics().setPosition(x,y).setDepth(y+15);
+          crack.fillStyle(0x6c092c,.52).fillEllipse(0,-14,22,45);
+          crack.lineStyle(2,0xff7290,.9).strokeEllipse(0,-14,22,45);
+          crack.lineStyle(2,0xf43f67,.8).lineBetween(-6,-24,4,-36);
+          crack.lineStyle(1,0xfac5be,.75).lineBetween(5,-11,-3,1);
+          this.epochRifts.push(crack);
+        }
+      }
+      this.registry.set('worldEpochState',local);
+    }
   }
   animsForPeren(){
     for(const [dir,di] of Object.entries(directions))for(const [ai,act] of actions.entries()){
@@ -295,8 +334,7 @@ export class ExplorationScene extends Phaser.Scene {
         try{
           const tx=bridge?.execute({type:'passTime',minutes});
           if(tx?.applied){
-            const events=tx.next.worlds.eventLog;
-            const previous=tx.next.history.at(-1);
+            this.updateEpochVisuals();
             this.game.events.emit('peren-world-clock',{clock:tx.next.worlds.clock,alive:tx.next.character.survival.alive});
             const newest=tx.next.character.journal[0]||'';
             if(newest.includes('MARCO HISTÓRICO'))this.registry.set('status',newest);
