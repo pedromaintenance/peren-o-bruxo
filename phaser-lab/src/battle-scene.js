@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import {newBattle,stepBattle,settleBattle,settleEscape,defaultProfile,battleRng} from './combat.js';
 import {regionFromSeed} from './regions.js';
+import {REGIONAL_BESTIARY} from './bestiary.js';
 import {PEREN_BATTLE_ART,BATTLE_ART_FILES,casterForAction,createRegionBattleBackdrop,measuredBattleArea} from './battle-visuals.js';
 
 const ART='./art/';
@@ -42,7 +43,7 @@ export class BattleScene extends Phaser.Scene {
     }
     // Original monster atlas remains the animated enemy battler until bespoke ones exist.
     this.foe=this.add.sprite(0,0,beast.type,0).setOrigin(.5,1).setDepth(11).setFlipX(true);
-    if(this.region?.id!=='murin')this.foe.setTint(Number.parseInt(this.region.colors[6].slice(1),16));
+    if(this.region?.id!=='murin'&&!REGIONAL_BESTIARY[beast.type])this.foe.setTint(Number.parseInt(this.region.colors[6].slice(1),16));
     this.foe.play(beast.type+'-idle');
     this.nameText=this.add.text(0,0,beast.name.toUpperCase(),{
       fontFamily:'Georgia,serif',fontSize:'15px',color:'#f0d7a5',stroke:'#091117',strokeThickness:3

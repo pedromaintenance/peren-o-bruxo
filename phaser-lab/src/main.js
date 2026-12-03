@@ -13,6 +13,8 @@ import {hubViewModel,applyHubViewModel} from './ui-hub.js';
 import {createInventoryScreen} from './ui-inventory.js';
 import {createWorkshopScreen} from './ui-workshop.js';
 import {createMarketplaceScreen} from './ui-marketplace.js';
+import {REGIONAL_BESTIARY,REGION_FAUNA} from './bestiary.js';
+import {provisionalPortrait} from './bestiary-art.js';
 import {expeditionViewModel,battleViewModel,battleOutcomeViewModel,battleReceiptViewModel,fillGauge,actionDetails} from './ui-adventure.js';
 import {M1HF_PREVIEW} from './progress.js';
 import {createDiagnosticLog,buildDiagnosticReport} from './diagnostics.js';
@@ -387,9 +389,10 @@ app.events.on('peren-encounter',info=>{
  $('encounterRegion').textContent=regionFromSeed(app.registry.get('seed')).name+' · Contato hostil';
  $('beastName').textContent=info.name;
  const monsterArt=chosenArt==='m1hf'?'./art-m1hf/monsters/':chosenArt==='m1he'?'./art-m1he/monsters/':'./art/monsters/';
- $('beastPortrait').src=`${monsterArt}${info.type}/portrait.png`;
+ $('beastPortrait').src=provisionalPortrait(app.textures,info.type)||`${monsterArt}${info.type}/portrait.png`;
  $('beastPortrait').alt=`Retrato de ${info.name}`;
- $('beastDescription').textContent=beastLore[info.type]||'Uma ameaça se aproxima.';
+ const bestiary=REGIONAL_BESTIARY[info.type];
+ $('beastDescription').textContent=beastLore[info.type]||(bestiary?`PV ${bestiary.hp} · Ataque ${bestiary.attack} · Defesa ${bestiary.defense}. ${bestiary.special}: ataque anunciado. Arte provisória.`:'Uma ameaça se aproxima.');
  $('encounterHint').textContent='A expedição exige decisões. Enfrente a criatura no combate Phaser ou recue.';
  if(M1HF_PREVIEW){
   const assessment=encounterReadout(info,bridge.combatProfile());
@@ -400,7 +403,7 @@ app.events.on('peren-encounter',info=>{
   $('encounterReadiness').textContent=assessment.vitality;
   $('encounterSupplies').textContent=assessment.supplies;
  }
- $('beastClassification').textContent=({'mob-galho-infectado':'Vegetação corrompida','mob-fungo-violeta':'Fungo da mata','mob-ettercap':'Predador aracnídeo'}[info.type]||'Criatura da Carcaça');
+ $('beastClassification').textContent=({'mob-galho-infectado':'Vegetação corrompida','mob-fungo-violeta':'Fungo da mata','mob-ettercap':'Predador aracnídeo'}[info.type]||bestiary?.category||'Criatura da Carcaça');
  $('observeBeast').focus({preventScroll:true});
 });
 function retreatBeast(){const s=joyScene();if(s?.retreatEncounter()){

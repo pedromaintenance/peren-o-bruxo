@@ -4,12 +4,13 @@
  * buffs, mutation, save access, or changes to monsterDecision().
  */
 import {MURIN_BEASTS} from './encounters.js';
+import {REGIONAL_BESTIARY} from './bestiary.js';
 import {maxHp,maxMp} from './combat.js';
 const behaviorNames=Object.freeze({
- sentinela:'Sentinela',esporo:'Errante de esporos',cacador:'Caçador'
+ sentinela:'Sentinela',esporo:'Errante de esporos',cacador:'Caçador',territorial:'Territorial',emboscada:'Emboscador'
 });
 export function encounterReadout(info={},profile={}){
- const beast=MURIN_BEASTS.find(m=>m.id===info?.type);
+ const beast=REGIONAL_BESTIARY[info?.type]||MURIN_BEASTS.find(m=>m.id===info?.type);
  const behavior=beast?.behavior||info?.behavior;
  const behaviorName=behaviorNames[behavior]||'Ameaça desconhecida';
  const sight=beast?.sight;
@@ -30,7 +31,7 @@ export function encounterReadout(info={},profile={}){
  const state=hp/hpMax<=.35?'danger':hp/hpMax<=.65?'warning':'neutral';
  return {
   behavior:`${behaviorName} · ${sightText} · ${pace}`,
-  tactic:'Cobertura e neblina dificultam a percepção; correr facilita a detecção.',
+  tactic:REGIONAL_BESTIARY[info?.type]?`Resistência: ${beast.resist||'nenhuma'} · Fraqueza: ${beast.weak||'nenhuma'} · Defenda-se de ${beast.special} quando anunciado.`:'Cobertura e neblina dificultam a percepção; correr facilita a detecção.',
   vitality,state,
   supplies:`PV ${hp}/${hpMax} · PM ${mp}/${mpMax} · Poções ${potions}`
  };

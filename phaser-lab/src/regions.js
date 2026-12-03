@@ -6,6 +6,7 @@
 import {buildForest,rngFor,reachableCells,validExit,WIDTH,HEIGHT,TILE} from './world.js';
 import {MURIN_BEASTS,spawnMurinCreatures} from './encounters.js';
 import {addEcology} from './ecology.js';
+import {REGIONAL_BESTIARY,REGION_FAUNA} from './bestiary.js';
 
 const herb=(id,name,sprite='herb')=>Object.freeze({id,name,sprite});
 export const REGIONS=Object.freeze([
@@ -112,16 +113,14 @@ export function buildExpedition(seed='murin-001'){
  return addEcology({seed:String(seed),regionId:region.id,region,pathY:path,ground,blocked,obstacles,nodes,entry,exit,bridge,width:WIDTH,height:HEIGHT});
 }
 
-/** Encounter identity and positions are deterministic; original sprites are temporary regional fauna. */
+/** Encounter identity and positions are deterministic; regional fauna changes unclaimed encounter species; existing encounter IDs remain stable. */
 export function spawnRegionalCreatures(world){
  if(world.regionId==='murin')return spawnMurinCreatures(world);
  const r=rngFor('beasts:'+world.seed),reachable=reachableCells(world),beasts=[];
  const count=Math.min(8,3+world.region.danger);
- const speciesIndex=world.region.kind==='dry'?[0,0,2,1,0,2,1,0]:
-   world.region.kind==='mountain'?[2,1,2,0,1,2,0,2]:
-   world.region.kind==='coast'?[1,2,0,1,2,0,1,2]:[0,1,2,0,2,1,0,2];
+ const pool=REGION_FAUNA[world.regionId];
  for(let i=0;i<count;i++){
-  const template=MURIN_BEASTS[speciesIndex[i]];
+  const id=pool[i%pool.length],template=REGIONAL_BESTIARY[id]||MURIN_BEASTS.find(m=>m.id===id);
   for(let tries=0;tries<750;tries++){
    const x=randint(r,7,WIDTH-8),y=randint(r,3,HEIGHT-4),pos={x,y},id=key(x,y);
    if(!reachable.has(id)||world.blocked.has(id)||distance(pos,world.entry)<7||distance(pos,world.exit)<6||
