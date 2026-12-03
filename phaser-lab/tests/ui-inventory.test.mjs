@@ -37,7 +37,7 @@ test('M1g-B category tabs and search use canonical IDs and visible labels',()=>{
  assert.ok(accented.filtered.some(x=>x.id==='ger-pocao-restauradora'));
  const empty=inventoryViewModel(s,catalogs,{query:'inexistente-xyz'});
  assert.equal(empty.selected,null);assert.equal(empty.filtered.length,0);
- assert.deepEqual(INVENTORY_TABS.map(x=>x.id),['all','equipment','consumable','ingredient','quest','other']);
+ assert.deepEqual(INVENTORY_TABS.map(x=>x.id),['all','equipment','consumable','ingredient','quest','other','magic']);
 });
 test('M1g-B shows equipped item only when truly equipped, never creates missing slots',()=>{
  const s=newClassicState();

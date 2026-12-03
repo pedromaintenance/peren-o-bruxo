@@ -4,6 +4,7 @@
  * All mutations return new immutable snapshots and commit through a single gate.
  */
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
+import {SPELLS,MAGIC_BY_ID,healingAmount,STUDY_COST,STUDY_POINTS,STUDY_MINUTES,LEARN_MINUTES} from './magic.js';
 import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily} from './alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
@@ -39,6 +40,7 @@ export function buildCatalogs(data){
    if(enemy[local]!==raw[remote])throw Error(`Atributo do monstro ${id} divergente (${local})`);
   if(!cat.itensById[enemy.drop])throw Error('Drop não encontrado: '+enemy.drop);
  }
+ for(const s of SPELLS){const sp=cat.magiasById[s.id],book=cat.itensById[s.book];if(!sp||sp.mana!==s.mana||sp.potencia!==s.power||sp.tipo!==s.effect||sp.poder_requerido!==s.requirement||book?.magia!==s.id)throw Error('Contrato de magia divergente: '+s.id);}
  return cat;
 }
 export function newClassicState(){
@@ -116,6 +118,26 @@ export function consumablePreview(s,c,id){
  const reason=!bio.alive||s.hp<=0?'Peren está morto.':!(s.bag[id]>0)?'Item indisponível.':food&&bio.physiology.diet!=='food'?'Esta forma não se alimenta de comida comum.':gains.hp+gains.mp+gains.hunger<=0?'Nenhuma necessidade será recuperada.':'';
  return {type:food?'eat':'useItem',allowed:!reason,reason,...gains};
 }
+export function magicActionPreview(s,c,id,{inCity=false}={}){
+ const book=c.itensById[id],spell=MAGIC_BY_ID[book?.magia||id];
+ const arcana=skillLevel(s.skills.arcanismo);
+ if(id==='study-arcana'){
+  const reason=!canAct(s.survival)?'Peren está morto.':!inCity?'Estude nos registros da cidade.':arcana>=100?'Arcanismo no máximo.':s.gold<STUDY_COST?'Precisa de 22 moedas.':'';
+  return {type:'studyArcana',id,allowed:!reason,reason,detail:'Arcanismo '+arcana+'/100 · 22 ouro · 90 min · +15 pontos de prática'};
+ }
+ if(!spell){
+  if(book?.categoria==='grimorio')return {type:'learnSpell',id,allowed:false,reason:'Esta magia ainda não possui executor no Phaser.',detail:'Grimório catalogado; efeito pendente.'};
+  return null;
+ }
+ const known=s.learned.includes(spell.id);
+ const learning=book?.categoria==='grimorio'||!known;
+ if(learning){
+  const reason=!canAct(s.survival)?'Peren está morto.':known?'Magia já conhecida.':!(s.bag[spell.book]>0)?'Adquira o grimório.':arcana<spell.requirement?'Arcanismo insuficiente.':'';
+  return {type:'learnSpell',id:spell.book,allowed:!reason,reason,detail:'Arcanismo '+arcana+'/'+spell.requirement+' · '+LEARN_MINUTES+' min · consome um grimório'};
+ }
+ const reason=!canAct(s.survival)?'Peren está morto.':!spell.field?'Conjuração disponível em combate.':s.mp<spell.mana?'Mana insuficiente.':s.hp>=maxClassicHp(s,c)?'Vida já está no máximo.':'';
+ return {type:'castField',id:spell.id,allowed:!reason,reason,detail:spell.field?'Cura até '+healingAmount(spell)+' PV · '+spell.mana+' PM · 2 min':'Magia conhecida · '+spell.mana+' PM em combate'};
+}
 function newEnvelope(raw,c,origin='new'){
  return {schema:PHASER_SCHEMA,revision:0,origin,character:normalizeClassic(raw,c),ledger:{},worlds:{activeSeed:'murin-001',clock:newWorldClock(),historicalFlags:initialWorldFlags(),eventLog:[]},history:[]};
 }
@@ -156,7 +178,7 @@ export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -264,7 +286,7 @@ export function applyTransaction(env,command,c){
   if(consumed>before)throw Error('Poções do combate divergentes.');
   if(consumed===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=consumed;
   add(char,reward.drop,1,c);char.gold+=mon.ouro;char.kills++;
-  const levels=levelUp(char,c,mon.xp);char.skills.arcanismo+=4;
+  const levels=levelUp(char,c,mon.xp);char.skills.arcanismo+=4+integer(b.castPoints,0,Math.min(10000,(b.round||1)*15));
   result={type,monster:b.enemyId,gold:mon.ouro,xp:mon.xp,items:{[reward.drop]:1},levels,key:b.key};
   record(char,`Venceu ${mon.nome}: +${mon.ouro} moedas, +${mon.xp} XP.`);
  }else if(type==='escape'){
@@ -275,6 +297,7 @@ export function applyTransaction(env,command,c){
   const remaining=integer(b.potions,0,MAX_COUNT),had=char.bag['ger-pocao-restauradora']||0;
   if(remaining>had)throw Error('Poções divergentes.');
   if(remaining===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=remaining;
+  char.skills.arcanismo+=integer(b.castPoints,0,Math.min(10000,(b.round||1)*15));
   result={type,status:b.status,key:b.key||null};record(char,b.status==='fled'?'Escapou de uma batalha.':'Foi resgatado após uma derrota.');
  }else if(type==='usePreparation'){
   if(command.context!=='exploration')throw Error('Uso fora de combate exige contexto de exploração.');
@@ -285,6 +308,23 @@ export function applyTransaction(env,command,c){
   char.alchemy=evaluated.character.alchemy;
   result={type,id:command.id,quantityConsumed:1,cost:{dailyActions:0},message:evaluated.publicMessage};
   record(char,evaluated.publicMessage);
+ }else if(type==='studyArcana'||type==='learnSpell'||type==='castField'){
+  if(!['city','exploration'].includes(command.context))throw Error('Magia indisponível neste contexto.');
+  const id=type==='studyArcana'?'study-arcana':String(command.id||'');
+  const preview=magicActionPreview(char,c,id,{inCity:command.context==='city'});
+  if(!preview?.allowed||preview.type!==type)throw Error(preview?.reason||'Ação mágica indisponível.');
+  if(type==='studyArcana'){
+   char.gold-=STUDY_COST;char.skills.arcanismo+=STUDY_POINTS;char.skills.escrita+=3;
+   result={type,gold:STUDY_COST};record(char,'Estudou magia e os registros da cidade.');
+  }else if(type==='learnSpell'){
+   const spell=MAGIC_BY_ID[c.itensById[preview.id].magia];
+   add(char,preview.id,-1,c);char.learned.push(spell.id);char.skills.arcanismo+=12;
+   result={type,item:preview.id,spell:spell.id};record(char,'Aprendeu '+spell.name+'.');
+  }else{
+   const spell=MAGIC_BY_ID[id],gain=Math.min(healingAmount(spell),maxClassicHp(char,c)-char.hp);
+   char.mp-=spell.mana;char.hp+=gain;char.skills.arcanismo+=6+spell.level;
+   result={type,spell:id,hpRecovered:gain,mana:spell.mana};record(char,'Conjurou '+spell.name+' e recuperou '+gain+' PV.');
+  }
  }else if(type==='studyIngredient'){
   if(!c.curadoria_ingredientes||!c.cidadesById[char.city]?.estacoes?.includes('alquimia'))
    throw Error('Estudo alquímico exige uma bancada e a curadoria canônica.');

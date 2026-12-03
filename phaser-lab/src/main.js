@@ -69,9 +69,10 @@ const inventory=createInventoryScreen({
  },
  canUsePreparation:()=>!app.registry.get('battleState')&&$('battleUI').hidden&&$('encounterModal').hidden,
  canItemAction:()=>!app.registry.get('battleState')&&$('battleUI').hidden&&$('encounterModal').hidden&&$('deathOverlay').hidden&&$('worldEventOverlay').hidden,
+ inCity:()=>!$('hub').hidden,
  onItemAction:command=>{
   if(! $('battleUI').hidden||! $('encounterModal').hidden||! $('deathOverlay').hidden||! $('worldEventOverlay').hidden||app.registry.get('battleState'))throw Error('Ação indisponível neste momento.');
-  const tx=bridge.execute({...command,context:'exploration'});
+  const tx=bridge.execute({...command,context:['studyArcana','learnSpell','castField'].includes(command.type)&&!$('hub').hidden?'city':'exploration'});
   if(tx.applied){
    app.registry.set('combatProfile',bridge.combatProfile());
    app.registry.set('status','Inventário atualizado.');
@@ -577,12 +578,12 @@ function updateBattleHint(action,state=app.registry.get('battleState')){
   target.dataset.status=data.status;
  }else target.textContent=actionDetails(action);
 }
-function selectBattleChoice(i){selectedBattleIndex=(i+battleOptions.length)%battleOptions.length;syncBattleButtons();}
+function selectBattleChoice(i){const dir=i<selectedBattleIndex?-1:1;let next=(i+battleOptions.length)%battleOptions.length;for(let n=0;n<battleOptions.length&&battleOptions[next].hidden;n++)next=(next+dir+battleOptions.length)%battleOptions.length;selectedBattleIndex=next;syncBattleButtons();battleOptions[next]?.scrollIntoView({block:'nearest'});}
 function syncBattleButtons(){battleOptions.forEach((b,i)=>b.classList.toggle('pad-selected',i===selectedBattleIndex));
  const selected=battleOptions[selectedBattleIndex];
  if(selected)updateBattleHint(selected.dataset.battle);
 }
-function activateBattleChoice(){const b=battleOptions[selectedBattleIndex];if(b&&!b.disabled)battleAction(b.dataset.battle);}
+function activateBattleChoice(){const b=battleOptions[selectedBattleIndex];if(b&&!b.disabled&&!b.hidden)battleAction(b.dataset.battle);}
 function battleScene(){try{return app.scene.getScene('BattleScene')}catch{return null}}
 async function battleAction(action){
   const scene=battleScene();if(!scene||scene.resolved)return;
@@ -704,6 +705,7 @@ function renderBattleState(state){
   $('battleRewardDetails').textContent=outcome?.details||'';
   $('battleEndHint').textContent=state.status==='won'?'Confirme para salvar e recolher os materiais uma única vez.':state.status==='lost'?'A derrota não apaga o progresso salvo.':state.status==='fled'?'Nenhuma recompensa será concedida.':'';
   battleOptions.forEach(b=>{
+    b.hidden=b.dataset.battle.startsWith('spell:')&&!bridge.state.learned.includes(b.dataset.battle.slice(6));
     b.disabled=!!state.busy || (b.dataset.battle.startsWith('spell:')&&(!bridge.state.learned.includes(b.dataset.battle.slice(6))||state.mp<(SPELLS.find(s=>s.id===b.dataset.battle.slice(6))?.mana||0))) || (b.dataset.battle==='potion'&&state.potions<=0) || (b.dataset.battle==='prepared'&&!prepSelect.value);
   });
   if(M1HF_PREVIEW)updateBattleHint(battleHintAction,state);

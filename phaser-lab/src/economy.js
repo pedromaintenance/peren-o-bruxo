@@ -6,11 +6,11 @@ export const PROFILE_STOCK=Object.freeze({
  provisoes:['ger-racoes-de-viagem','ger-pao-de-trigo','ger-agua-de-cantil'],
  forja:['eq-adaga-de-ferrugem','mat-lingote-de-ferrugem','mat-carvao-de-forja'],
  mineracao:['mat-pederneira'],
- oculto:['ger-pergaminho-vazio','ger-vela-runica']
+ oculto:['ger-pergaminho-vazio','ger-vela-runica','scroll-curar-ferimentos','scroll-maos-flamejantes','scroll-toque-chocante']
 });
 const LOCAL={
  portomonte:{alquimia:['ing-blue-mountain-flower','ing-red-mountain-flower','ing-mudcrab-chitin'],provisoes:['mat-couro-curtido','mat-carvao-de-forja','mat-sal-de-mare'],oculto:['mat-linho-de-demeter']},
- thargrid:{mineracao:['mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha']},
+ thargrid:{mineracao:['mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha'],oculto:['scroll-bola-de-fogo']},
  ironwood:{alquimia:['ing-blue-mountain-flower','ing-white-cap','mat-seiva-vital'],forja:['mat-madeira-de-ironwood','mat-couro-curtido']},
  garganta:{mineracao:['mat-ferro-bruto'],oculto:['mat-tinta-runica','mat-cristal-de-alma-menor']},
  drakport:{provisoes:['food-ensopado-de-rio','ing-river-betty','ing-histcarp']},
@@ -26,6 +26,7 @@ export function stockCapacity(item){
  if(item.id==='mat-agua-purificada')return 24;
  if(item.categoria==='arma'||item.categoria==='armadura')return 2;
  if(item.categoria==='pocao')return 5;
+ if(item.categoria==='grimorio')return 1;
  if(item.nivel>=4)return 2;
  if(item.nivel>=2)return 6;
  return 12;

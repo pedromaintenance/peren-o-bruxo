@@ -1,13 +1,10 @@
 /** Pure turn-combat engine (Phaser-independent). M1c is a safe sandbox, NOT the classic save. */
 import {hashSeed} from './world.js';
+import {SPELLS,healingAmount,addTimedEffect,tickTimedEffects} from './magic.js';
+export {SPELLS} from './magic.js';
 import {REGIONAL_BESTIARY,damageFactor} from './bestiary.js';
 import {applyBattlePreparation,reconcileBattlePreparations} from './prepared-use.js';
 
-export const SPELLS = Object.freeze([
-  {id:'mag-raio-de-fogo',name:'Raio de Fogo',mana:3,power:8,effect:'fire',label:'Fogo'},
-  {id:'mag-raio-de-gelo',name:'Raio de Gelo',mana:3,power:7,effect:'ice',label:'Gelo'},
-  {id:'mag-misseis-magicos',name:'Mísseis Mágicos',mana:7,power:9,effect:'arcane',label:'Arcano'}
-]);
 export const BATTLE_MONSTERS = Object.freeze({
  'mob-galho-infectado':{hp:24,attack:5,defense:1,xp:13,gold:8,drop:'ing-hanging-moss'},
  'mob-fungo-violeta':{hp:26,attack:5,defense:1,xp:15,gold:10,drop:'ing-imp-stool'},
@@ -25,7 +22,7 @@ export function newBattle(beast,profile,key){
  if(!key||typeof key!=='string')throw Error('Battle requires a stable encounter key');
  return {key,enemyId:beast.type,enemyName:beast.name,maxHp:m.hp,hp:m.hp,attack:m.attack,defense:m.defense,
    playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparations:(profile.preparations||[]).map(p=>({...p,effects:p.effects.map(e=>({...e})),ingredients:[...(p.ingredients||[])]})),playerAttack:profile.attack||null,playerDefense:profile.defense||null,learned:Array.isArray(profile.learned)?[...profile.learned]:null,
-   round:1,defending:false,frozen:0,burning:0,charged:false,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
+   round:1,defending:false,frozen:0,burning:0,charged:false,timedEffects:{},castPoints:0,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
 }
 const sample=rng=>clamp(Number(rng()),0,0.999999);
 export function stepBattle(battle,action,rng=Math.random){
@@ -40,8 +37,11 @@ export function stepBattle(battle,action,rng=Math.random){
    if(!sp)return {state:battle,events:[],error:'Magia desconhecida'};
    if(b.learned&&!b.learned.includes(sp.id))return {state:battle,events:[],error:'Peren ainda não aprendeu esta magia'};
    if(b.playerMp<sp.mana)return {state:battle,events:[],error:'Mana insuficiente'};
-   b.playerMp-=sp.mana;
-   damage=sp.power+7+Math.floor(roll()*6);effect=sp.effect;
+   if(sp.mode==='heal'&&b.playerHp>=b.playerMaxHp)return {state:battle,events:[],error:'Peren já está com vida máxima'};
+   b.playerMp-=sp.mana;b.castPoints=(b.castPoints||0)+6+sp.level;effect=sp.effect;
+   if(sp.mode==='heal'){const gain=Math.min(healingAmount(sp),b.playerMaxHp-b.playerHp);b.playerHp+=gain;b.log.unshift(sp.name+': recuperou '+gain+' PV.');}
+   else if(sp.mode==='shield'){b.timedEffects=addTimedEffect(b.timedEffects,'arcane-armor',3);b.log.unshift('Armadura Arcana protege Peren por três rodadas.');}
+   else damage=sp.power+7+Math.floor(roll()*6);
    if(effect==='ice'&&damageFactor(b.enemyId,'ice')>=1)b.frozen=Math.max(b.frozen,1);
    if(effect==='fire'&&damageFactor(b.enemyId,'fire')>=1)b.burning=Math.max(b.burning,2);
  }else if(action==='defend'){
@@ -64,7 +64,8 @@ export function stepBattle(battle,action,rng=Math.random){
  if(b.burning>0){const burn=3;b.hp=Math.max(0,b.hp-burn);b.burning--;events.push({kind:'burn',damage:burn});if(b.hp===0){b.status='won';events.push({kind:'victory'});return {state:b,events}}}
  if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
  else if(REGIONAL_BESTIARY[b.enemyId]?.special&&!b.charged&&b.round%3===2){b.charged=true;b.log.unshift(b.enemyName+' prepara '+REGIONAL_BESTIARY[b.enemyId].special+'! Defenda-se ou interrompa com gelo.');events.push({kind:'charge',name:REGIONAL_BESTIARY[b.enemyId].special});}
- else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=b.playerDefense?Math.max(2,strike-Math.floor(b.playerDefense*.22)):strike;const actual=b.defending?Math.ceil(protectedStrike*.48):protectedStrike;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
+ else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=b.playerDefense?Math.max(2,strike-Math.floor(b.playerDefense*.22)):strike;const shielded=b.timedEffects?.['arcane-armor']>0?Math.ceil(protectedStrike*.5):protectedStrike;const actual=b.defending?Math.ceil(shielded*.48):shielded;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
+ b.timedEffects=tickTimedEffects(b.timedEffects);
  b.round++;
  if(b.playerHp===0){b.status='lost';events.push({kind:'defeat'});b.log.unshift('Peren cai diante da ameaça.');}
  return {state:b,events};

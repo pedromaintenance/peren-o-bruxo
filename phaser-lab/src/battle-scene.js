@@ -1,6 +1,6 @@
 /** Animated JRPG battle stage. State changes are delegated to combat.js (pure). */
 import Phaser from 'phaser';
-import {newBattle,stepBattle,settleBattle,settleEscape,defaultProfile,battleRng} from './combat.js';
+import {newBattle,stepBattle,settleBattle,settleEscape,defaultProfile,battleRng,SPELLS} from './combat.js';
 import {regionFromSeed} from './regions.js';
 import {REGIONAL_BESTIARY} from './bestiary.js';
 import {PEREN_BATTLE_ART,BATTLE_ART_FILES,casterForAction,createRegionBattleBackdrop,measuredBattleArea} from './battle-visuals.js';
@@ -129,8 +129,10 @@ export class BattleScene extends Phaser.Scene {
       }));
     }else if(action.startsWith('spell:')){
       await this.showCasting(action);
-      const effect=action.includes('fogo')?'fire':action.includes('gelo')?'ice':'arcane';
-      const fx=this.add.sprite(this.foe.x,this.foe.y-this.foe.displayHeight*.58,'vfx-'+effect,0)
+      const spell=SPELLS.find(s=>s.id===action.slice(6));
+      const effect=['fire','ice'].includes(spell?.effect)?spell.effect:'arcane';
+      const target=['heal','shield'].includes(spell?.mode)?this.peren:this.foe;
+      const fx=this.add.sprite(target.x,target.y-target.displayHeight*.58,'vfx-'+effect,0)
         .setScale(Math.min(1.6,this.scale.width/270)).setDepth(25).setBlendMode(Phaser.BlendModes.ADD);
       fx.play('vfx-'+effect);
       await this.wait(680);

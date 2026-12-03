@@ -1,6 +1,8 @@
 // M1g-B — consulta de itens e uso contextual explícito de preparados na pré-alfa.
 // Toda alteração passa pelo progress bridge; nunca sintetiza equipamento.
-import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview} from './progress.js';
+import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview,magicActionPreview} from './progress.js';
+
+import {SPELLS,spellDescription} from './magic.js';
 
 export const INVENTORY_TABS=Object.freeze([
   {id:'all',label:'Todos',symbol:'▦'},
@@ -8,7 +10,8 @@ export const INVENTORY_TABS=Object.freeze([
   {id:'consumable',label:'Consumíveis',symbol:'⚗'},
   {id:'ingredient',label:'Ingredientes',symbol:'❧'},
   {id:'quest',label:'Missão',symbol:'✉'},
-  {id:'other',label:'Outros',symbol:'✧'}
+  {id:'other',label:'Outros',symbol:'✧'},
+  {id:'magic',label:'Grimório',symbol:'✦'}
 ]);
 const EQUIPMENT=Object.freeze([
   {key:'weapon',label:'Arma',symbol:'⚔'},
@@ -54,7 +57,9 @@ export function inventoryViewModel(state,catalogs,{category='all',query='',selec
   items.push(...preparations);
   items.sort((a,b)=>Number(b.equipped)-Number(a.equipped)||a.name.localeCompare(b.name,'pt-BR'));
   const needle=fold(query.trim());
-  const filtered=items.filter(item=>(category==='all'||item.category===category)&&(!needle||fold(item.name+' '+item.type+' '+item.id).includes(needle)));
+  const magicEntries=[{id:'study-arcana',name:'Estudar Arcanismo',description:'Estude os registros da cidade por 22 moedas.',type:'Estudo',symbol:'✎',amount:0,category:'magic',virtual:true},...SPELLS.map(s=>({id:s.id,name:s.name,description:spellDescription(s),type:state.learned.includes(s.id)?'Magia conhecida':'Magia por aprender',symbol:'✦',amount:0,category:'magic',virtual:true}))];
+  const source=category==='magic'?magicEntries:items;
+  const filtered=source.filter(item=>(category==='all'||item.category===category)&&(!needle||fold(item.name+' '+item.type+' '+item.id).includes(needle)));
   const current=filtered.find(item=>item.id===selectedId)||filtered[0]||null;
   const stats=weaponStats(state,catalogs),maxHp=maxClassicHp(state,catalogs),maxMp=maxClassicMp(state);
   return {
@@ -72,7 +77,7 @@ function element(doc,tag,className,content){
   const el=doc.createElement(tag);if(className)el.className=className;if(content!==undefined)el.textContent=text(content);return el;
 }
 
-export function createInventoryScreen({document:doc,bridge,catalogs,onUsePreparation=null,canUsePreparation=()=>true,onItemAction=null,canItemAction=()=>true,onOpen=()=>{},onClose=()=>{}}){
+export function createInventoryScreen({document:doc,bridge,catalogs,onUsePreparation=null,canUsePreparation=()=>true,onItemAction=null,canItemAction=()=>true,inCity=()=>false,onOpen=()=>{},onClose=()=>{}}){
   const root=doc.getElementById('inventoryUI'),grid=doc.getElementById('invGrid'),tablist=doc.getElementById('invTabs');
   const queryInput=doc.getElementById('invSearch');
   if(!root||!grid||!tablist||!queryInput)throw Error('Estrutura do inventário M1g-B ausente.');
@@ -137,7 +142,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       btn.setAttribute('aria-label',item.name+', quantidade '+item.amount+(item.equipped?', equipado':''));
       btn.append(element(doc,'span','inv-item-icon',item.symbol),
         element(doc,'span','inv-item-label',item.name),
-        element(doc,'span','inv-item-count','×'+item.amount));
+        element(doc,'span','inv-item-count',item.virtual?'':('×'+item.amount)));
       if(item.equipped)btn.append(element(doc,'span','inv-item-equipped','Equipado'));
       btn.addEventListener('click',()=>selectItem(item.id,true));
       grid.append(btn);
@@ -146,12 +151,12 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     setText(doc,'invSelectedName',selected?.name||'Nenhum item selecionado');
     setText(doc,'invSelectedCategory',selected?.type||'—');
     setText(doc,'invSelectedDescription',selected?.description||'Os itens disponíveis aparecerão aqui após coleta, compra ou criação.');
-    setText(doc,'invSelectedAmount',selected?'Possui: '+selected.amount:'Bolsa sem itens nesta categoria');
+    setText(doc,'invSelectedAmount',selected?(selected.virtual?'':('Possui: '+selected.amount)):'Bolsa sem itens nesta categoria');
     setText(doc,'invSelectedValue',selected?.value!==null&&selected?.value!==undefined?'Valor base: '+selected.value+' ouro':'Valor não informado');
     setText(doc,'invSelectedAttributes',selected?[
-      selected.attack!==null?'Ataque +'+selected.attack:null,
-      selected.defense!==null?'Defesa +'+selected.defense:null,
-      selected.level!==null?'Nível '+selected.level:null,
+      Number.isFinite(selected.attack)?'Ataque +'+selected.attack:null,
+      Number.isFinite(selected.defense)?'Defesa +'+selected.defense:null,
+      Number.isFinite(selected.level)?'Nível '+selected.level:null,
       selected.equipped?'Atualmente equipado':null
     ].filter(Boolean).join(' · ')||'Sem modificadores registrados':'');
     setText(doc,'invSelectedSymbol',selected?.symbol||'◇');
@@ -159,12 +164,13 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     useButton.disabled=!selected?.isPreparation||!onUsePreparation||!canUsePreparation();
     const gear=selected&&!selected.isPreparation?equipmentPreview(bridge.state,catalogs,selected.id):null;
     const consumable=selected&&!selected.isPreparation?consumablePreview(bridge.state,catalogs,selected.id):null;
-    const action=gear||consumable;
+    const magic=selected&&!selected.isPreparation?magicActionPreview(bridge.state,catalogs,selected.id,{inCity:inCity()}):null;
+    const action=magic||gear||consumable;
     itemButton.hidden=!action;
     itemButton.disabled=!action?.allowed||!onItemAction||!canItemAction();
-    itemButton.textContent=gear?'EQUIPAR':consumable?.type==='eat'?'COMER':'USAR POÇÃO';
+    itemButton.textContent=magic?({studyArcana:'ESTUDAR',learnSpell:'APRENDER',castField:'CONJURAR'}[magic.type]):gear?'EQUIPAR':consumable?.type==='eat'?'COMER':'USAR POÇÃO';
     const signed=v=>(v>=0?'+':'')+v;
-    setText(doc,'invActionPreview',gear?('Troca: '+signed(gear.attack)+' ataque · '+signed(gear.defense)+' defesa · '+signed(gear.hp)+' PV máximo'+(gear.old?' · substitui '+catalogs.itensById[gear.old]?.nome:'')+(gear.reason?' · '+gear.reason:'')):consumable?('Recupera até '+consumable.hp+' PV · '+consumable.mp+' PM · '+Math.round(consumable.hunger)+' saciedade'+(consumable.reason?' · '+consumable.reason:'')):'');
+    setText(doc,'invActionPreview',magic?magic.detail+(magic.reason?' · '+magic.reason:''):gear?('Troca: '+signed(gear.attack)+' ataque · '+signed(gear.defense)+' defesa · '+signed(gear.hp)+' PV máximo'+(gear.old?' · substitui '+catalogs.itensById[gear.old]?.nome:'')+(gear.reason?' · '+gear.reason:'')):consumable?('Recupera até '+consumable.hp+' PV · '+consumable.mp+' PM · '+Math.round(consumable.hunger)+' saciedade'+(consumable.reason?' · '+consumable.reason:'')):'');
     const active=grid.querySelector('.is-selected');
     active?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     if(focusItem)active?.focus({preventScroll:true});
@@ -211,6 +217,8 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     if(!item)return false;
     if(item.isPreparation)return useSelectedPreparation();
     const gear=equipmentPreview(bridge.state,catalogs,item.id),consumable=consumablePreview(bridge.state,catalogs,item.id);
+    const magic=magicActionPreview(bridge.state,catalogs,item.id,{inCity:inCity()});
+    if(magic){if(magic.allowed)return performItemAction({type:magic.type,id:magic.id});useStatus.textContent=magic.reason;return false;}
     if(gear?.allowed)return performItemAction({type:'equip',id:item.id});
     if(consumable?.allowed)return performItemAction({type:consumable.type,id:item.id});
     useStatus.textContent=gear?.reason||consumable?.reason||'Este item ainda não possui uma ação implementada.';
