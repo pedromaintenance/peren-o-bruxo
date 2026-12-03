@@ -320,7 +320,7 @@ export function applyTransaction(env,command,c){
   record(char,`${type==='buy'?'Comprou':'Vendeu'} ${quantity}× ${item.nome} por ${quote.gold} moedas.`);
  }else if(type==='selectSeed'){
   const seed=String(command.seed||'');if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed))throw Error('Seed inválida.');
-  next.worlds.activeSeed=seed;result={type,seed};
+  next.worlds.activeSeed=seed;next.worlds.routes[regionFromSeed(seed).id]={seed,createdAt:clockPosition(next.worlds.clock)};result={type,seed};
  }else if(type==='selectRegion'){
    const region=REGION_BY_ID[String(command.regionId||'')],seed=String(command.seed||'');
    if(!region||!c.cidadesById[region.city])throw Error('Região não cadastrada na Carcaça.');

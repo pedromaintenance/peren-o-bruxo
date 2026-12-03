@@ -24,7 +24,7 @@ export const GUIDE_SECTIONS=Object.freeze([
    ['Diário','O Diário reúne crônicas e transações já presentes no seu save. Pesquise, filtre e exporte Markdown quando quiser.'],
    ['Calendário da Carcaça','O ano é 922 EC no início. Cinco estações erisianas de 73 dias e semanas de cinco dias. Tempo avança enquanto explora ou faz ações.'],
     ['Fome e sono','Comer rações repõe saciedade; dormir 1 a 12 horas repõe descanso. Sem limite de ações diárias: tudo consome tempo.'],
-    ['Descanso e novos mapas','Dormir não vira o dia artificialmente. Gerar novo mapa inicia outra expedição sem reiniciar Peren.']
+    ['Descanso e novas rotas','Dormir não vira o dia artificialmente. Retornar à região conserva os recursos já coletados. Após 24 horas de mundo, é possível buscar nova rota.']
   ]},
  {id:'seguranca',label:'Saves e testes',symbol:'✦',title:'GUARDE O QUE SOBREVIVEU',intro:'O protótipo não é o jogo clássico. Seus dados são independentes.',
   lines:[
