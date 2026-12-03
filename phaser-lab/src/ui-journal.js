@@ -20,6 +20,7 @@ const TYPES=Object.freeze({
  craft:{category:'craft',name:'Item criado',icon:'⚗'},
  buy:{category:'trade',name:'Compra',icon:'◈'},
  sell:{category:'trade',name:'Venda',icon:'◇'},
+ sellPreparation:{category:'trade',name:'Venda de preparado',icon:'⚗'},
  endDay:{category:'other',name:'Sono',icon:'☾'},
  sleep:{category:'other',name:'Dormir',icon:'☾'},
  eat:{category:'other',name:'Comer',icon:'🍖'},

@@ -7,19 +7,21 @@ import {marketplaceViewModel,PORTOMONTE_SUPPLIES} from '../src/ui-marketplace.js
 const names=['itens','receitas','magias','monstros','cidades'];
 const data=Object.fromEntries(names.map(n=>[n,JSON.parse(readFileSync(new URL('../data/'+n+'.json',import.meta.url)))]));
 const c=buildCatalogs(data);
-test('M1g-D identifica os tres mercadores oficiais sem inventar estoques individuais',()=>{
+test('mercadores oficiais têm estoques individuais por profissão',()=>{
  const s=newClassicState(),raw=JSON.stringify(s),city=c.cidadesById[s.city];
  assert.deepEqual(city.mercadores.map(m=>m.nome),['Sofia do Porto Seguro','Jonathan, o Taberneiro','Alina das Conchas']);
  const model=marketplaceViewModel(s,c);
  assert.equal(model.merchants.length,3);
  assert.equal(model.merchant.nome,city.mercadores[0].nome);
- assert.match(model.stockNotice,/não define estoques individuais/);
- assert.deepEqual(new Set(model.items.map(x=>x.id)),new Set(PORTOMONTE_SUPPLIES));
+ assert.match(model.stockNotice,/Estoque individual/);
+ assert.ok(model.items.some(x=>x.id==='mat-agua-purificada'));
+ assert.ok(!model.items.some(x=>x.id==='ger-racoes-de-viagem'));
  assert.equal(JSON.stringify(s),raw,'apresentação não modifica character');
  for(const merchant of model.merchants){
   const selected=marketplaceViewModel(s,c,{merchantId:merchant.id});
   assert.equal(selected.merchant.id,merchant.id);
-  assert.equal(selected.items.length,model.items.length,'Trocar NPC não cria estoque particular');
+  assert.ok(selected.items.length>0);
+  if(merchant.perfil==='provisoes')assert.ok(selected.items.some(x=>x.id==='ger-racoes-de-viagem'));
  }
 });
 test('M1g-D compra atomica por lote equivale a N negociacoes unitarias',()=>{

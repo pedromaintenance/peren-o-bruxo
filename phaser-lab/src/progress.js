@@ -8,6 +8,7 @@ import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily} from './
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
 import {resourceAction,routeRenewRemaining} from './ecology.js';
+import {normalizeMarket,chooseMerchant,merchantDay,stockAvailable,demandAvailable,preparationValue} from './economy.js';
 import {EPOCH_EC,newWorldClock,normalizeWorldClock,advanceWorldClock,erisianDate,WORLD_HISTORY,initialWorldFlags,clockPosition,daysInEC} from './carcaca-time.js';
 import {newSurvival,normalizeSurvival,advanceSurvival,eatMeal,canAct,survivalSummary} from './survival.js';
 // The GitHub Pages M1h-F playtest runs in the same origin as the classic game.
@@ -143,6 +144,7 @@ function checkEnvelope(raw,c){
  const active=out.worlds.activeSeed||'murin-001',id=regionFromSeed(active).id;
  if(!routes[id])routes[id]={seed:active,createdAt:clockPosition(out.worlds.clock)};
  out.worlds.routes=routes;
+ out.worlds.market=normalizeMarket(world.market,c);
  return out;
 }
 export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
@@ -154,7 +156,7 @@ export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,craft:90,buy:8,sell:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -176,9 +178,9 @@ function levelUp(s,c,experience){
  }return levels;
 }
 export function purchasePrice(s,item,city){let k=1.15+(city.perigo*.04);
- if(item.zona===city.id)k*=.78;if(item.nivel>city.perigo)k*=1.5;
+ if(item.zona===city.id)k*=item.categoria==='material'?.62:.78;if(item.nivel>city.perigo)k*=1.5;
  return Math.max(1,Math.ceil(item.valor*k*(1-Math.min(.18,skillLevel(s.skills.comercio)/800))))}
-export function salePrice(s,item,city){return Math.max(1,Math.floor(item.valor*(item.zona===city.id?.48:.72)*(1+Math.min(.35,skillLevel(s.skills.comercio)/260))))}
+export function salePrice(s,item,city){const factor=item.zona===city.id?.48:item.zona&&item.categoria==='material'?.90:.72;return Math.max(1,Math.min(purchasePrice(s,item,city)-1,Math.floor(item.valor*factor*(1+Math.min(.35,skillLevel(s.skills.comercio)/260)))))}
 /**
  * Price quote for a single atomic batch; reproduces N individual trades,
  * including commerce skill increments, without mutating the input state.
@@ -203,6 +205,29 @@ export function tradeQuote(state,item,city,type,quantity=1){
   total+=price;
  }
  return {type,item:item.id,quantity,gold:total,commercePoints:points};
+}
+/** The market quote is the same authoritative calculation used by UI and commit. */
+export function marketQuote(env,c,command){
+ const s=env.character,city=c.cidadesById[s.city],type=command.type;
+ if(!canAct(s.survival))throw Error('Peren está morto.');
+ if(type==='sellPreparation'){
+  const prep=s.alchemy.preparations.find(x=>x.id===command.id);
+  if(!prep)throw Error('Preparado indisponível.');
+  if(command.quantity!==undefined&&command.quantity!==1)throw Error('Um preparado por negociação.');
+  const merchant=(city.mercadores||[]).find(m=>m.perfil==='alquimia'&&(!command.merchantId||m.id===command.merchantId));
+  if(!merchant)throw Error('Procure um alquimista para vender preparados.');
+  const row=merchantDay(env,merchant.id);
+  if(row.preparations>=8)throw Error('Demanda de preparados esgotada até amanhã.');
+  const gold=preparationValue(prep,c);
+  if(s.gold+gold>MAX_GOLD)throw Error('Limite de ouro excedido.');
+  return {type,item:prep.id,quantity:1,gold,merchantId:merchant.id,commercePoints:s.skills.comercio+4+Math.ceil(gold/70)};
+ }
+ const item=c.itensById[command.id],quantity=command.quantity===undefined?1:command.quantity;
+ const quote=tradeQuote(s,item,city,type,quantity);
+ const merchant=chooseMerchant(city,c,item,type,command.merchantId);
+ const available=type==='buy'?stockAvailable(env,merchant,item):demandAvailable(env,merchant,item);
+ if(quantity>available)throw Error(type==='buy'?'Estoque insuficiente até a próxima reposição.':'Demanda diária deste mercador esgotada.');
+ return {...quote,merchantId:merchant.id,available};
 }
 export function craftable(s,recipe,c){const city=c.cidadesById[s.city];return Boolean(recipe&&city?.estacoes?.includes(recipe.estacao)&&skillLevel(s.skills[recipe.pericia])>=recipe.nivel&&recipe.ingredientes.every(x=>(s.bag[x.item]||0)>=x.quantidade));}
 const ledgerKey=(category,seed,id)=>`${category}:${encounterKey(seed,id)}`;
@@ -304,20 +329,25 @@ export function applyTransaction(env,command,c){
   char.crafted++;char.skills[rec.pericia]+=7+rec.nivel/3;
   result={type,item:rec.resultado,quantity:rec.quantidade,recipe:rec.id};
   record(char,`Fabricou ${rec.quantidade}× ${c.itensById[rec.resultado].nome}.`);
- }else if(type==='buy'||type==='sell'){
-  const item=c.itensById[command.id],city=c.cidadesById[char.city];
-  if(!item)throw Error('Item desconhecido.');
-  // Default quantity=1 preserves all old commands/backups. Multi-item trades
-  // follow exactly the same unit prices/skills as N sequential transactions,
-  // but commit only once after all validations succeed.
-  const quantity=command.quantity===undefined?1:command.quantity;
-  const quote=tradeQuote(char,item,city,type,quantity);
-  add(char,item.id,type==='buy'?quantity:-quantity,c);
-  char.gold+=type==='buy'?-quote.gold:quote.gold;
-  char.skills.comercio=quote.commercePoints;
-  if(type==='sell')char.sales+=quantity;
-  result={type,item:item.id,gold:quote.gold,quantity};
-  record(char,`${type==='buy'?'Comprou':'Vendeu'} ${quantity}× ${item.nome} por ${quote.gold} moedas.`);
+ }else if(type==='buy'||type==='sell'||type==='sellPreparation'){
+   const quote=marketQuote(next,c,command),row=merchantDay(next,quote.merchantId);
+   if(type==='sellPreparation'){
+    const prep=char.alchemy.preparations.find(x=>x.id===command.id);
+    char.alchemy.preparations=char.alchemy.preparations.filter(x=>x.id!==prep.id);
+    row.preparations++;char.gold+=quote.gold;char.sales++;
+    record(char,'Vendeu preparado '+prep.effects.map(e=>e.nome||e.id).join(', ')+' por '+quote.gold+' moedas.');
+   }else{
+    const item=c.itensById[command.id],quantity=quote.quantity;
+    add(char,item.id,type==='buy'?quantity:-quantity,c);
+    char.gold+=type==='buy'?-quote.gold:quote.gold;
+    const counter=type==='buy'?row.bought:row.sold;
+    counter[item.id]=(counter[item.id]||0)+quantity;
+    if(type==='sell')char.sales+=quantity;
+    record(char,(type==='buy'?'Comprou ':'Vendeu ')+quantity+'× '+item.nome+' por '+quote.gold+' moedas.');
+   }
+   next.worlds.market[quote.merchantId]=row;
+   char.skills.comercio=quote.commercePoints;
+   result={type,item:command.id,gold:quote.gold,quantity:quote.quantity,merchantId:quote.merchantId};
  }else if(type==='selectSeed'){
   const seed=String(command.seed||'');if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed))throw Error('Seed inválida.');
   next.worlds.activeSeed=seed;next.worlds.routes[regionFromSeed(seed).id]={seed,createdAt:clockPosition(next.worlds.clock)};result={type,seed};
