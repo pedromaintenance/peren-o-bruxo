@@ -1,5 +1,5 @@
-# Pré-alfa — Ciclo 03
+# Pré-alfa — Ciclo 04
 
-Fonte validada: `0810c57ffa03dfcc3ed90a6ea4de2b83ecbdbfa9` (PR #109, inclui os ciclos anteriores).
-CI: https://github.com/pedromaintenance/peren-o-bruxo/actions/runs/47185510775
-Economia regional, estoques individuais e venda de preparados. Publicar somente `/prealfa/`, preservar clássico e saves.
+Fonte validada: `abd24bd8aa4e9a57865a73370b9b57a5e4875543` (PR #110).
+CI: https://github.com/pedromaintenance/peren-o-bruxo/actions/runs/47187981120
+Bestiário regional, resistência e combate tático. Publicar somente `/prealfa/`, preservar clássico e saves.
