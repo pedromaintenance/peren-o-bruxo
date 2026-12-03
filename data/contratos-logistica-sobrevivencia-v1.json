@@ -1,0 +1,574 @@
+{
+  "schema": "peren.dg05.logistica.v1",
+  "status": "experimental",
+  "base": "e3d8eb5f43c967845817a859f0eb859d34163988",
+  "fonte_prealfa": "0810c57ffa03dfcc3ed90a6ea4de2b83ecbdbfa9",
+  "fontes": [
+    {
+      "path": "data/contratos-identidade-equipamentos-v1.json",
+      "sha": "373592da680465edfc187701652cf7aed3b2ccc7"
+    },
+    {
+      "path": "data/itens.json",
+      "sha": "e549607c26fa131fc742ce0b1a4b41e63f8a3488"
+    }
+  ],
+  "summary": {
+    "total": 76,
+    "papeis": {
+      "transporte_pendente": 4,
+      "consumivel": 11,
+      "armazenamento": 14,
+      "exploracao": 11,
+      "luz": 6,
+      "acampamento": 3,
+      "coleta": 2,
+      "ferramenta": 6,
+      "agua_material": 1,
+      "alimentacao_legada": 18
+    },
+    "peso_ausente": 75
+  },
+  "politicas": {
+    "carga": "unidades abstratas apenas no QA; peso ausente não é zero",
+    "bolsas": "um slot logístico independente; valores iguais no teste; sem bônus de combate",
+    "recipientes": "conteúdo vinculado a uma instância, sem gerar líquido",
+    "luz": "duração de teste em minutos de mundo; sem segundo relógio",
+    "sobrevivencia": "fome e sono existentes; sede e abrigo não implementados; preservar fisiologia",
+    "ferramentas": "permissão contextual no cenário; sem rendimento ou loot novo"
+  },
+  "records": [
+    {
+      "id": "eq-bolsa-de-coleta-de-couro-curtido",
+      "nome": "Bolsa de Coleta de Couro curtido",
+      "papel": "transporte_pendente",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "eq-bolsa-de-coleta-de-linho-de-demeter",
+      "nome": "Bolsa de Coleta de Linho de Deméter",
+      "papel": "transporte_pendente",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "eq-bolsa-de-coleta-de-linha-de-seda",
+      "nome": "Bolsa de Coleta de Linha de seda",
+      "papel": "transporte_pendente",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "eq-bolsa-de-coleta-de-fibra-de-aranha-yokai",
+      "nome": "Bolsa de Coleta de Fibra de Aranha Yokai",
+      "papel": "transporte_pendente",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-acido-vidro",
+      "nome": "Ácido (vidro) da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-agua-benta-frasco",
+      "nome": "Água benta (frasco) da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-algibeira",
+      "nome": "Algibeira da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-antidoto-vidro",
+      "nome": "Antídoto (vidro) da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-ariete-portatil",
+      "nome": "Aríete portátil da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-armadilha-de-caca",
+      "nome": "Armadilha de caça da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-arpeu",
+      "nome": "Arpéu da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-balde",
+      "nome": "Balde da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-barril",
+      "nome": "Barril da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-bau",
+      "nome": "Baú da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-caixa-de-fogo",
+      "nome": "Caixa de Fogo da Carcaça",
+      "papel": "luz",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-caneca",
+      "nome": "Caneca da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-cantil",
+      "nome": "Cantil da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-cesto",
+      "nome": "Cesto da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-cobertor-de-inverno",
+      "nome": "Cobertor de inverno da Carcaça",
+      "papel": "acampamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-corda-de-canhamo-15-metros",
+      "nome": "Corda de cânhamo (15 metros) da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-corda-de-seda-15-metros",
+      "nome": "Corda de seda (15 metros) da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-corrente-3-metros",
+      "nome": "Corrente (3 metros) da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-equipamento-de-pescaria",
+      "nome": "Equipamento de pescaria da Carcaça",
+      "papel": "coleta",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-escada-3-metros",
+      "nome": "Escada (3 metros) da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-fechadura",
+      "nome": "Fechadura da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-fogo-alquimico-frasco",
+      "nome": "Fogo alquímico (frasco) da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-frasco",
+      "nome": "Frasco da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-garrafa-de-vidro",
+      "nome": "Garrafa de vidro da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-jarra",
+      "nome": "Jarra da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-kit-de-escalada",
+      "nome": "Kit de escalada da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-kit-de-primeiros-socorros",
+      "nome": "Kit de primeiros-socorros da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-lampada",
+      "nome": "Lâmpada da Carcaça",
+      "papel": "luz",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-lanterna-coberta",
+      "nome": "Lanterna coberta da Carcaça",
+      "papel": "luz",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-lanterna-furta-fogo",
+      "nome": "Lanterna furta-fogo da Carcaça",
+      "papel": "luz",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-marreta",
+      "nome": "Marreta da Carcaça",
+      "papel": "ferramenta",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-martelo",
+      "nome": "Martelo da Carcaça",
+      "papel": "ferramenta",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-mochila",
+      "nome": "Mochila da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-oleo-frasco",
+      "nome": "Óleo (frasco) da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-panela-de-ferro",
+      "nome": "Panela de ferro da Carcaça",
+      "papel": "ferramenta",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-pe-de-cabra",
+      "nome": "Pé de cabra da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-pedra-de-amolar",
+      "nome": "Pedra de amolar da Carcaça",
+      "papel": "ferramenta",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-perfume-frasco",
+      "nome": "Perfume (frasco) da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-picareta-de-minerador",
+      "nome": "Picareta de minerador da Carcaça",
+      "papel": "coleta",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-piton",
+      "nome": "Píton da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-pocao-de-cura",
+      "nome": "Poção de cura da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-porta-mapas-ou-pergaminhos",
+      "nome": "Porta mapas ou pergaminhos da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-pregos-de-ferro-10",
+      "nome": "Pregos de ferro (10) da Carcaça",
+      "papel": "ferramenta",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-racoes-de-viagem-1-dia",
+      "nome": "Rações de viagem (1 dia) da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-roldana-e-polia",
+      "nome": "Roldana e polia da Carcaça",
+      "papel": "ferramenta",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-sabao",
+      "nome": "Sabão da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-saco",
+      "nome": "Saco da Carcaça",
+      "papel": "armazenamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-saco-de-dormir",
+      "nome": "Saco de dormir da Carcaça",
+      "papel": "acampamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-tenda-para-duas-pessoas",
+      "nome": "Tenda para duas pessoas da Carcaça",
+      "papel": "acampamento",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-tocha",
+      "nome": "Tocha da Carcaça",
+      "papel": "luz",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-vara-3-metros",
+      "nome": "Vara (3 metros) da Carcaça",
+      "papel": "exploracao",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-vela",
+      "nome": "Vela da Carcaça",
+      "papel": "luz",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "phb-veneno-basico-frasco",
+      "nome": "Veneno básico (frasco) da Carcaça",
+      "papel": "consumivel",
+      "peso_catalogo": null,
+      "estado": "candidato_sem_homologacao"
+    },
+    {
+      "id": "mat-agua-purificada",
+      "nome": "Água Purificada",
+      "papel": "agua_material",
+      "peso_catalogo": 0.4,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-ensopado-de-rio",
+      "nome": "Ensopado de Rio",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-pao-de-mel-da-foz",
+      "nome": "Pão de Mel da Foz",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-caldo-da-montanha",
+      "nome": "Caldo da Montanha",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-guisado-de-caatinga",
+      "nome": "Guisado de Caatinga",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-peixe-com-sal-do-mar",
+      "nome": "Peixe com Sal do Mar",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-cogu-sopa-de-ironwood",
+      "nome": "Cogu-sopa de Ironwood",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-racao-dos-vigias",
+      "nome": "Ração dos Vigias",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-cha-de-lavanda",
+      "nome": "Chá de Lavanda",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-prato-dos-anoes",
+      "nome": "Prato dos Anões",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-banquete-de-portomonte",
+      "nome": "Banquete de Portomonte",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-pescado-defumado",
+      "nome": "Pescado Defumado",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-compota-das-montanhas",
+      "nome": "Compota das Montanhas",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-torta-de-mel",
+      "nome": "Torta de Mel",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-pao-de-demeter",
+      "nome": "Pão de Deméter",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-cha-dos-sonhos",
+      "nome": "Chá dos Sonhos",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "food-ensopado-de-algas",
+      "nome": "Ensopado de Algas",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "ger-racoes-de-viagem",
+      "nome": "Rações de Viagem",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    },
+    {
+      "id": "ger-pao-de-trigo",
+      "nome": "Pão de Trigo",
+      "papel": "alimentacao_legada",
+      "peso_catalogo": null,
+      "estado": "preservar_sem_novo_efeito"
+    }
+  ]
+}
