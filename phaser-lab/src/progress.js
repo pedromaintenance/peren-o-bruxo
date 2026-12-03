@@ -90,6 +90,30 @@ export function weaponStats(s,c){const w=c.itensById[s.equip?.weapon],a=c.itensB
  attack:10+s.level*2+Math.floor(skillLevel(s.skills?.combate)*.3)+(w?.ataque||0)+((r?.nivel||0)*2),
  defense:3+Math.floor(s.level/2)+(a?.defesa||0)+(r?.nivel||0)+((r?.nome||'').toUpperCase().includes('PROTEÇÃO')?3:0)
 }}
+// Preserve the classic three-slot contract until the body equipment design is approved.
+export function equipmentSlot(item){return ({arma:'weapon',armadura:'armor',escudo:'armor',reliquia:'relic',acessorio:'relic'})[item?.categoria]||null}
+export function equipmentPreview(s,c,id){
+ const slot=equipmentSlot(c.itensById[id]);if(!slot)return null;
+ const old=s.equip[slot]||null,changed={...s,equip:{...s.equip,[slot]:id}};
+ const a=weaponStats(s,c),b=weaponStats(changed,c);
+ const reason=!canAct(s.survival)||s.hp<=0?'Peren está morto.':old===id?'Modelo já equipado.':!(s.bag[id]>0)?'Item indisponível.':'';
+ return {slot,old,allowed:!reason,reason,attack:b.attack-a.attack,defense:b.defense-a.defense,hp:maxClassicHp(changed,c)-maxClassicHp(s,c)};
+}
+export function consumablePreview(s,c,id){
+ const item=c.itensById[id];if(!item)return null;
+ let hp=0,mp=0,food=false;
+ if(id==='ger-pocao-restauradora')hp=36;
+ else if(id==='ger-pocao-de-foco')mp=34;
+ else if(item.categoria==='comida'){
+  food=true;
+  // Catalogued meal healing only. Plain bread and rations restore satiety.
+  if(item.efeito==='Restore Health'&&Number.isFinite(item.potencia))hp=Math.max(0,Math.floor(item.potencia));
+ }else return null;
+ const bio=normalizeSurvival(s.survival);
+ const gains={hp:Math.max(0,Math.min(hp,maxClassicHp(s,c)-s.hp)),mp:Math.max(0,Math.min(mp,maxClassicMp(s)-s.mp)),hunger:food&&bio.physiology.diet==='food'?Math.min(40,100-bio.hunger):0};
+ const reason=!bio.alive||s.hp<=0?'Peren está morto.':!(s.bag[id]>0)?'Item indisponível.':food&&bio.physiology.diet!=='food'?'Esta forma não se alimenta de comida comum.':gains.hp+gains.mp+gains.hunger<=0?'Nenhuma necessidade será recuperada.':'';
+ return {type:food?'eat':'useItem',allowed:!reason,reason,...gains};
+}
 function newEnvelope(raw,c,origin='new'){
  return {schema:PHASER_SCHEMA,revision:0,origin,character:normalizeClassic(raw,c),ledger:{},worlds:{activeSeed:'murin-001',clock:newWorldClock(),historicalFlags:initialWorldFlags(),eventLog:[]},history:[]};
 }
@@ -124,7 +148,7 @@ export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,craft:90,buy:8,sell:8,selectSeed:0,selectRegion:180,eat:10,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,craft:90,buy:8,sell:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
  if(type==='buy'||type==='sell')return 8+Math.max(0,(command.quantity||1)-1)*2;
@@ -298,14 +322,39 @@ export function applyTransaction(env,command,c){
    char.city=region.city;next.worlds.activeSeed=seed;
    result={type,regionId:region.id,city:region.city,seed,cost:{dailyActions:0,gold:0}};
    record(char,'Viajou para '+region.name+'.');
-  }else if(type==='eat'){
-  const id=String(command.id||'ger-racoes-de-viagem');
-  if(id!=='ger-racoes-de-viagem')throw Error('Esta versão só permite comer rações de viagem.');
-  if((char.bag[id]||0)<1)throw Error('Sem rações. Compre provisões em um mercado.');
-  char.survival=eatMeal(char.survival);
+  }else if(type==='equip'||type==='unequip'){
+  if(command.context!=='exploration')throw Error('Troque equipamentos fora de combate.');
+  if(char.hp<=0)throw Error('Peren está morto.');
+  if(type==='equip'){
+   const id=String(command.id||''),preview=equipmentPreview(char,c,id);
+   if(!preview?.allowed)throw Error(preview?.reason||'Este item não possui slot implementado.');
+   add(char,id,-1,c);
+   if(preview.old)add(char,preview.old,1,c);
+   char.equip[preview.slot]=id;
+   result={type,item:id,slot:preview.slot,replaced:preview.old};
+   record(char,'Equipou '+c.itensById[id].nome+'.');
+  }else{
+   const slot=String(command.slot||'');
+   if(!['weapon','armor','relic'].includes(slot))throw Error('Slot inválido.');
+   const old=char.equip[slot];if(!old)throw Error('Slot vazio.');
+   add(char,old,1,c);char.equip[slot]=null;
+   result={type,item:old,slot};
+   record(char,'Desequipou '+c.itensById[old].nome+'.');
+  }
+  char.hp=Math.min(char.hp,maxClassicHp(char,c));
+  char.mp=Math.min(char.mp,maxClassicMp(char));
+ }else if(type==='eat'||type==='useItem'){
+  const id=String(command.id||(type==='eat'?'ger-racoes-de-viagem':''));
+  if(type==='useItem'&&command.context!=='exploration')throw Error('Use a poção fora de combate.');
+  if(type==='eat'&&!(char.bag[id]>0))throw Error('Sem rações ou alimentos disponíveis.');
+  const preview=consumablePreview(char,c,id);
+  if(!preview||preview.type!==type)throw Error('Este consumível ainda não possui aplicação implementada.');
+  if(!preview.allowed)throw Error(preview.reason);
+  if(type==='eat'&&preview.hunger>0)char.survival=eatMeal(char.survival);
+  char.hp+=preview.hp;char.mp+=preview.mp;
   add(char,id,-1,c);
-  result={type,item:id,quantityConsumed:1,hunger:char.survival.hunger};
-  record(char,'Comeu uma ração de viagem.');
+  result={type,item:id,quantityConsumed:1,hunger:char.survival.hunger,hpRecovered:preview.hp,mpRecovered:preview.mp};
+  record(char,(type==='eat'?'Comeu ':'Usou ')+c.itensById[id].nome+'.');
  }else if(type==='sleep'||type==='endDay'){
   const hours=type==='endDay'?8:command.hours??8;
   if(!Number.isSafeInteger(hours)||hours<1||hours>12)throw Error('O sono deve durar de 1 a 12 horas.');
