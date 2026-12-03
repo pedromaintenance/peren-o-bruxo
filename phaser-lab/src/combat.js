@@ -5,6 +5,7 @@ export {SPELLS} from './magic.js';
 import {REGIONAL_BESTIARY,damageFactor} from './bestiary.js';
 import {applyBattlePreparation,reconcileBattlePreparations} from './prepared-use.js';
 import {applyAdvancedBattle,tickAlchemy,activePower,strikeCoating} from './advanced-alchemy.js';
+import {fieldPower,balmPower,fieldSummary} from './field-alchemy.js';
 
 export const BATTLE_MONSTERS = Object.freeze({
  'mob-galho-infectado':{hp:24,attack:5,defense:1,xp:13,gold:8,drop:'ing-hanging-moss'},
@@ -23,7 +24,7 @@ export function newBattle(beast,profile,key){
  if(!key||typeof key!=='string')throw Error('Battle requires a stable encounter key');
  return {key,enemyId:beast.type,enemyName:beast.name,maxHp:m.hp,hp:m.hp,attack:m.attack,defense:m.defense,
    playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparations:(profile.preparations||[]).map(p=>({...p,effects:p.effects.map(e=>({...e})),ingredients:[...(p.ingredients||[])]})),playerAttack:profile.attack||null,playerDefense:profile.defense||null,learned:Array.isArray(profile.learned)?[...profile.learned]:null,
-   weaponId:profile.weaponId||null,alchemyTimed:{},alchemyCoating:null,round:1,defending:false,frozen:0,burning:0,charged:false,timedEffects:{},castPoints:0,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
+   weaponId:profile.weaponId||null,field:profile.field?JSON.parse(JSON.stringify(profile.field)):{},vampireDay:profile.vampireDay===true,alchemyTimed:{},alchemyCoating:null,round:1,defending:false,frozen:0,burning:0,charged:false,timedEffects:{},castPoints:0,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
 }
 const sample=rng=>clamp(Number(rng()),0,0.999999);
 export function stepBattle(battle,action,rng=Math.random){
@@ -32,7 +33,7 @@ export function stepBattle(battle,action,rng=Math.random){
  let damage=0,effect='attack';const events=[];
  const roll=()=>sample(rng);
  if(action==='attack'){
-   damage=(b.playerAttack?Math.max(8,Math.round(b.playerAttack*.62)):11)+Math.floor((b.round%3)*2)+Math.floor(roll()*7)+activePower(b,'strength');effect='physical';
+   damage=(b.playerAttack?Math.max(8,Math.round(b.playerAttack*.62)):11)+Math.floor((b.round%3)*2)+Math.floor(roll()*7)+Math.max(activePower(b,'strength'),fieldPower(b.field,'strength'))+balmPower(b.field,'weapon')-(b.vampireDay?3:0);effect='physical';
  }else if(action.startsWith('spell:')){
    const sp=SPELLS.find(x=>x.id===action.slice(6));
    if(!sp)return {state:battle,events:[],error:'Magia desconhecida'};
@@ -63,14 +64,16 @@ export function stepBattle(battle,action,rng=Math.random){
  }else return {state:battle,events:[],error:'Ação desconhecida'};
  if(damage>0){const factor=damageFactor(b.enemyId,effect),dealt=Math.max(1,Math.ceil((damage-b.defense*.38)*factor));if(factor!==1)b.log.unshift(factor<1?'Resistência da criatura reduz o dano.':'Fraqueza da criatura amplifica o dano.');b.hp=Math.max(0,b.hp-dealt);events.push({kind:'hit',source:'player',damage:dealt,effect});b.log.unshift(`${b.enemyName} recebe ${dealt} de dano.`)}
  else events.push({kind:effect,source:'player'});
- if(action==='attack'&&b.hp>0&&b.alchemyCoating){const poison=strikeCoating(b,damageFactor(b.enemyId,'poison'));Object.assign(b,poison.state);b.hp=Math.max(0,b.hp-poison.damage);if(poison.damage)b.log.unshift('Veneno: '+poison.damage+' de dano.');}
+ if(action==='attack'&&b.hp>0&&b.alchemyCoating){const poison=strikeCoating(b,poisonFactor(b.enemyId));Object.assign(b,poison.state);b.hp=Math.max(0,b.hp-poison.damage);if(poison.damage)b.log.unshift('Veneno: '+poison.damage+' de dano.');else if(poisonFactor(b.enemyId)===0)b.log.unshift('A criatura é imune ao veneno.');}
  if(b.hp===0){b.status='won';events.push({kind:'victory'});b.log.unshift('A ameaça caiu.');return {state:b,events};}
  if(b.burning>0){const burn=3;b.hp=Math.max(0,b.hp-burn);b.burning--;events.push({kind:'burn',damage:burn});if(b.hp===0){b.status='won';events.push({kind:'victory'});return {state:b,events}}}
- if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
+ if(b.paralyzed>0){b.paralyzed--;b.charged=false;b.log.unshift(b.enemyName+' está paralisado.');events.push({kind:'paralyzed'});}
+ else if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
  else if(REGIONAL_BESTIARY[b.enemyId]?.special&&!b.charged&&b.round%3===2){b.charged=true;b.log.unshift(b.enemyName+' prepara '+REGIONAL_BESTIARY[b.enemyId].special+'! Defenda-se ou interrompa com gelo.');events.push({kind:'charge',name:REGIONAL_BESTIARY[b.enemyId].special});}
- else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=Math.max(2,strike-Math.floor((b.playerDefense||0)*.22)-activePower(b,'defense')-activePower(b,'enemyWeak'));const shielded=b.timedEffects?.['arcane-armor']>0?Math.ceil(protectedStrike*.5):protectedStrike;const actual=b.defending?Math.ceil(shielded*.48):shielded;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
+ else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=Math.max(2,strike-Math.floor((b.playerDefense||0)*.22)-Math.max(activePower(b,'defense'),fieldPower(b.field,'defense'))-balmPower(b.field,'armor')-activePower(b,'enemyWeak'));const shielded=b.timedEffects?.['arcane-armor']>0?Math.ceil(protectedStrike*.5):protectedStrike;const actual=b.defending?Math.ceil(shielded*.48):shielded;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
  b.timedEffects=tickTimedEffects(b.timedEffects);
  Object.assign(b,tickAlchemy(b));
+ b.field=ageBattleField(b.field);
  b.round++;
  if(b.playerHp===0){b.status='lost';events.push({kind:'defeat'});b.log.unshift('Peren cai diante da ameaça.');}
  return {state:b,events};
@@ -94,3 +97,7 @@ export function settleEscape(profile,battle){
 export function animationKey(action){return action.startsWith('spell:')?SPELLS.find(x=>x.id===action.slice(6))?.effect||'arcane':action}
 /** A reproducible random stream used only for visuals/QA; no network or device time. */
 export function battleRng(key){let s=hashSeed(key);return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+
+export function poisonFactor(id){const category=REGIONAL_BESTIARY[id]?.category;return ['elemental','constructo','morto-vivo'].includes(category)?0:damageFactor(id,'poison');}
+function ageBattleField(field){const next={...field,timed:{},balms:{}};for(const group of ['timed','balms'])for(const [k,e] of Object.entries(field?.[group]||{}))if(e.remaining>2)next[group][k]={...e,remaining:e.remaining-2};return next;}
+export function battleAlchemySummary(b){const labels={strength:'Força',defense:'Defesa',regenHp:'Regeneração PV',regenMp:'Regeneração PM',enemyWeak:'Inimigo enfraquecido'};return [...fieldSummary(b.field),...Object.entries(b.alchemyTimed||{}).map(([k,e])=>(labels[k]||k)+' +'+e.power+' · '+e.remaining+' rod.'),...(b.alchemyCoating?['Veneno na arma']:[]),...(b.vampireDay?['Luz diurna: −3 dano físico']:[])];}

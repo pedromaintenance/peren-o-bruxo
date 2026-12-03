@@ -3,6 +3,7 @@
 import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview,magicActionPreview} from './progress.js';
 
 import {SPELLS,spellDescription} from './magic.js';
+import {processingOptions,fieldSummary,REFINEMENT_LEVEL,PURIFICATION_LEVEL} from './field-alchemy.js';
 
 export const INVENTORY_TABS=Object.freeze([
   {id:'all',label:'Todos',symbol:'▦'},
@@ -50,7 +51,7 @@ export function inventoryViewModel(state,catalogs,{category='all',query='',selec
   // Rótulos públicos deliberadamente não revelam propriedades desconhecidas.
   const preparations=(state.alchemy?.preparations||[]).map((prep,i)=>({
     id:prep.id,amount:1,category:'consumable',name:prep.name||'Preparo alquímico '+(i+1),
-    description:'Frasco produzido por Peren. A aplicação depende de regras já disponíveis na pré-alfa.',
+    description:prep.advanced===1?prep.effects.map(e=>e.nome||e.id).join(' · '):'Frasco produzido por Peren. A aplicação depende de regras já disponíveis na pré-alfa.',
     type:'Preparado da bancada',value:null,level:null,attack:null,defense:null,
     symbol:'⚗',equipped:false,zone:null,isPreparation:true
   }));
@@ -87,6 +88,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   if(!itemButton)throw Error('Controle de item ausente.');
   if(!useButton||!useStatus)throw Error('Controles de preparados da pré-alfa ausentes.');
   const isOpen=()=>!root.hidden;
+  const conditionPanel=element(doc,'p','inv-alchemy-conditions');conditionPanel.id='invAlchemyConditions';const processPanel=element(doc,'div','inv-alchemy-process');processPanel.id='invAlchemyProcess';useButton.after(conditionPanel,processPanel);
   const tabs=INVENTORY_TABS.map(tab=>{
     const button=element(doc,'button','inv-tab ui-button',tab.symbol+' '+tab.label);
     button.type='button';button.dataset.category=tab.id;button.setAttribute('role','tab');
@@ -162,6 +164,15 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     setText(doc,'invSelectedSymbol',selected?.symbol||'◇');
     useButton.hidden=!selected?.isPreparation;
     useButton.disabled=!selected?.isPreparation||!onUsePreparation||!canUsePreparation();
+    const conditions=fieldSummary(bridge.state.alchemy?.field);conditionPanel.textContent=conditions.length?'Condições: '+conditions.join(' | '):'Sem condições alquímicas ativas.';
+    processPanel.replaceChildren();
+    const prep=bridge.state.alchemy?.preparations?.find(p=>p.id===selected?.id);
+    if(['balsamo','elixir'].includes(prep?.family))useButton.hidden=true;
+    if(prep?.family==='balsamo')for(const [slot,label] of [['weapon','Arma'],['armor','Armadura']]){
+      if(!bridge.state.equip?.[slot])continue;const b=element(doc,'button','ui-button','Aplicar em '+label);b.type='button';b.disabled=!canUsePreparation();b.addEventListener('click',()=>useSelectedPreparation(slot));processPanel.append(b);
+    }
+    if(prep?.family==='elixir'){const b=element(doc,'button','ui-button','Beber elixir — permanente');b.type='button';b.disabled=!canUsePreparation();b.addEventListener('click',()=>{if(doc.defaultView?.confirm('Confirmar alteração permanente experimental?'))useSelectedPreparation();});processPanel.append(b);}
+    if(inCity())for(const option of processingOptions(prep)){const threshold=option.type==='purifyPreparation'?PURIFICATION_LEVEL:REFINEMENT_LEVEL;const b=element(doc,'button','ui-button',option.label+' · Alquimia '+threshold+' · 1 água purificada');b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({...option,id:prep.id}));processPanel.append(b);}
     const gear=selected&&!selected.isPreparation?equipmentPreview(bridge.state,catalogs,selected.id):null;
     const consumable=selected&&!selected.isPreparation?consumablePreview(bridge.state,catalogs,selected.id):null;
     const magic=selected&&!selected.isPreparation?magicActionPreview(bridge.state,catalogs,selected.id,{inCity:inCity()}):null;
@@ -178,12 +189,12 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   function selectItem(id,focus=false){
     selectedId=id;useStatus.textContent='';render({focusItem:focus});
   }
-  function useSelectedPreparation(){
+  function useSelectedPreparation(slot){
     const item=model?.selected;
     if(!item?.isPreparation){useStatus.textContent='Selecione um preparo alquímico na mochila.';return false;}
     if(!canUsePreparation()){useStatus.textContent='Não é possível usar preparados durante uma batalha ou encontro.';return false;}
     try{
-      const receipt=onUsePreparation(item.id);
+      const receipt=onUsePreparation(item.id,slot);
       render();
       useStatus.textContent=receipt.applied?'Preparo utilizado. O frasco saiu da mochila.':'Este preparo já foi utilizado.';
       return Boolean(receipt.applied);
@@ -215,7 +226,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     if(focused?.dataset?.unequipSlot)return performItemAction({type:'unequip',slot:focused.dataset.unequipSlot});
     const item=model?.selected;
     if(!item)return false;
-    if(item.isPreparation)return useSelectedPreparation();
+    if(item.isPreparation){const p=bridge.state.alchemy?.preparations?.find(p=>p.id===item.id);if(['elixir','balsamo'].includes(p?.family)){useStatus.textContent='Escolha a aplicação explícita.';return false;}return useSelectedPreparation();}
     const gear=equipmentPreview(bridge.state,catalogs,item.id),consumable=consumablePreview(bridge.state,catalogs,item.id);
     const magic=magicActionPreview(bridge.state,catalogs,item.id,{inCity:inCity()});
     if(magic){if(magic.allowed)return performItemAction({type:magic.type,id:magic.id});useStatus.textContent=magic.reason;return false;}
@@ -227,7 +238,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   // Controller uses X to cycle tabs and Y to act; A activates a focused
   // equipment-slot removal or the selected item. L/R selection uses grid.
   itemButton.addEventListener('click',useSelectedItem);
-  useButton.addEventListener('click',useSelectedPreparation);
+  useButton.addEventListener('click',()=>useSelectedPreparation());
   function setCategory(next){
     if(!INVENTORY_TABS.some(t=>t.id===next))return;
     category=next;selectedId=null;render();

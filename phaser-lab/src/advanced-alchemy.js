@@ -35,7 +35,7 @@ export function applyAdvancedBattle(state,id){
  }else for(const {rule,power} of check.effects){
   if(rule.kind==='hp')next.playerHp=Math.min(state.playerMaxHp,next.playerHp+rule.amount);
   else if(rule.kind==='mp')next.playerMp=Math.min(state.playerMaxMp,next.playerMp+rule.amount);
-  else if(rule.kind==='paralyze')next.frozen=Math.max(next.frozen||0,1);
+  else if(rule.kind==='paralyze')next.paralyzed=Math.max(next.paralyzed||0,1);
   else next.alchemyTimed[rule.kind]={power:Math.max(power,next.alchemyTimed[rule.kind]?.power||0),remaining:3};
  }
  return {state:next,route:check.route};
