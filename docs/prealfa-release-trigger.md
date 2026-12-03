@@ -1,21 +1,16 @@
-# Publicação da pré-alfa — Calendário Erisiano e Sobrevivência (10/11/2026)
+# Publicação isolada — Crônica Viva da Carcaça (03/12/2026)
 
-Fonte verificada: `feature/prealfa-calendario-erisiano-sobrevivencia-20261109`
+Fonte: `feature/prealfa-cronica-viva-20261203`
+Commit fixado: `179aea81fcef4072e66a9573edf65b9fee7d609d`
+CI completo Node / Vite / Chromium: https://github.com/pedromaintenance/peren-o-bruxo/actions/runs/47152622546
+PR de revisão: https://github.com/pedromaintenance/peren-o-bruxo/pull/106
 
-Commit fixado: `948254920918bfa7d3046d37578c2df4a8c1c4ed`
+## Mudanças publicadas na pré-alfa
+- Relógio erisiano de 922 EC agora controla a iluminação da exploração, do amanhecer à noite.
+- Eventos canônicos 983, 984 e 999 EC anunciam seus marcos em tela, com pausa e confirmação do jogador.
+- A Boca do Abismo adquire fendas visuais após a invasão demoníaca de 983 EC. O número de fendas se ajusta aos espaços livres da seed, sem obstáculos adicionais.
+- Crônica e seleção de região reagem aos acontecimentos sem inventar localizações para Gualápolis e os templos.
+- Progresso Phaser, fome, sono, mapas procedurais, battlers e jogo clássico preservados.
+- QA de história e relógio ocioso aprovado em Chromium. Teste humano visual ainda pendente.
 
-Validação integral Node + Phaser + Chromium: https://github.com/pedromaintenance/peren-o-bruxo/actions/runs/42772169452
-
-## Mudanças desta release
-
-- Calendário erisiano oficial da Carcaça, iniciando em **922 EC**.
-- Tempo contínuo na Carcaça (somente exploração ativa e duração das ações).
-- Fim do limite de três ações por dia; comércio, criação, estudo, alquimia e viagens gastam minutos.
-- Duas barras de sobrevivência, fome e sono, com alimentação, descanso e mortalidade de Peren.
-- Três acontecimentos históricos canônicos, 983/984/999 EC, registrados em flags persistentes e no diário quando alcançados.
-- Dimensões sem tempo congelam relógio e metabolismo (acesso entre planos não é jogável nesta release).
-- Conserva os dez biomas e os battlers oficiais da release anterior.
-
-Apenas `/prealfa/` será alterada. A edição clássica em `/` e as chaves de save anteriores ficam preservadas. A branch da pré-alfa ainda não está integrada à `main`: este é um deploy controlado de uma build testada, sem merge prematuro.
-
-Ajuste complementar: mensagens estáticas da oficina e bancada agora mostram minutos, sem vestígios do antigo limite de três ações.
+Somente a pasta `/prealfa/` será atualizada. Não sobrescrever a raiz do site ou apagar/migrar saves. Não realizar merge automático de PRs empilhadas.
