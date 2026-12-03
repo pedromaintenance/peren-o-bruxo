@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {REGIONAL_BESTIARY,REGION_FAUNA,damageFactor} from '../src/bestiary.js';
 import {buildExpedition,spawnRegionalCreatures} from '../src/regions.js';
+import {monsterDecision} from '../src/encounters.js';
 import {BATTLE_MONSTERS,newBattle,stepBattle,defaultProfile,settleBattle} from '../src/combat.js';
 test('ten regions contain distinct catalogued encounter pools and deterministic identities',()=>{
  const seen=new Set();
@@ -33,4 +34,15 @@ test('every new monster resolves victory once and grants its declared spoils',()
   assert.equal(settled.reward.items[row.drop],1);
   assert.equal(settleBattle(settled.profile,won).applied,false);
  }
+});
+
+test('territorial creatures return to home and ambushers wait for nearby prey',()=>{
+ const world={blocked:new Set(),ground:Array.from({length:36},()=>Array(48).fill(0))};
+ const beast={x:336,y:336,spawn:{x:10,y:10},sight:9,speed:50,patrolIndex:0,state:'patrulha'};
+ const far={x:560,y:336},near={x:380,y:336};
+ const territorial=monsterDecision(world,{...beast,behavior:'territorial'},far,20);
+ assert.equal(territorial.detected,false);assert.deepEqual(territorial.next.target,{x:336,y:336});
+ const ambush=monsterDecision(world,{...beast,behavior:'emboscada'},{x:464,y:336},20);
+ assert.equal(ambush.detected,false);assert.deepEqual(ambush.next.target,{x:336,y:336});
+ assert.equal(monsterDecision(world,{...beast,behavior:'emboscada'},near,20).detected,true);
 });

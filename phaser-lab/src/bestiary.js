@@ -509,4 +509,4 @@ export const REGION_FAUNA=Object.freeze({
   "mob-anomalia-da-agua"
  ]
 });
-export function damageFactor(type,effect){const row=REGIONAL_BESTIARY[type];return row?.resist===effect?.toString()?.trim()?.toLowerCase()?0.5:row?.weak===effect?.toString()?.trim()?.toLowerCase()?1.5:1;}
+export function damageFactor(type,effect){const row=REGIONAL_BESTIARY[type];return !row||!effect?1:row.resist===effect?0.5:row.weak===effect?1.5:1;}
