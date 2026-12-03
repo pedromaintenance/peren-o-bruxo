@@ -5,6 +5,7 @@
  */
 import {buildForest,rngFor,reachableCells,validExit,WIDTH,HEIGHT,TILE} from './world.js';
 import {MURIN_BEASTS,spawnMurinCreatures} from './encounters.js';
+import {addEcology} from './ecology.js';
 
 const herb=(id,name,sprite='herb')=>Object.freeze({id,name,sprite});
 export const REGIONS=Object.freeze([
@@ -108,7 +109,7 @@ export function buildExpedition(seed='murin-001'){
   const ingredient=region.resources[randint(rand,0,region.resources.length-1)];
   nodes.push({id:'resource-'+x+'-'+z,x,y:z,itemId:ingredient.id,name:ingredient.name,sprite:ingredient.sprite,count:randint(rand,1,region.danger>3?2:3)});
  }
- return {seed:String(seed),regionId:region.id,region,pathY:path,ground,blocked,obstacles,nodes,entry,exit,bridge,width:WIDTH,height:HEIGHT};
+ return addEcology({seed:String(seed),regionId:region.id,region,pathY:path,ground,blocked,obstacles,nodes,entry,exit,bridge,width:WIDTH,height:HEIGHT});
 }
 
 /** Encounter identity and positions are deterministic; original sprites are temporary regional fauna. */
@@ -124,7 +125,7 @@ export function spawnRegionalCreatures(world){
   for(let tries=0;tries<750;tries++){
    const x=randint(r,7,WIDTH-8),y=randint(r,3,HEIGHT-4),pos={x,y},id=key(x,y);
    if(!reachable.has(id)||world.blocked.has(id)||distance(pos,world.entry)<7||distance(pos,world.exit)<6||
-      world.nodes.some(n=>distance(pos,n)<2)||beasts.some(b=>distance(pos,b.spawn)<5))continue;
+      world.nodes.some(n=>!n.id.startsWith('eco-')&&distance(pos,n)<2)||beasts.some(b=>distance(pos,b.spawn)<5))continue;
    beasts.push({instanceId:'beast-'+i+'-'+x+'-'+y,type:template.id,name:template.name,
     behavior:template.behavior,sight:template.sight,speed:template.speed,spawn:pos,
     x:(x+.5)*TILE,y:(y+.5)*TILE,state:'patrulha',lastSeen:null,target:null,cooldown:0,patrolIndex:0});

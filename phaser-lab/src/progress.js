@@ -6,7 +6,8 @@
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily} from './alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
-import {REGION_BY_ID} from './regions.js';
+import {REGION_BY_ID,regionFromSeed} from './regions.js';
+import {resourceAction,routeRenewRemaining} from './ecology.js';
 import {EPOCH_EC,newWorldClock,normalizeWorldClock,advanceWorldClock,erisianDate,WORLD_HISTORY,initialWorldFlags,clockPosition,daysInEC} from './carcaca-time.js';
 import {newSurvival,normalizeSurvival,advanceSurvival,eatMeal,canAct,survivalSummary} from './survival.js';
 // The GitHub Pages M1h-F playtest runs in the same origin as the classic game.
@@ -137,6 +138,11 @@ function checkEnvelope(raw,c){
   if(!out.worlds.eventLog.includes(event.id))out.worlds.eventLog.push(event.id);
  }
  out.worlds.eventLog=out.worlds.eventLog.slice(-40);
+ const routes={};
+ for(const [id,route] of Object.entries(safeRecord(world.routes)))if(REGION_BY_ID[id]&&typeof route?.seed==='string'&&route.seed.startsWith(id+'-')&&Number.isSafeInteger(route.createdAt)&&route.createdAt>=0)routes[id]={seed:route.seed,createdAt:route.createdAt};
+ const active=out.worlds.activeSeed||'murin-001',id=regionFromSeed(active).id;
+ if(!routes[id])routes[id]={seed:active,createdAt:clockPosition(out.worlds.clock)};
+ out.worlds.routes=routes;
  return out;
 }
 export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
@@ -150,6 +156,7 @@ export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
 const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,craft:90,buy:8,sell:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
+ if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
  if(type==='buy'||type==='sell')return 8+Math.max(0,(command.quantity||1)-1)*2;
  if(type==='craft')return Math.max(30,90+Math.floor((command.recipeLevel||0)*3));
@@ -319,8 +326,12 @@ export function applyTransaction(env,command,c){
    if(!region||!c.cidadesById[region.city])throw Error('Região não cadastrada na Carcaça.');
    if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed)||!seed.startsWith(region.id+'-'))throw Error('Seed incompatível com a região.');
    // Travel is one atomic commit: location, map and diary; no invented travel cost.
-   char.city=region.city;next.worlds.activeSeed=seed;
-   result={type,regionId:region.id,city:region.city,seed,cost:{dailyActions:0,gold:0}};
+   const routes=next.worlds.routes,previous=routes[region.id],now=clockPosition(next.worlds.clock);
+   if(command.renew&&routeRenewRemaining(previous,now)>0)throw Error('A nova rota estará disponível após 24 horas da Carcaça.');
+   const selected=previous&&!command.renew?previous.seed:seed;
+   if(!previous||command.renew)routes[region.id]={seed:selected,createdAt:now};
+   char.city=region.city;next.worlds.activeSeed=selected;
+   result={type,regionId:region.id,city:region.city,seed:selected,revisited:Boolean(previous&&!command.renew),cost:{dailyActions:0,gold:0}};
    record(char,'Viajou para '+region.name+'.');
   }else if(type==='equip'||type==='unequip'){
   if(command.context!=='exploration')throw Error('Troque equipamentos fora de combate.');
@@ -411,7 +422,7 @@ export function createProgressBridge(storage,c){
  function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
   storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
-  read,get state(){return env.character},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
