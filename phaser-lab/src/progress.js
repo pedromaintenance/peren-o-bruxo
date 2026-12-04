@@ -6,6 +6,7 @@
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {SPELLS,MAGIC_BY_ID,healingAmount,STUDY_COST,STUDY_POINTS,STUDY_MINUTES,LEARN_MINUTES} from './magic.js';
 import {resolveAlchemyMix,classifyMix,discoverMix,nextStudyEffect} from './alchemy.js';
+import {craftBonus} from './exploration-alchemy.js';
 import {normalizeField,permanentHp,vampireStage,advanceField,applyFieldPreparation,processPreparation,REFINEMENT_LEVEL,PURIFICATION_LEVEL} from './field-alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
@@ -252,7 +253,8 @@ export function marketQuote(env,c,command){
  if(quantity>available)throw Error(type==='buy'?'Estoque insuficiente até a próxima reposição.':'Demanda diária deste mercador esgotada.');
  return {...quote,merchantId:merchant.id,available};
 }
-export function craftable(s,recipe,c){const city=c.cidadesById[s.city];return Boolean(recipe&&city?.estacoes?.includes(recipe.estacao)&&skillLevel(s.skills[recipe.pericia])>=recipe.nivel&&recipe.ingredientes.every(x=>(s.bag[x.item]||0)>=x.quantidade));}
+export function effectiveCraftSkill(s,skill){return Math.min(100,skillLevel(s.skills?.[skill])+craftBonus(s.alchemy?.field,skill));}
+export function craftable(s,recipe,c){const city=c.cidadesById[s.city];return Boolean(recipe&&city?.estacoes?.includes(recipe.estacao)&&effectiveCraftSkill(s,recipe.pericia)>=recipe.nivel&&recipe.ingredientes.every(x=>(s.bag[x.item]||0)>=x.quantidade));}
 const ledgerKey=(category,seed,id)=>`${category}:${encounterKey(seed,id)}`;
 /** Returns {next,result,applied}; does not mutate the previous envelope. */
 export function applyTransaction(env,command,c){
@@ -283,6 +285,7 @@ export function applyTransaction(env,command,c){
   // XP and loot from same canonical monster; never from UI-supplied values.
   char.hp=integer(b.playerHp,0,maxClassicHp(char,c));char.mp=integer(b.playerMp,0,maxClassicMp(char));
   char.alchemy.preparations=reconcileBattlePreparations(char.alchemy.preparations,b.preparations||[]);
+  if(b.exposedDisease==='febre_dos_esporos'&&['mob-fungo-violeta','mob-espeto-infectado'].includes(b.enemyId)&&!char.alchemy.field.disease){char.alchemy.field.disease={id:b.exposedDisease,elapsed:0};record(char,'Peren contraiu a febre dos esporos.');}
   const consumed=integer(b.potions,0,MAX_COUNT),before=char.bag['ger-pocao-restauradora']||0;
   if(consumed>before)throw Error('Poções do combate divergentes.');
   if(consumed===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=consumed;
@@ -293,6 +296,7 @@ export function applyTransaction(env,command,c){
  }else if(type==='escape'){
   const b=command.battle;if(!['fled','lost'].includes(b?.status))throw Error('Retirada inválida.');
   char.alchemy.preparations=reconcileBattlePreparations(char.alchemy.preparations,b.preparations||[]);
+  if(b.exposedDisease==='febre_dos_esporos'&&['mob-fungo-violeta','mob-espeto-infectado'].includes(b.enemyId)&&!char.alchemy.field.disease){char.alchemy.field.disease={id:b.exposedDisease,elapsed:0};record(char,'Peren contraiu a febre dos esporos.');}
   char.hp=b.status==='lost'?Math.max(24,Math.floor(maxClassicHp(char,c)*.5)):integer(b.playerHp,1,maxClassicHp(char,c));
   char.mp=b.status==='lost'?Math.max(12,Math.floor(maxClassicMp(char)*.5)):integer(b.playerMp,0,maxClassicMp(char));
   const remaining=integer(b.potions,0,MAX_COUNT),had=char.bag['ger-pocao-restauradora']||0;
@@ -470,7 +474,7 @@ export function applyTransaction(env,command,c){
    const biology=advanceSurvival(char.survival,moved.elapsed,{sleeping:result.type==='sleep',hp:char.hp,maximumHp:maxClassicHp(char,c)});
    char.survival=biology.survival;char.hp=biology.hp;
    const stageBefore=vampireStage(char.alchemy.field),pulse=advanceField(char.alchemy.field,char.equip,moved.elapsed);char.alchemy.field=pulse.field;
-   if(char.survival.alive&&char.hp>0){char.hp=Math.min(maxClassicHp(char,c),char.hp+pulse.hp);char.mp=Math.min(maxClassicMp(char),char.mp+pulse.mp);}
+   if(char.survival.alive&&char.hp>0){char.hp=Math.min(maxClassicHp(char,c),char.hp+pulse.hp);char.mp=Math.min(maxClassicMp(char),char.mp+pulse.mp);char.hp=Math.max(0,char.hp-pulse.diseaseDamage);if(char.hp===0){char.survival.alive=false;char.survival.causeOfDeath='febre dos esporos';}}
    if(vampireStage(pulse.field)>stageBefore)record(char,'Vampirismo avançou ao estágio '+vampireStage(pulse.field)+'.');
    char.fatigue=Math.round(100-char.survival.rest);
    char.day=Math.floor(clockPosition(moved.clock)/1440)-Math.floor(clockPosition(newWorldClock())/1440)+1;

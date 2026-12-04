@@ -6,6 +6,7 @@ import {REGIONAL_BESTIARY,damageFactor} from './bestiary.js';
 import {applyBattlePreparation,reconcileBattlePreparations} from './prepared-use.js';
 import {applyAdvancedBattle,tickAlchemy,activePower,strikeCoating} from './advanced-alchemy.js';
 import {fieldPower,balmPower,fieldSummary} from './field-alchemy.js';
+import {elementalFactor,SPECIAL_ELEMENT,diseaseExposure} from './exploration-alchemy.js';
 
 export const BATTLE_MONSTERS = Object.freeze({
  'mob-galho-infectado':{hp:24,attack:5,defense:1,xp:13,gold:8,drop:'ing-hanging-moss'},
@@ -70,7 +71,7 @@ export function stepBattle(battle,action,rng=Math.random){
  if(b.paralyzed>0){b.paralyzed--;b.charged=false;b.log.unshift(b.enemyName+' está paralisado.');events.push({kind:'paralyzed'});}
  else if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
  else if(REGIONAL_BESTIARY[b.enemyId]?.special&&!b.charged&&b.round%3===2){b.charged=true;b.log.unshift(b.enemyName+' prepara '+REGIONAL_BESTIARY[b.enemyId].special+'! Defenda-se ou interrompa com gelo.');events.push({kind:'charge',name:REGIONAL_BESTIARY[b.enemyId].special});}
- else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=Math.max(2,strike-Math.floor((b.playerDefense||0)*.22)-Math.max(activePower(b,'defense'),fieldPower(b.field,'defense'))-balmPower(b.field,'armor')-activePower(b,'enemyWeak'));const shielded=b.timedEffects?.['arcane-armor']>0?Math.ceil(protectedStrike*.5):protectedStrike;const actual=b.defending?Math.ceil(shielded*.48):shielded;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
+ else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=Math.max(2,strike-Math.floor((b.playerDefense||0)*.22)-Math.max(activePower(b,'defense'),fieldPower(b.field,'defense'))-balmPower(b.field,'armor')-activePower(b,'enemyWeak'));const shielded=b.timedEffects?.['arcane-armor']>0?Math.ceil(protectedStrike*.5):protectedStrike;const damageType=powerful?(SPECIAL_ELEMENT[b.enemyId]||'physical'):'physical';const actual=Math.ceil((b.defending?Math.ceil(shielded*.48):shielded)*elementalFactor(b.field,damageType));if(actual>0&&diseaseExposure(b.enemyId))b.exposedDisease=diseaseExposure(b.enemyId);b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:damageType});}
  b.timedEffects=tickTimedEffects(b.timedEffects);
  Object.assign(b,tickAlchemy(b));
  b.field=ageBattleField(b.field);

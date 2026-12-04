@@ -12,6 +12,7 @@ import {REGIONAL_BESTIARY} from './bestiary.js';
 import {trailOrientation} from './trail-orientation.js';
 import {RETREAT_GRACE_MS,tickRetreatGrace,retreatGraceActive} from './retreat-grace.js';
 import {sneakActive,travelSpeed} from './stealth.js';
+import {travelTraits,terrainAllowed,safeLanding,resourceSignals} from './exploration-alchemy.js';
 const ISOLATED_PREVIEW=import.meta.env?.VITE_PEREN_M1HF_PREVIEW!=='0';
 
 const ASSET = './art/';
@@ -91,7 +92,10 @@ export class ExplorationScene extends Phaser.Scene {
     const spawn=world.entry;this.player=this.physics.add.sprite((spawn.x+.5)*TILE,(spawn.y+.5)*TILE,'peren',0);
     this.player.setSize(20,14).setOffset(14,47).setCollideWorldBounds(true).setMaxVelocity(210);
     this.player.setDrag(500);this.direction='right';this.currentAnimation='';
-    this.physics.add.collider(this.player,colliders);this.physics.add.collider(this.player,blockers);
+    this.alchemyTraits=travelTraits(bridge?.state?.alchemy?.field);this.lastSafe={x:this.player.x,y:this.player.y};
+    this.physics.add.collider(this.player,colliders,undefined,()=>!this.alchemyTraits.fly);
+    this.physics.add.collider(this.player,blockers,undefined,()=>!this.alchemyTraits.fly&&!this.alchemyTraits.swim);
+    this.alchemyMarkers=this.add.graphics().setDepth(9000);
     this.createBeasts(colliders,blockers);
     this.cameras.main.startFollow(this.player,true,.10,.10);
     this.cameras.main.setZoom(1.4);
@@ -188,11 +192,12 @@ export class ExplorationScene extends Phaser.Scene {
     const sneaking=ISOLATED_PREVIEW&&Boolean(this.sneakingEffective);
     // Movement, not merely a held sprint key, makes audible footsteps.
     const moving=Math.hypot(this.player.body?.velocity?.x||0,this.player.body?.velocity?.y||0)>40;
-    const noise=ISOLATED_PREVIEW&&Boolean(running&&moving);
+    const traits=this.alchemyTraits||travelTraits();
+    const noise=ISOLATED_PREVIEW&&Boolean(running&&moving&&!traits.fly);
     let highest=0,investigating=0,heardCount=0;
     for(let i=0;i<this.beasts.length;i++){
       const beast=this.beasts[i];const spr=beast.sprite;
-      const decision=monsterDecision(this.world,beast,player,Math.min(100,delta),{sprint:running,sneak:sneaking,noise,weather:this.weather,time});
+      const decision=monsterDecision(this.world,beast,player,Math.min(100,delta),{sprint:running,sneak:sneaking,noise,weather:this.weather,time,invisible:traits.invisible,stealth:traits.stealth});
       Object.assign(beast,decision.next);
       if(decision.detected)highest++;
       if(decision.heard)heardCount++;
@@ -219,7 +224,7 @@ export class ExplorationScene extends Phaser.Scene {
     if(this.registry.get('threat')!==label)this.registry.set('threat',label);
     // Uses precisely the environment and sprint boolean passed to canDetect().
     const env=environmentAt(this.world,player.x,player.y);
-    const signals={cover:env.cover,wet:env.wet,sprint:Boolean(running),sneak:Boolean(sneaking),weather:this.weather,detected:highest,investigating,heard:heardCount};
+    const signals={cover:env.cover,wet:env.wet,sprint:Boolean(running),sneak:Boolean(sneaking),weather:this.weather,detected:highest,investigating,heard:heardCount,invisible:traits.invisible,alchemyStealth:traits.stealth,flight:traits.fly,swim:traits.swim};
     const signature=JSON.stringify(signals);
     if(signature!==this.fieldSignature){this.fieldSignature=signature;this.registry.set('fieldSignals',signals);}
   }
@@ -338,6 +343,7 @@ export class ExplorationScene extends Phaser.Scene {
         try{
           const tx=bridge?.execute({type:'passTime',minutes});
           if(tx?.applied){
+            this.registry.set('combatProfile',bridge.combatProfile());
             this.updateEpochVisuals();
             this.game.events.emit('peren-world-clock',{clock:tx.next.worlds.clock,alive:tx.next.character.survival.alive});
             const newest=tx.next.character.journal[0]||'';
@@ -353,6 +359,19 @@ export class ExplorationScene extends Phaser.Scene {
         this.lastGraceSeconds=seconds;
         this.registry.set('retreatGrace',this.retreatGraceMs);
       }
+    }
+    const field=this.registry.get('progressBridge')?.state?.alchemy?.field;
+    this.alchemyTraits=travelTraits(field);
+    const traits=this.alchemyTraits,px=this.player.x,py=this.player.y;
+    if(!terrainAllowed(this.world,Math.floor(px/TILE),Math.floor(py/TILE),traits)){
+      const safe=safeLanding(this.world,px,py,this.lastSafe);if(safe){this.player.body.reset(safe.x,safe.y);this.registry.set('status','O efeito de travessia terminou. Peren retornou ao último terreno seguro.');}
+    }
+    if(terrainAllowed(this.world,Math.floor(this.player.x/TILE),Math.floor(this.player.y/TILE)))this.lastSafe={x:this.player.x,y:this.player.y};
+    this.player.setAlpha(traits.invisible?.42:1);
+    this.player.setMaxVelocity(Math.ceil(210*traits.speedFactor));
+    this.alchemyMarkers.clear();
+    for(const node of resourceSignals(this.world,this.player.x,this.player.y,this.collected,traits)){
+      this.alchemyMarkers.lineStyle(1.5,0x8fe6c8,.75);this.alchemyMarkers.strokeCircle((node.x+.5)*TILE,(node.y+.5)*TILE,13);
     }
     this.updateHarvestCue();
     this.updateTrailCue();
@@ -371,7 +390,7 @@ export class ExplorationScene extends Phaser.Scene {
     }
     // Crouch costs movement speed and reduces the real AI detection range.
     const env=environmentAt(this.world,this.player.x,this.player.y);
-    const speed=ISOLATED_PREVIEW?travelSpeed({sprint,sneak,wet:env.wet}):(sprint?205:135)*(env.wet?.78:1);
+    const speed=(ISOLATED_PREVIEW?travelSpeed({sprint,sneak,wet:env.wet&&!traits.fly&&!traits.swim}):(sprint?205:135)*(env.wet&&!traits.fly&&!traits.swim?.78:1))*traits.speedFactor;
     const vx=n>0?x/n*speed:0,vy=n>0?y/n*speed:0;
     // Accelerator keeps movement fluid without grid snapping.
     const k=Math.min(1,delta*.012);
