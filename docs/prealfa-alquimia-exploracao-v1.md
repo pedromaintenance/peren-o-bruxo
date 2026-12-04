@@ -5,3 +5,5 @@ Base PR #113, CI anterior aprovado. Não publica, não altera catálogo, chaves 
 - Ferraria/encantamento: bônus temporário ao nível efetivo da oficina, sem XP gratuito. Resistências/fraquezas ±8% por ponto, aplicadas apenas a tipo real de dano; hoje especiais elementais/arcano de mephit de vapor, gelo, espectro e sombra. Outros tipos aguardam fontes reais de dano.
 - Febre dos esporos: contraída por golpe de Fungo Violeta/Espeto Infectado; 2 PV/hora, persiste até curar_doenca. Registra em diário; não ressuscita; vampirismo distinto. Intoxicação persistente, demais doenças, resistências individuais, outros tônicos e mapa subaquático ficam pendentes. Nenhum cânone novo aprovado.
 - Oito testes puros adicionados; build/CI e playtest de colisão e visibilidade precisam de confirmação. Sem atualização de publicação.
+
+Revisão: fraquezas de venenos também podem ser aplicadas por arma; persistem por três rodadas, amplificam dano elemental subsequente (+8%/ponto), imunidade a veneno impede aplicação. Teste legado de bloqueio agora usa frenesi em vez de voo, e um teste novo valida o fluxo de fraqueza. Nove testes novos nesta branch.

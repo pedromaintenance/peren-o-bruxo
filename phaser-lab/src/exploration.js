@@ -367,7 +367,7 @@ export class ExplorationScene extends Phaser.Scene {
       const safe=safeLanding(this.world,px,py,this.lastSafe);if(safe){this.player.body.reset(safe.x,safe.y);this.registry.set('status','O efeito de travessia terminou. Peren retornou ao último terreno seguro.');}
     }
     if(terrainAllowed(this.world,Math.floor(this.player.x/TILE),Math.floor(this.player.y/TILE)))this.lastSafe={x:this.player.x,y:this.player.y};
-    this.player.setAlpha(traits.invisible?.42:1);
+    this.player.setAlpha(traits.invisible ? .42 : 1);
     this.player.setMaxVelocity(Math.ceil(210*traits.speedFactor));
     this.alchemyMarkers.clear();
     for(const node of resourceSignals(this.world,this.player.x,this.player.y,this.collected,traits)){
@@ -390,7 +390,7 @@ export class ExplorationScene extends Phaser.Scene {
     }
     // Crouch costs movement speed and reduces the real AI detection range.
     const env=environmentAt(this.world,this.player.x,this.player.y);
-    const speed=(ISOLATED_PREVIEW?travelSpeed({sprint,sneak,wet:env.wet&&!traits.fly&&!traits.swim}):(sprint?205:135)*(env.wet&&!traits.fly&&!traits.swim?.78:1))*traits.speedFactor;
+    const speed=(ISOLATED_PREVIEW?travelSpeed({sprint,sneak,wet:env.wet&&!traits.fly&&!traits.swim}):(sprint?205:135)*(env.wet&&!traits.fly&&!traits.swim ? .78 : 1))*traits.speedFactor;
     const vx=n>0?x/n*speed:0,vy=n>0?y/n*speed:0;
     // Accelerator keeps movement fluid without grid snapping.
     const k=Math.min(1,delta*.012);

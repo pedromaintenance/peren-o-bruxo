@@ -39,3 +39,14 @@ test('fungal exposure originates from battle; cure clears only disease, not vamp
  const healed=use(p('pocao','curar_doenca'),a.field);assert.equal(healed.disease,null);assert.equal(healed.vampire.elapsed,162);assert.equal(advanceField(healed,{},120).diseaseDamage,0);
 });
 test('unsupported mixed properties still block the whole flask',()=>{assert.throws(()=>use(p('tonico','voar','frenesi')));});
+
+test('weakness poison is applied on physical attack and amplifies subsequent elemental spell',()=>{
+ const prep=p('veneno','fraqueza_fogo');
+ const b=newBattle({type:'mob-ettercap',name:'Ettercap'},{...defaultProfile(),weaponId:'w',preparations:[prep]},'test-weakness');
+ const coated=stepBattle(b,'prepared:preparo-a',()=>0).state;
+ const struck=stepBattle(coated,'attack',()=>0).state;
+ assert.equal(struck.alchemyTimed.weakFire.power,4);
+ const buff=stepBattle(struck,'spell:mag-raio-de-fogo',()=>0);
+ const normal=stepBattle({...struck,alchemyTimed:{}},'spell:mag-raio-de-fogo',()=>0);
+ assert.ok(buff.state.hp<normal.state.hp);
+});

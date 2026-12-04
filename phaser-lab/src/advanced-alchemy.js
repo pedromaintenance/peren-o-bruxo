@@ -10,6 +10,11 @@ export const RULES=Object.freeze({
  regenerar_magia:{route:'drink',kind:'regenMp'},
  dano_saude:{route:'coat',kind:'poisonHp'},
  diminuir_forca:{route:'coat',kind:'enemyWeak'},
+ fraqueza_fogo:{route:'coat',kind:'weakFire'},
+ fraqueza_gelo:{route:'coat',kind:'weakIce'},
+ fraqueza_eletricidade:{route:'coat',kind:'weakLightning'},
+ fraqueza_magia:{route:'coat',kind:'weakArcane'},
+ fraqueza_veneno:{route:'coat',kind:'weakPoison'},
  paralisia:{route:'target',kind:'paralyze'}
 });
 const familyRoute={pocao:'drink',veneno:'coat',tonico:'target'};
@@ -57,8 +62,8 @@ export function strikeCoating(state,resistance=1){
  const next={...state,alchemyCoating:null,alchemyTimed:{...state.alchemyTimed}};
  let damage=0;
  for(const e of coating.effects){
-  if(e.kind==='poisonHp')damage+=Math.floor(e.power*3*resistance);
-  else if(e.kind==='enemyWeak'&&resistance>0)next.alchemyTimed.enemyWeak={power:Math.ceil(e.power*resistance),remaining:3};
+  if(e.kind==='poisonHp')damage+=Math.floor(e.power*3*resistance*(1+activePower(state,'weakPoison')*.08));
+  else if((e.kind==='enemyWeak'||e.kind.startsWith('weak'))&&resistance>0)next.alchemyTimed[e.kind]={power:Math.max(activePower(state,e.kind),Math.ceil(e.power*resistance)),remaining:3};
  }
  return {state:next,damage};
 }
