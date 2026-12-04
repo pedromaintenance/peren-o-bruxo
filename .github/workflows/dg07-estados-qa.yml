@@ -1,0 +1,22 @@
+name: DG-07 — QA estados alquímicos
+on:
+  push:
+    branches: ['experimento/dg-07-estados-persistentes']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/qa_dg07_estados.mjs
+      - run: node tests/qa_dg06_alquimia.mjs
+      - run: node tests/qa_dg05_logistica.mjs
+      - run: node tests/qa_dg03_semantica.mjs
