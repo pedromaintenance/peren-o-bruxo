@@ -30,5 +30,5 @@ test('purification explicitly separates one incompatible effect',()=>{
  const p={...prep('pocao','aumentar_carisma','diminuir_forca','aumentar_ilusao'),classification:'impure'};const q=processPreparation(p,{type:'purifyPreparation',remove:'diminuir_forca'});assert.equal(q.name,'Poção da Fada');assert.equal(q.effects.length,2);assert.throws(()=>processPreparation(p,{type:'purifyPreparation',remove:'aumentar_ilusao'}));
 });
 test('unsupported mixture is blocked, poison categories are provisional',()=>{
- assert.throws(()=>use(prep('pocao','aumentar_forca','voar')));assert.equal(poisonFactor('mob-esqueleto'),0);assert.equal(poisonFactor('mob-armadura-animada'),0);assert.equal(poisonFactor('mob-ettercap'),1);
+ assert.throws(()=>use(prep('pocao','aumentar_forca','frenesi')));assert.equal(poisonFactor('mob-esqueleto'),0);assert.equal(poisonFactor('mob-armadura-animada'),0);assert.equal(poisonFactor('mob-ettercap'),1);
 });

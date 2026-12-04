@@ -2,7 +2,7 @@
  * M1g-C — visual alchemy interface, backed exclusively by canonical craft transactions.
  * No economic formula or inventory mutation is duplicated in the UI.
  */
-import {craftable,skillLevel} from './progress.js';
+import {craftable,effectiveCraftSkill} from './progress.js';
 import {createAlchemyScreen} from './ui-alchemy.js';
 import {erisianDate} from './carcaca-time.js';
 
@@ -18,7 +18,7 @@ export function workshopViewModel(s,c,{station='all',search='',selectedId=null,l
   const recipes=c.receitas.filter(rec=>available.has(rec.estacao)).map(rec=>{
     const result=c.itensById[rec.resultado];
     const owned=Number(s.bag[rec.resultado]||0);
-    const skill=skillLevel(s.skills?.[rec.pericia]);
+    const skill=effectiveCraftSkill(s,rec.pericia);
     const requires=(rec.ingredientes||[]).map(ing=>{
       const item=c.itensById[ing.item];
       const have=Number(s.bag[ing.item]||0);

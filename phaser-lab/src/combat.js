@@ -6,6 +6,7 @@ import {REGIONAL_BESTIARY,damageFactor} from './bestiary.js';
 import {applyBattlePreparation,reconcileBattlePreparations} from './prepared-use.js';
 import {applyAdvancedBattle,tickAlchemy,activePower,strikeCoating} from './advanced-alchemy.js';
 import {fieldPower,balmPower,fieldSummary} from './field-alchemy.js';
+import {elementalFactor,SPECIAL_ELEMENT,diseaseExposure} from './exploration-alchemy.js';
 
 export const BATTLE_MONSTERS = Object.freeze({
  'mob-galho-infectado':{hp:24,attack:5,defense:1,xp:13,gold:8,drop:'ing-hanging-moss'},
@@ -62,7 +63,7 @@ export function stepBattle(battle,action,rng=Math.random){
    b.status='fled';b.log.unshift('Peren se afasta antes de ser encurralado.');events.push({kind:'flee'});
    return {state:b,events};
  }else return {state:battle,events:[],error:'Ação desconhecida'};
- if(damage>0){const factor=damageFactor(b.enemyId,effect),dealt=Math.max(1,Math.ceil((damage-b.defense*.38)*factor));if(factor!==1)b.log.unshift(factor<1?'Resistência da criatura reduz o dano.':'Fraqueza da criatura amplifica o dano.');b.hp=Math.max(0,b.hp-dealt);events.push({kind:'hit',source:'player',damage:dealt,effect});b.log.unshift(`${b.enemyName} recebe ${dealt} de dano.`)}
+ if(damage>0){const vulnerability={fire:'weakFire',ice:'weakIce',lightning:'weakLightning',arcane:'weakArcane'}[effect];const factor=damageFactor(b.enemyId,effect)*(1+(vulnerability?activePower(b,vulnerability)*.08:0)),dealt=Math.max(1,Math.ceil((damage-b.defense*.38)*factor));if(factor!==1)b.log.unshift(factor<1?'Resistência da criatura reduz o dano.':'Fraqueza da criatura amplifica o dano.');b.hp=Math.max(0,b.hp-dealt);events.push({kind:'hit',source:'player',damage:dealt,effect});b.log.unshift(`${b.enemyName} recebe ${dealt} de dano.`)}
  else events.push({kind:effect,source:'player'});
  if(action==='attack'&&b.hp>0&&b.alchemyCoating){const poison=strikeCoating(b,poisonFactor(b.enemyId));Object.assign(b,poison.state);b.hp=Math.max(0,b.hp-poison.damage);if(poison.damage)b.log.unshift('Veneno: '+poison.damage+' de dano.');else if(poisonFactor(b.enemyId)===0)b.log.unshift('A criatura é imune ao veneno.');}
  if(b.hp===0){b.status='won';events.push({kind:'victory'});b.log.unshift('A ameaça caiu.');return {state:b,events};}
@@ -70,7 +71,7 @@ export function stepBattle(battle,action,rng=Math.random){
  if(b.paralyzed>0){b.paralyzed--;b.charged=false;b.log.unshift(b.enemyName+' está paralisado.');events.push({kind:'paralyzed'});}
  else if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
  else if(REGIONAL_BESTIARY[b.enemyId]?.special&&!b.charged&&b.round%3===2){b.charged=true;b.log.unshift(b.enemyName+' prepara '+REGIONAL_BESTIARY[b.enemyId].special+'! Defenda-se ou interrompa com gelo.');events.push({kind:'charge',name:REGIONAL_BESTIARY[b.enemyId].special});}
- else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=Math.max(2,strike-Math.floor((b.playerDefense||0)*.22)-Math.max(activePower(b,'defense'),fieldPower(b.field,'defense'))-balmPower(b.field,'armor')-activePower(b,'enemyWeak'));const shielded=b.timedEffects?.['arcane-armor']>0?Math.ceil(protectedStrike*.5):protectedStrike;const actual=b.defending?Math.ceil(shielded*.48):shielded;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
+ else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=Math.max(2,strike-Math.floor((b.playerDefense||0)*.22)-Math.max(activePower(b,'defense'),fieldPower(b.field,'defense'))-balmPower(b.field,'armor')-activePower(b,'enemyWeak'));const shielded=b.timedEffects?.['arcane-armor']>0?Math.ceil(protectedStrike*.5):protectedStrike;const damageType=powerful?(SPECIAL_ELEMENT[b.enemyId]||'physical'):'physical';const actual=Math.ceil((b.defending?Math.ceil(shielded*.48):shielded)*elementalFactor(b.field,damageType));if(actual>0&&diseaseExposure(b.enemyId))b.exposedDisease=diseaseExposure(b.enemyId);b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:damageType});}
  b.timedEffects=tickTimedEffects(b.timedEffects);
  Object.assign(b,tickAlchemy(b));
  b.field=ageBattleField(b.field);
@@ -100,4 +101,4 @@ export function battleRng(key){let s=hashSeed(key);return()=>{s^=s<<13;s^=s>>>17
 
 export function poisonFactor(id){const category=REGIONAL_BESTIARY[id]?.category;return ['elemental','constructo','morto-vivo'].includes(category)?0:damageFactor(id,'poison');}
 function ageBattleField(field){const next={...field,timed:{},balms:{}};for(const group of ['timed','balms'])for(const [k,e] of Object.entries(field?.[group]||{}))if(e.remaining>2)next[group][k]={...e,remaining:e.remaining-2};return next;}
-export function battleAlchemySummary(b){const labels={strength:'Força',defense:'Defesa',regenHp:'Regeneração PV',regenMp:'Regeneração PM',enemyWeak:'Inimigo enfraquecido'};return [...fieldSummary(b.field),...Object.entries(b.alchemyTimed||{}).map(([k,e])=>(labels[k]||k)+' +'+e.power+' · '+e.remaining+' rod.'),...(b.alchemyCoating?['Veneno na arma']:[]),...(b.vampireDay?['Luz diurna: −3 dano físico']:[])];}
+export function battleAlchemySummary(b){const labels={strength:'Força',defense:'Defesa',regenHp:'Regeneração PV',regenMp:'Regeneração PM',enemyWeak:'Inimigo enfraquecido',weakFire:'Inimigo vulnerável ao fogo',weakIce:'Inimigo vulnerável ao gelo',weakLightning:'Inimigo vulnerável à eletricidade',weakArcane:'Inimigo vulnerável à magia',weakPoison:'Inimigo vulnerável a veneno'};return [...fieldSummary(b.field),...Object.entries(b.alchemyTimed||{}).map(([k,e])=>(labels[k]||k)+' +'+e.power+' · '+e.remaining+' rod.'),...(b.alchemyCoating?['Veneno na arma']:[]),...(b.vampireDay?['Luz diurna: −3 dano físico']:[])];}
