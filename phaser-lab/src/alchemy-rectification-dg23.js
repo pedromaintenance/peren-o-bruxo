@@ -4,6 +4,7 @@
 import {DG22_SCHEMA,advanceDG22,viewDG22} from './alchemy-transformation-dg22.js';
 import {resolveDG16} from './alchemy-bench-dg16.js';
 import {clockPosition} from './carcaca-time.js';
+import {skillLevel} from './progress.js';
 export const DG23_SCHEMA='peren.dg23.QA_ONLY.v1';
 export const THRESHOLDS=Object.freeze([65,75,85]);
 const approved=new Set(['aprovado','nome_e_sinergia_aprovados','exemplo_canonico_aprovado']);
@@ -53,7 +54,7 @@ function plan(s,equipment,c,combos,cmd){
  need(ch.survival?.alive===true&&ch.hp>0,'Peren indisponível.');
  need(c.cidadesById[ch.city]?.estacoes?.includes('alquimia'),'Bancada alquímica requerida.');
  need(lab(s).bench.envelope.worlds.clock.dimension==='carcaca','Retificação temporal fora da Carcaça não definida.');
- need(cmd?.context==='exploration'&&THRESHOLDS.includes(cmd.threshold)&&cmd.learned===true&&cmd.instrument===true&&Number.isSafeInteger(ch.skills.alquimia)&&ch.skills.alquimia>=cmd.threshold,'Requisitos de Retificação insuficientes.');
+ need(cmd?.context==='exploration'&&THRESHOLDS.includes(cmd.threshold)&&cmd.learned===true&&cmd.instrument===true&&Number.isFinite(ch.skills.alquimia)&&ch.skills.alquimia>=0&&skillLevel(ch.skills.alquimia)>=cmd.threshold,'Requisitos de Retificação insuficientes.');
  need(integer(cmd.cost)&&cmd.cost>0&&s.credits>=cmd.cost&&Number.isSafeInteger(cmd.minutes)&&cmd.minutes>=1&&cmd.minutes<=60,'Custo ou tempo QA indisponível.');
  need(['success','failure','unresolved'].includes(cmd.outcome),'Resultado QA inválido.');
  const p=lab(s).bench.preparations.find(p=>p.id===cmd.preparation);
