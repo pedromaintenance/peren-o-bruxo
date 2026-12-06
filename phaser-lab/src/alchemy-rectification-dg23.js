@@ -52,6 +52,7 @@ function plan(s,equipment,c,combos,cmd){
  validate(s,equipment,combos);const ch=lab(s).bench.envelope.character;
  need(ch.survival?.alive===true&&ch.hp>0,'Peren indisponível.');
  need(c.cidadesById[ch.city]?.estacoes?.includes('alquimia'),'Bancada alquímica requerida.');
+ need(lab(s).bench.envelope.worlds.clock.dimension==='carcaca','Retificação temporal fora da Carcaça não definida.');
  need(cmd?.context==='exploration'&&THRESHOLDS.includes(cmd.threshold)&&cmd.learned===true&&cmd.instrument===true&&Number.isSafeInteger(ch.skills.alquimia)&&ch.skills.alquimia>=cmd.threshold,'Requisitos de Retificação insuficientes.');
  need(integer(cmd.cost)&&cmd.cost>0&&s.credits>=cmd.cost&&Number.isSafeInteger(cmd.minutes)&&cmd.minutes>=1&&cmd.minutes<=60,'Custo ou tempo QA indisponível.');
  need(['success','failure','unresolved'].includes(cmd.outcome),'Resultado QA inválido.');
@@ -81,8 +82,10 @@ export function rectifyDG23(s,equipment,c,combos,cmd){
  const q=plan(s,equipment,c,combos,cmd);need(cmd.confirmation===q.confirmation,'Confirmação divergente.');
  need(cmd.outcome!=='unresolved','Resultado de Retificação indefinido.');
  const start=now(s),tick=advanceDG22(s.transformation,equipment,c,{txId:'r23-'+cmd.txId,minutes:cmd.minutes});
- need(tick.applied,'Colisão temporal.');
- const next=copy(s);next.transformation=tick.next;next.credits-=cmd.cost;
+ need(tick.applied&&tick.receipt.elapsed===cmd.minutes,'Avanço temporal incompleto.');
+ const next=copy(s);next.transformation=tick.next;
+ need(lab(next).bench.envelope.character.survival?.alive===true&&lab(next).bench.envelope.character.hp>0,'Interrupção fisiológica; liquidação pendente.');
+ next.credits-=cmd.cost;
  const op={id:'rect-'+cmd.txId,source:copy(q.p),start,end:now(next),cost:cmd.cost,dominant:cmd.dominant,secondary:cmd.secondary,outcome:cmd.outcome,retained:null,residue:null};
  if(cmd.outcome==='success'){
   lab(next).bench.preparations=lab(next).bench.preparations.filter(p=>p.id!==q.p.id);
