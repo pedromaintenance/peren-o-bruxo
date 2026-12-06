@@ -256,7 +256,10 @@ for pi in range(150,233):
   it={'id':id,'nome':name.title(),'categoria':'reliquia','tipo':'item_magico','raridade':rar,'valor':lvl*135,'nivel':lvl,'origem':'D&D_5e_Guia_do_Mestre_usuario','referencia':name,'pagina_pdf':pi+1,'icone':'🔮' if name.startswith('ANEL') else '📿' if name.startswith('AMULETO') else '✨','efeito':'Poder arcano reinterpretado no cenário. Efeito específico depende da categoria.'}
   MAGIC.append(it);add_item(it)
   if lvl<5 and len(MAGIC)%2==0:
-   rec('Forjar '+name.title(),'encantamento','encantamento',lvl*16,{'mat-cristal-de-alma-maior':1 if lvl>=4 else 0,'mat-cristal-de-alma-menor':1,'mat-po-de-gema':lvl,'mat-tinta-runica':1},id)
+   # DG-01: um requisito opcional ausente não é um insumo de quantidade zero.
+   inputs={'mat-cristal-de-alma-menor':1,'mat-po-de-gema':lvl,'mat-tinta-runica':1}
+   if lvl>=4: inputs={'mat-cristal-de-alma-maior':1,**inputs}
+   rec('Forjar '+name.title(),'encantamento','encantamento',lvl*16,inputs,id)
 print('magic items',len(MAGIC));dump('reliquias_dnd.json',MAGIC)
 # monster cards with rough balanced game values derived from challenge rating; descriptions fully original
 MM=fitz.open(ROOT/'D&D 5E - Manual dos Monstros - Biblioteca Élfica.pdf');MONSTERS=[];seen=set();types='Aberração|Besta|Celestial|Constructo|Dragão|Elemental|Feérico|Fera|Gigante|Humanoide|Ínfero|Limo|Monstruosidade|Morto-vivo|Planta|Demônio|Diabo'
