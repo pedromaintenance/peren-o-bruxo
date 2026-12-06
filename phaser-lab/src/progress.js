@@ -1,6 +1,7 @@
 import {alchemyLoot} from './alchemy-sources.js';
 import {normalizeRelations,dailyOrder,matchingPreparations,orderReward,finishOrder} from './relations.js';
 import {normalizePolitics,factionOffers,completeFactionService,factionName} from './factions.js';
+import {normalizePoliticalGameplay,borderQuote,refugeOffer,huntOffer,huntStatus,registerHuntVictory} from './political-gameplay.js';
 import {ingredientValue,isLocalIngredient,normalizeDiscoveries,rememberSource} from './alchemy-economy.js';
 /**
  * M1d -- shared, Phaser-independent, transaction-based RPG state adapter.
@@ -95,6 +96,7 @@ export function normalizeClassic(raw,catalog){
  if(new Set(n.alchemy.preparations.map(p=>p.id)).size!==n.alchemy.preparations.length)throw Error('Save contém preparados duplicados; preserve o backup para recuperação.');
  n.relations=normalizeRelations(raw.relations,catalog);
  n.politics=normalizePolitics(raw.politics);
+ n.politicalGameplay=normalizePoliticalGameplay(raw.politicalGameplay);
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
@@ -188,7 +190,7 @@ export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,refinePreparation:45,purifyPreparation:60,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,fulfillOrder:20,fulfillFactionService:30,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,refinePreparation:45,purifyPreparation:60,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,fulfillOrder:20,fulfillFactionService:30,refuge:60,acceptHunt:0,claimHunt:15,cancelHunt:0,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -300,6 +302,7 @@ export function applyTransaction(env,command,c){
   if(consumed>before)throw Error('Poções do combate divergentes.');
   if(consumed===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=consumed;
   const loot=alchemyLoot(b.enemyId,reward.drop);for(const [id,n] of Object.entries(loot)){add(char,id,n,c);rememberSource(char,c,id,'drop',regionFromSeed(next.worlds.activeSeed).id,b.enemyId);}char.gold+=mon.ouro;char.kills++;
+  if(registerHuntVictory(char,regionFromSeed(next.worlds.activeSeed).id,b.enemyId))record(char,'Objetivo de caça concluído. Retorne à facção contratante.');
   const levels=levelUp(char,c,mon.xp);char.skills.arcanismo+=4+integer(b.castPoints,0,Math.min(10000,(b.round||1)*15));
   result={type,monster:b.enemyId,gold:mon.ouro,xp:mon.xp,items:loot,levels,key:b.key};
   record(char,`Venceu ${mon.nome}: +${mon.ouro} moedas, +${mon.xp} XP.`);
@@ -398,6 +401,26 @@ export function applyTransaction(env,command,c){
   char.crafted++;char.skills[rec.pericia]+=7+rec.nivel/3;
   result={type,item:rec.resultado,quantity:rec.quantidade,recipe:rec.id};
   record(char,`Fabricou ${rec.quantidade}× ${c.itensById[rec.resultado].nome}.`);
+ }else if(['refuge','acceptHunt','claimHunt','cancelHunt'].includes(type)){
+  if(next.worlds.clock.dimension!=='carcaca')throw Error('Serviço exige presença na Carcaça.');
+  const p=normalizePoliticalGameplay(char.politicalGameplay);
+  if(type==='refuge'){
+   const offer=refugeOffer(next);if(!offer||offer.id!==command.id||offer.used)throw Error('Refúgio indisponível.');
+   p.refuge[offer.factionId]=offer.day;result={type,factionId:offer.factionId,hp:offer.hp,rest:offer.rest};
+   record(char,'Recebeu abrigo da resistência ou do pacto local.');
+  }else if(type==='acceptHunt'){
+   const offer=huntOffer(next,c);if(!offer||offer.id!==command.id)throw Error('Contrato indisponível.');
+   p.contract={id:offer.id,factionId:offer.factionId,day:offer.day,done:false};result={type,id:offer.id,factionId:offer.factionId};record(char,'Aceitou contrato de caça: '+c.monstrosById[offer.enemy].nome+'.');
+  }else{
+   const t=huntStatus(char,c);if(!t||t.id!==command.id||t.city!==char.city)throw Error('Retorne à cidade contratante.');
+   if(type==='claimHunt'){
+    if(!t.done)throw Error('Objetivo ainda não concluído.');
+    if(char.gold+t.gold>MAX_GOLD)throw Error('Limite de ouro excedido.');
+    char.gold+=t.gold;p.claimed[t.factionId]=Math.floor(clockPosition(next.worlds.clock)/1440);result={type,id:t.id,gold:t.gold,factionId:t.factionId};
+    record(char,'Recebeu '+t.gold+' moedas pelo contrato de caça.');
+   }else{result={type,id:t.id,factionId:t.factionId};record(char,'Cancelou contrato de caça.');}
+   p.contract=null;
+  }char.politicalGameplay=p;
  }else if(type==='fulfillFactionService'){
   if(next.worlds.clock.dimension!=='carcaca')throw Error('Serviço político exige presença na Carcaça.');
   const offer=factionOffers(next,c).find(o=>o.id===command.id);
@@ -454,13 +477,16 @@ export function applyTransaction(env,command,c){
    const region=REGION_BY_ID[String(command.regionId||'')],seed=String(command.seed||'');
    if(!region||!c.cidadesById[region.city])throw Error('Região não cadastrada na Carcaça.');
    if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed)||!seed.startsWith(region.id+'-'))throw Error('Seed incompatível com a região.');
-   // Travel is one atomic commit: location, map and diary; no invented travel cost.
+   // Recompute political crossing inside the atomic transaction.
+   const crossing=borderQuote(char,region,command.travelMode??'regular');
+   char.gold-=crossing.gold;
+   if(crossing.inspection||crossing.mode==='clandestine')record(char,'Travessia '+crossing.mode+' · '+crossing.gold+' moedas · '+crossing.minutes+' min adicionais.');
    const routes=next.worlds.routes,previous=routes[region.id],now=clockPosition(next.worlds.clock);
    if(command.renew&&routeRenewRemaining(previous,now)>0)throw Error('A nova rota estará disponível após 24 horas da Carcaça.');
    const selected=previous&&!command.renew?previous.seed:seed;
    if(!previous||command.renew)routes[region.id]={seed:selected,createdAt:now};
    char.city=region.city;next.worlds.activeSeed=selected;
-   result={type,regionId:region.id,city:region.city,seed:selected,revisited:Boolean(previous&&!command.renew),cost:{dailyActions:0,gold:0}};
+   result={type,regionId:region.id,city:region.city,seed:selected,revisited:Boolean(previous&&!command.renew),crossing,cost:{dailyActions:0,gold:crossing.gold}};
    record(char,'Viajou para '+region.name+'.');
   }else if(type==='equip'||type==='unequip'){
   if(command.context!=='exploration')throw Error('Troque equipamentos fora de combate.');
@@ -508,7 +534,7 @@ export function applyTransaction(env,command,c){
   result={type,minutes:command.minutes};
  }else throw Error('Transação desconhecida: '+type);
  const duration=result.type==='sleep'?result.hours*60:
-  actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:command);
+  actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:command)+(result.crossing?.minutes||0);
  if(duration>0){
   const moved=advanceWorldClock(next.worlds.clock,duration);
   next.worlds.clock=moved.clock;
@@ -533,6 +559,7 @@ export function applyTransaction(env,command,c){
    next.worlds.eventLog=next.worlds.eventLog.slice(-40);
   }
  }
+ if(type==='refuge'&&char.survival.alive&&char.hp>0){char.hp=Math.min(maxClassicHp(char,c),char.hp+result.hp);char.survival.rest=Math.min(100,char.survival.rest+result.rest);char.fatigue=Math.round(100-char.survival.rest);}
  result.cost={...result.cost,dailyActions:0,minutes:next.worlds.clock.dimension==='carcaca'?duration:0};
  result.date=erisianDate(next.worlds.clock).label;
  char.hp=Math.min(char.hp,maxClassicHp(char,c));char.mp=Math.min(char.mp,maxClassicMp(char));

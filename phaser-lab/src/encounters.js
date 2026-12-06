@@ -52,11 +52,11 @@ export function hasSight(world,a,b){
   }
   return true;
 }
-export function canDetect(world,monster,player,{sprint=false,sneak=false,weather='sereno',invisible=false,stealth=0}={}){
+export function canDetect(world,monster,player,{sprint=false,sneak=false,weather='sereno',invisible=false,stealth=0,sightBonus=0}={}){
   const tile=environmentAt(world,player.x,player.y);
   // Sprint wins when both controls are held; stealth reduces RANGE, not line-of-sight.
   const modifier=(sprint?1.5:0)+(!sprint&&sneak?SNEAK_SIGHT_MODIFIER:0)+(weather==='neblina'?-1.5:0)+(tile.cover?-1.4:0);
-  const range=invisible?TILE*.8:Math.max(.8,monster.sight+modifier-Math.max(0,Math.min(6,stealth))*.35)*TILE;
+  const range=invisible?TILE*.8:Math.max(.8,monster.sight+modifier+sightBonus-Math.max(0,Math.min(6,stealth))*.35)*TILE;
   const distance=dist(monster,player);
   if(distance>range)return false;
   return distance<TILE*1.2 || hasSight(world,monster,player);
@@ -76,17 +76,18 @@ function targetNear(world,beast,step){
   return cellWalkable(world,x,y)?{x:(x+.5)*TILE,y:(y+.5)*TILE}: {x:(center.x+.5)*TILE,y:(center.y+.5)*TILE};
 }
 // Returns intention, never awards experience or kills. The combat transaction belongs to M1c.
-export function monsterDecision(world,monster,player,dt,{sprint=false,sneak=false,noise=false,weather='sereno',time=0,invisible=false,stealth=0}={}){
+export function monsterDecision(world,monster,player,dt,{sprint=false,sneak=false,noise=false,weather='sereno',time=0,invisible=false,stealth=0,politics={}}={}){
   const distance=dist(monster,player);
   const territory=monster.behavior==='territorial',ambush=monster.behavior==='emboscada';
   const home={x:(monster.spawn.x+.5)*TILE,y:(monster.spawn.y+.5)*TILE};
   const withinTerritory=!territory||dist(player,home)<=TILE*6;
   const withinAmbush=!ambush||distance<=TILE*3||monster.state==='perseguicao';
-  const detected=withinTerritory&&withinAmbush&&canDetect(world,monster,player,{sprint,sneak,weather,invisible,stealth});
+  const detected=!politics.ignore&&withinTerritory&&withinAmbush&&canDetect(world,monster,player,{sprint,sneak,weather,invisible,stealth,sightBonus:politics.sightBonus||0});
   // Noise can invite an investigation without visual detection.
   // Only the M1h-F scene supplies noise; old AI calls retain defaults.
-  const heard=withinTerritory&&!detected&&canHearFootsteps(monster,player,{running:noise});
+  const heard=!politics.ignore&&withinTerritory&&!detected&&canHearFootsteps(monster,player,{running:noise});
   const next={...monster,cooldown:Math.max(0,(monster.cooldown||0)-dt)};
+  if(politics.ignore){next.state='patrulha';next.lastSeen=null;if(!next.target||dist(next,next.target)<TILE*.65||monster.state!=='patrulha')next.target=home;return {next,encounter:false,detected:false,heard:false};}
   if(next.cooldown>0){next.state='retirada';next.target={x:(monster.spawn.x+.5)*TILE,y:(monster.spawn.y+.5)*TILE};return {next,encounter:false,detected:false,heard:false};}
   if(territory&&!withinTerritory){next.state='patrulha';next.lastSeen=null;next.target=home;return {next,encounter:false,detected:false,heard:false};}
   if(ambush&&!detected&&!heard&&next.state==='patrulha'){next.target=home;return {next,encounter:false,detected:false,heard:false};}

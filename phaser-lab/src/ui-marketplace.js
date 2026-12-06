@@ -5,6 +5,7 @@
 import {purchasePrice,salePrice,marketQuote} from './progress.js';
 import {dailyOrder,matchingPreparations,relationInfo,orderReward} from './relations.js';
 import {factionOffers,politicalSnapshot,factionName} from './factions.js';
+import {refugeOffer,huntOffer,huntStatus} from './political-gameplay.js';
 import {merchantStockIds,merchantAccepts,stockAvailable,demandAvailable,merchantDay,preparationValue} from './economy.js';
 import {inventoryCategory,itemSymbol} from './ui-inventory.js';
 
@@ -95,6 +96,17 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    const snapshot=politicalSnapshot(env);politicsContent.replaceChildren();
    politicsSummary.textContent='Serviços políticos (opcionais) · '+snapshot.seats.join(', ');
    if(snapshot.seatNote)politicsContent.append(el(doc,'p','',snapshot.seatNote));
+   const serviceButton=(label,command,disabled=false)=>{
+     const b=el(doc,'button','ui-button',label);b.type='button';b.disabled=busy||disabled;
+     b.addEventListener('click',()=>{if(busy||!isOpen())return;busy=true;try{const tx=bridge.execute(command);put(doc,'tradeFeedback','Serviço concluído.');onChange(tx);}catch(err){put(doc,'tradeFeedback',err.message);}finally{busy=false;render();}});politicsContent.append(b);
+   };
+   const shelter=refugeOffer(env);
+   if(shelter){politicsContent.append(el(doc,'p','','Refúgio: +15 PV e +20 descanso, 60 min, uma vez ao dia.'));serviceButton(shelter.used?'Refúgio utilizado hoje':'Descansar no refúgio',{type:'refuge',id:shelter.id},shelter.used);}
+   const hunt=huntStatus(bridge.state,catalogs),candidate=huntOffer(env,catalogs);
+   if(hunt){
+    politicsContent.append(el(doc,'p','','Contrato ativo: '+catalogs.monstrosById[hunt.enemy].nome+' · '+hunt.region+' · '+(hunt.done?'Objetivo concluído':'Pendente')+' · '+hunt.gold+' moedas'));
+    if(hunt.city===bridge.state.city){serviceButton('Receber recompensa',{type:'claimHunt',id:hunt.id},!hunt.done);serviceButton('Cancelar contrato',{type:'cancelHunt',id:hunt.id});}
+   }else if(candidate){politicsContent.append(el(doc,'p','','Caça contratada: '+catalogs.monstrosById[candidate.enemy].nome+' · '+candidate.gold+' moedas após vitória e retorno.'));serviceButton('Aceitar contrato de caça',{type:'acceptHunt',id:candidate.id});}
    const offers=factionOffers(env,catalogs);
    if(!offers.length)politicsContent.append(el(doc,'p','','Nenhum serviço político disponível nesta cidade.'));
    for(const offer of offers){
