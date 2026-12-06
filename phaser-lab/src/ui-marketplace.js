@@ -4,6 +4,7 @@
  */
 import {purchasePrice,salePrice,marketQuote} from './progress.js';
 import {dailyOrder,matchingPreparations,relationInfo,orderReward} from './relations.js';
+import {factionOffers,politicalSnapshot,factionName} from './factions.js';
 import {merchantStockIds,merchantAccepts,stockAvailable,demandAvailable,merchantDay,preparationValue} from './economy.js';
 import {inventoryCategory,itemSymbol} from './ui-inventory.js';
 
@@ -74,6 +75,7 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
  let mode='buy',merchantId=null,selectedId=null,limit=72,busy=false,lastCommittedAt=-Infinity,lastCommittedSignature='',priorFocus=null,model=null;
  const isOpen=()=>!root.hidden;
  const orderPanel=el(doc,'section','trade-order-panel');orderPanel.id='tradeOrderPanel';seller.after(orderPanel);
+ const politicsPanel=el(doc,'details','trade-order-panel');politicsPanel.id='tradeFactionPanel';const politicsSummary=el(doc,'summary','','Serviços políticos (opcionais)');const politicsContent=el(doc,'div','');politicsPanel.append(politicsSummary,politicsContent);orderPanel.after(politicsPanel);
  function render({focusItem=false}={}){
    model=marketplaceViewModel(bridge.state,catalogs,{mode,merchantId,query:search.value,
      selectedId,quantity:Number(amount.value),limit,envelope:bridge.read()});
@@ -90,6 +92,23 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    orderPanel.replaceChildren();
    const env=bridge.read(),city=catalogs.cidadesById[bridge.state.city],merchant=model.merchant;
    const rel=relationInfo(bridge.state,city,merchant),order=dailyOrder(env,catalogs,merchant?.id);
+   const snapshot=politicalSnapshot(env);politicsContent.replaceChildren();
+   politicsSummary.textContent='Serviços políticos (opcionais) · '+snapshot.seats.join(', ');
+   if(snapshot.seatNote)politicsContent.append(el(doc,'p','',snapshot.seatNote));
+   const offers=factionOffers(env,catalogs);
+   if(!offers.length)politicsContent.append(el(doc,'p','','Nenhum serviço político disponível nesta cidade.'));
+   for(const offer of offers){
+    const item=catalogs.itensById[offer.itemId];
+    politicsContent.append(el(doc,'strong','',offer.name),el(doc,'p','',offer.quantity+'× '+item.nome+' · '+offer.owned+' na bolsa · sem pagamento em ouro'));
+    const consequence='+'+offer.gain+' '+offer.name+offer.losses.map(id=>' · −'+offer.loss+' '+factionName(id)).join('');
+    politicsContent.append(el(doc,'p','',consequence));
+    const deliver=el(doc,'button','ui-button',offer.completed?'Serviço realizado hoje':'Contribuir suprimentos');
+    deliver.type='button';deliver.dataset.factionService=offer.id;deliver.disabled=busy||offer.completed||offer.owned<offer.quantity;
+    deliver.addEventListener('click',()=>{if(busy||!isOpen())return;
+     if(!doc.defaultView?.confirm('Confirmar serviço político? '+consequence+'; suprimentos serão consumidos.'))return;
+     busy=true;try{const tx=bridge.execute({type:'fulfillFactionService',id:offer.id});put(doc,'tradeFeedback','Serviço político concluído.');onChange(tx);}catch(err){put(doc,'tradeFeedback',err.message);}finally{busy=false;render();}
+    });politicsContent.append(deliver);
+   }
    orderPanel.append(el(doc,'strong','','Reputação: '+rel.label+' · '+rel.personal+'/100 · Cidade '+rel.local+'/100'));
    if(rel.rareExtra)orderPanel.append(el(doc,'p','','Reserva especial: +'+rel.rareExtra+' unidade(s) de ingredientes raros/épicos.'));
    if(order){

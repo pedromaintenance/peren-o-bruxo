@@ -1,5 +1,6 @@
 import {alchemyLoot} from './alchemy-sources.js';
 import {normalizeRelations,dailyOrder,matchingPreparations,orderReward,finishOrder} from './relations.js';
+import {normalizePolitics,factionOffers,completeFactionService,factionName} from './factions.js';
 import {ingredientValue,isLocalIngredient,normalizeDiscoveries,rememberSource} from './alchemy-economy.js';
 /**
  * M1d -- shared, Phaser-independent, transaction-based RPG state adapter.
@@ -93,6 +94,7 @@ export function normalizeClassic(raw,catalog){
   failed:integer(rawAlchemy.failed,0,MAX_COUNT),sources:normalizeDiscoveries(rawAlchemy.sources,catalog),field:normalizeField(rawAlchemy.field,n.equip)};
  if(new Set(n.alchemy.preparations.map(p=>p.id)).size!==n.alchemy.preparations.length)throw Error('Save contém preparados duplicados; preserve o backup para recuperação.');
  n.relations=normalizeRelations(raw.relations,catalog);
+ n.politics=normalizePolitics(raw.politics);
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
@@ -186,7 +188,7 @@ export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,refinePreparation:45,purifyPreparation:60,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,fulfillOrder:20,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,refinePreparation:45,purifyPreparation:60,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,fulfillOrder:20,fulfillFactionService:30,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -396,6 +398,15 @@ export function applyTransaction(env,command,c){
   char.crafted++;char.skills[rec.pericia]+=7+rec.nivel/3;
   result={type,item:rec.resultado,quantity:rec.quantidade,recipe:rec.id};
   record(char,`Fabricou ${rec.quantidade}× ${c.itensById[rec.resultado].nome}.`);
+ }else if(type==='fulfillFactionService'){
+  if(next.worlds.clock.dimension!=='carcaca')throw Error('Serviço político exige presença na Carcaça.');
+  const offer=factionOffers(next,c).find(o=>o.id===command.id);
+  if(!offer||offer.completed)throw Error('Serviço político indisponível ou já realizado.');
+  if((char.bag[offer.itemId]||0)<offer.quantity)throw Error('Suprimentos insuficientes.');
+  add(char,offer.itemId,-offer.quantity,c);
+  const changes=completeFactionService(char,offer);
+  result={type,id:offer.id,factionId:offer.factionId,items:{[offer.itemId]:offer.quantity},changes,gold:0};
+  record(char,'Serviço político para '+offer.name+': '+Object.entries(changes).map(([id,n])=>factionName(id)+' '+(n>=0?'+':'')+n).join('; ')+'.');
  }else if(type==='fulfillOrder'){
   const order=dailyOrder(next,c,command.merchantId);
   if(!order||order.id!==command.id||order.completed)throw Error('Encomenda indisponível ou já entregue.');
