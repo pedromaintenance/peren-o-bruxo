@@ -26,7 +26,9 @@ export function preparationBase(prep,c){
  const intensity=effects.reduce((n,e)=>n+mixIntensity(e),0);
  const refined=prep.refined===true&&['balsamo','elixir'].includes(prep.family);
  const water=refined?c.itensById['mat-agua-purificada']?.valor||0:0;
- const base=materials*.82+6+intensity*2+effects.length*3+water+ (refined?8:0);
+ // Finished, non-impure preparations include a modest labor premium.
+ const labor=prep.classification==='impure'?0:12;
+ const base=materials*.82+6+intensity*2+effects.length*3+water+ (refined?8:0)+labor;
  return Math.max(1,Math.round(base*(prep.classification==='impure'?.5:1)));
 }
 const METHODS=new Set(['collect','drop','merchant']);

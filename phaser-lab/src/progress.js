@@ -225,7 +225,8 @@ function levelUp(s,c,experience){
  }return levels;
 }
 export function purchasePrice(s,item,city){let k=1.15+(city.perigo*.04);
- if(item.categoria==='ingrediente'?isLocalIngredient(item,city):item.zona===city.id)k*=item.categoria==='material'?.62:.78;if(item.nivel>city.perigo)k*=1.5;
+ if(item.categoria==='ingrediente'?isLocalIngredient(item,city):item.zona===city.id)k*=item.categoria==='material'?.62:.78;// Common ingredients are ordinary trade supplies; their crafting level is not scarcity.
+ if(item.nivel>city.perigo&&!(item.categoria==='ingrediente'&&item.raridade==='comum'))k*=1.5;
  return Math.max(2,Math.ceil(ingredientValue(item)*k*(1-Math.min(.18,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/800))))}
 export function salePrice(s,item,city){const factor=(item.categoria==='ingrediente'?isLocalIngredient(item,city):item.zona===city.id)?.48:item.zona&&item.categoria==='material'?.90:.72;return Math.max(1,Math.min(purchasePrice(s,item,city)-1,Math.floor(ingredientValue(item)*factor*(1+Math.min(.35,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/260)))))}
 /**

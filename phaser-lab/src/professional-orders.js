@@ -30,8 +30,8 @@ function templates(c,cityId,quality=0){
  const itemId='eq-adaga-de-ferrugem',iron='mat-ferro-bruto',item=c.itensById[itemId];
  if(forge&&city.estacoes.includes('forja')&&item&&c.receitasById['rec-adaga-de-ferrugem']){
   out.push({kind:'craft',merchant:forge,label:'Fabricar Adaga de Ferrugem',itemId,quality,skill:'forja',required:12+quality*20,minutes:15,base:Math.ceil(item.valor*1.15)+quality*12,detail:'Produzir exemplar após o aceite; condição 100%, qualidade mínima '+quality+'. Entregar exemplar não equipado.'});
-  out.push({kind:'repair',merchant:forge,label:'Reparar adaga do cliente',itemId,skill:'forja',required:10,minutes:60,materials:{[iron]:1},base:Math.ceil(c.itensById[iron].valor*1.5)+12,detail:'Peça do cliente: condição 55% → 100%. Consome 1 ferro bruto; não entra na mochila.'});
-  out.push({kind:'upgrade',merchant:forge,label:'Aprimorar adaga do cliente',itemId,skill:'forja',required:10,minutes:90,materials:{[iron]:1},base:Math.ceil(c.itensById[iron].valor*1.5)+20,detail:'Peça íntegra do cliente: +0 → +1. Consome 1 ferro bruto; não entra na mochila.'});
+  out.push({kind:'repair',merchant:forge,label:'Reparar adaga do cliente',itemId,skill:'forja',required:10,minutes:60,materials:{[iron]:1},base:Math.ceil(c.itensById[iron].valor*1.5)+32,detail:'Peça do cliente: condição 55% → 100%. Consome 1 ferro bruto; não entra na mochila.'});
+  out.push({kind:'upgrade',merchant:forge,label:'Aprimorar adaga do cliente',itemId,skill:'forja',required:10,minutes:90,materials:{[iron]:1},base:Math.ceil(c.itensById[iron].valor*1.5)+40,detail:'Peça íntegra do cliente: +0 → +1. Consome 1 ferro bruto; não entra na mochila.'});
  }
  if(alchemist&&city.estacoes.includes('alquimia'))out.push({kind:'alchemy',merchant:alchemist,label:'Preparar Restaurar Saúde',effect:'restaurar_saude',power:4,skill:'alquimia',required:1,minutes:15,detail:'Preparado novo, não impuro, com Restaurar Saúde de intensidade >=4; entregue um frasco. Efeitos adicionais permitidos.'});
  const region=REGIONS.find(x=>x.city===cityId),gatherer=merchant('mineracao')||alchemist||forge||occult;
