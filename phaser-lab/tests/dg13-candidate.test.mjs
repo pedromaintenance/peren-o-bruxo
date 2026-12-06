@@ -16,7 +16,7 @@ test('DG13 only removes the 102 DG01 zero requirements; all IDs and positive inp
  assert.equal(data.receitas.filter(r=>r.estacao==='encantamento'&&r.ingredientes.some(i=>i.item==='mat-cristal-de-alma-maior'&&i.quantidade>0)).length,11);
  assert.ok(data.receitas.every(r=>r.ingredientes.every(i=>Number.isSafeInteger(i.quantidade)&&i.quantidade>0)));
 });
-test('DG13 all 102 recipes craft identically on current runtime; no major crystal required',()=>{
+test('DG13 all 102 corrected recipes craft; legacy zero input rejects transaction',()=>{
  for(const r of affected){
   const corrected=candidate.receitasById[r.id],raw=newClassicState();
   raw.city='garganta';raw.skills.encantamento=2500;
@@ -25,9 +25,12 @@ test('DG13 all 102 recipes craft identically on current runtime; no major crysta
   const old=stageFromClassic(raw,previous),next=stageFromClassic(raw,candidate);
   assert.equal(craftable(next.character,corrected,candidate),true,r.id);
   const newResult=applyTransaction(next,{type:'craft',id:r.id},candidate);
-  const oldResult=applyTransaction(old,{type:'craft',id:r.id},previous);
-  assert.equal(newResult.next.character.bag[r.resultado],r.quantidade,r.id);
-  assert.deepEqual(newResult.next,oldResult.next,r.id);
+  const oldSnapshot=JSON.stringify(old);
+  assert.throws(()=>applyTransaction(old,{type:'craft',id:r.id},previous),/Item inválido/,r.id);
+  assert.equal(JSON.stringify(old),oldSnapshot,r.id);
+  assert.equal(newResult.next.character.bag[r.resultado],(next.character.bag[r.resultado]||0)+r.quantidade,r.id);
+  for(const i of corrected.ingredientes)assert.equal(newResult.next.character.bag[i.item]||0,(next.character.bag[i.item]||0)-i.quantidade,r.id);
+  assert.equal(newResult.next.character.bag['mat-cristal-de-alma-maior'],undefined,r.id);
   assert.deepEqual(validatePhaserBackup(JSON.stringify(old),candidate),validatePhaserBackup(JSON.stringify(old),previous),r.id);
  }
 });
