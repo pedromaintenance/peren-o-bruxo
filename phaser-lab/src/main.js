@@ -1,3 +1,4 @@
+import {dungeonForRegion,dungeonForSeed,dungeonStatus} from './dungeons.js';
 import {curseQuote} from './relics.js';
 import {borderQuote} from './political-gameplay.js';
 import {urbanOffers} from './urban-services.js';
@@ -188,11 +189,13 @@ regionSelect.replaceChildren(...REGIONS.map(region=>{
 }));
 regionSelect.value=regionFromSeed(seed).id;
 const clandestine=document.createElement('button');clandestine.type='button';clandestine.id='travelClandestine';clandestine.className='ui-button';clandestine.textContent='Viajar por rota clandestina (+60 min)';$('travelRegion').after(clandestine);
+const dungeonButton=document.createElement('button');dungeonButton.type='button';dungeonButton.id='travelDungeon';dungeonButton.className='ui-button';$('travelRegion').after(dungeonButton);
 function regionHint(){
  const region=REGION_BY_ID[regionSelect.value];
  const era=region?regionEpochState(region.id,bridge.clock,bridge.historicalFlags):null;
  const quote=region?borderQuote(bridge.state,region):null;let alternate=false;try{if(region)alternate=borderQuote(bridge.state,region,'clandestine').minutes>0;}catch{}clandestine.hidden=!alternate;
  $('regionSummary').textContent=region?`${region.subtitle} · Assentamento: ${catalogs.cidadesById[region.city]?.nome||region.city} · nível de ameaça ${region.danger}${era?.invaded?' · ⚠ INVASÃO DEMONÍACA APÓS 983 EC':''} · Recursos: ${ecologySummary(region.id)}${bridge.routeInfo(region.id)?' · Rota conhecida':''}`:'Região desconhecida';
+ const d=dungeonForRegion(region?.id);dungeonButton.disabled=!d;dungeonButton.textContent=d?'Explorar '+d.name:'Sem masmorra cadastrada';if(d){const status=dungeonStatus(bridge.read(),d);$('regionSummary').textContent+=' · '+(status.looted?'Depósito recuperado':status.won?'Guardião derrotado':'Masmorra inédita ou em exploração');}
  if(quote?.inspection)$('regionSummary').textContent+=' · Fiscalização: '+quote.gold+' moedas / +'+quote.minutes+' min.';
 }
 regionSelect.addEventListener('change',regionHint);regionHint();
@@ -386,6 +389,7 @@ function enterRegion(regionId,renew=false,travelMode='regular'){
  app.scene.stop('ExplorationScene');app.scene.start('ExplorationScene');
  renderHub();hub(false);updateHud();
 }
+dungeonButton.addEventListener('click',()=>{try{const d=dungeonForRegion(regionSelect.value);if(!d)return;const q=borderQuote(bridge.state,REGION_BY_ID[d.regionId]);if(q.inspection&&!window.confirm('Fiscalização: '+q.gold+' moedas / +'+q.minutes+' min. Continuar?'))return;const tx=bridge.execute({type:'selectDungeon',regionId:d.regionId});if(!bridge.state.survival.alive){updateHud();return;}app.registry.set('seed',tx.result.seed);app.registry.set('atExit',false);app.registry.set('combatProfile',bridge.combatProfile());app.registry.set('regionTransitionInProgress',true);app.scene.stop('ExplorationScene');app.scene.start('ExplorationScene');hubTab='intro';renderHub();hub(false);updateHud();}catch(err){notifyProgressError(err)}});
 $('travelRegion').addEventListener('click',()=>{try{enterRegion(regionSelect.value)}catch(err){notifyProgressError(err)}});
 $('resetForest').addEventListener('click',()=>{try{enterRegion(regionFromSeed(app.registry.get('seed')).id,true)}catch(err){notifyProgressError(err)}});
 // M1b encounter preview: no battle calculation and no mutation of classic saves.
@@ -448,7 +452,7 @@ $('hub').hidden=false;$('controls').hidden=true;
 // Browsers generally reveal a new controller only after the user presses a button.
 const xbox=new XboxPadTracker();
 let lastPadLabel='', hubChoice=0, forestVisited=false,urbanChoice=0;
-const hubButtons=[$('goForest'),$('travelRegion'),$('showCraft'),$('showShop'),$('openBagHub'),$('showJournal'),$('showGuide'),$('endDayBtn'),$('showUrbanServices'),$('eatBtn'),$('showInventory'),$('resetForest')].filter(button=>!button.hidden);
+const hubButtons=[$('goForest'),$('travelRegion'),dungeonButton,$('showCraft'),$('showShop'),$('openBagHub'),$('showJournal'),$('showGuide'),$('endDayBtn'),$('showUrbanServices'),$('eatBtn'),$('showInventory'),$('resetForest')].filter(button=>!button.hidden);
 function selectHubChoice(index){
   hubChoice=Math.max(0,Math.min(hubButtons.length-1,index));
   hubButtons.forEach((button,i)=>button.classList.toggle('pad-selected',i===hubChoice));
@@ -789,14 +793,14 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  $('hubCityName').textContent=city.nome.toUpperCase();
  $('hubCityKicker').textContent=city.regiao+' · Mercadores e oficinas';
  $('hubServicesRegion').textContent=city.nome+' · Serviços';
- $('goForestRegion').textContent=region.name;
+ const dungeon=dungeonForSeed(app.registry.get('seed'));$('goForestRegion').textContent=dungeon?.name||region.name;
  const route=bridge.routeInfo(region.id),remaining=route?.remaining||0;
  $('resetForest').disabled=remaining>0;
  $('resetForest').textContent=remaining>0?'Nova rota em '+Math.ceil(remaining/60)+' h':'Buscar nova rota nesta região';
  regionHint();
- $('hubStoryTitle').textContent=region.name;
+ $('hubStoryTitle').textContent=dungeon?.name||region.name;
  const era=regionEpochState(region.id,bridge.clock,bridge.historicalFlags);
- $('hubStoryBody').textContent=region.subtitle+'. Explore a região, recolha ingredientes, enfrente ameaças e retorne para negociar ou fabricar.'+(era.invaded?' '+era.subtitle:'');
+ $('hubStoryBody').textContent=dungeon?'Masmorra persistente: '+(dungeonStatus(bridge.read(),dungeon).looted?'depósito recuperado.':'encontre o vestígio e derrote o guardião para abrir o depósito.'):region.subtitle+'. Explore a região, recolha ingredientes, enfrente ameaças e retorne para negociar ou fabricar.'+(era.invaded?' '+era.subtitle:'');
  const scenery=document.querySelector('.m1g-scenery');
  if(region.id!=='murin')scenery.style.backgroundImage=`linear-gradient(135deg,${region.colors[0]},${region.colors[3]})`;
  else scenery.style.backgroundImage='linear-gradient(0deg,#061017ed 1%,#09202d50 60%,#0a1b2433 100%),url("./art/regions/portomonte/visao-carcaca.webp")';
