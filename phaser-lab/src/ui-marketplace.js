@@ -38,7 +38,7 @@ export function marketplaceViewModel(state,catalogs,{mode='buy',merchantId=null,
  if(mode==='sell'&&merchant?.perfil==='alquimia'){
   for(const prep of state.alchemy?.preparations||[]){
    try{
-    items.push({id:prep.id,name:'Preparado · '+prep.effects.map(e=>e.nome||e.id).join(' + '),description:'Mistura de '+prep.ingredients.map(id=>catalogs.itensById[id]?.nome||id).join(' e ')+'. '+prep.effects.map(e=>e.nome||e.id).join(' · '),type:'Preparado alquímico',icon:'⚗',category:'consumable',owned:1,equipped:false,price:preparationValue(prep,catalogs),available:Math.max(0,8-merchantDay(env,merchant.id).preparations),isPreparation:true});
+    items.push({id:prep.id,name:'Preparado · '+prep.effects.map(e=>e.nome||e.id).join(' + '),description:'Mistura de '+prep.ingredients.map(id=>catalogs.itensById[id]?.nome||id).join(' e ')+'. '+prep.effects.map(e=>e.nome||e.id).join(' · '),type:'Preparado alquímico',icon:'⚗',category:'consumable',owned:1,equipped:false,price:preparationValue(prep,catalogs,merchantDay(env,merchant.id).preparations),available:Math.max(0,8-merchantDay(env,merchant.id).preparations),isPreparation:true});
    }catch{/* unknown legacy instance is not listed for sale */}
   }
  }
@@ -61,7 +61,7 @@ export function marketplaceViewModel(state,catalogs,{mode='buy',merchantId=null,
  return {city:city?.nome||state.city,merchant,merchants,portrait:portrayals[merchant?.id]||'',
   mode,gold:state.gold,items:filtered.slice(0,Math.max(1,limit)),total:filtered.length,
   selected,selectedId:selected?.id||null,quantity:count,quote,problem,
-  stockNotice:mode==='buy'?'Estoque individual · reposição a cada novo dia da Carcaça.':'O mercador compra itens de sua profissão. Demanda diária limitada; preparados são adquiridos por alquimistas.'};
+  stockNotice:mode==='buy'?'Estoque individual · reposição a cada novo dia da Carcaça.':'O mercador compra itens de sua profissão. Demanda diária por raridade; alquimistas pagam menos a cada preparado vendido no dia.'};
 }
 const el=(doc,tag,cls,text)=>{const item=doc.createElement(tag);if(cls)item.className=cls;if(text!==undefined)item.textContent=String(text);return item;};
 const put=(doc,id,text)=>{const node=doc.getElementById(id);if(node)node.textContent=String(text??'');};
