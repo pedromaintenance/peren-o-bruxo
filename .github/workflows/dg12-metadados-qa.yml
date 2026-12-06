@@ -1,0 +1,31 @@
+name: DG-12 — QA metadados e sinergias
+on:
+  push:
+    branches: ['experimento/dg-12-metadados-sinergias']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/qa_dg12_metadados.mjs
+      - run: node tests/qa_dg11_economia.mjs
+      - run: node tests/qa_dg10_ecologia.mjs
+      - run: node tests/qa_dg09_reliquias.mjs
+      - run: node tests/qa_dg08_escrita.mjs
+      - run: node tests/qa_dg07_estados.mjs
+      - run: node tests/qa_dg06_alquimia.mjs
+      - run: node tests/qa_dg05_logistica.mjs
+      - run: node tests/qa_dg04_equipamentos.mjs
+      - run: node tests/qa_dg03_semantica.mjs
+      - run: node tests/qa_dg02_legado.mjs
+      - run: node tests/qa_dg01_dados.mjs
+      - run: python3 tests/qa_dg01_gerador.py
