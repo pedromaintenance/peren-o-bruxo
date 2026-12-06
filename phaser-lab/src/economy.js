@@ -1,6 +1,7 @@
 /** Regional commerce prototype: finite stock and purchasing demand per merchant
  * and Carcaça calendar day. No changes to the canonical item or NPC catalog. */
 import {clockPosition} from './carcaca-time.js';
+import {stockBonus} from './relations.js';
 import {ALCHEMY_STOCK,alchemyStockLimit} from './alchemy-sources.js';
 import {ingredientDemand,preparationBase,preparationDemandFactor} from './alchemy-economy.js';
 export const PROFILE_STOCK=Object.freeze({
@@ -71,6 +72,6 @@ export function merchantDay(env,id){
  const day=marketDay(env.worlds?.clock),saved=env.worlds?.market?.[id];
  return saved?.day===day?{day,bought:{...saved.bought},sold:{...saved.sold},preparations:saved.preparations||0}:{day,bought:{},sold:{},preparations:0};
 }
-export function stockAvailable(env,merchant,item){return Math.max(0,stockCapacity(item)-(merchantDay(env,merchant.id).bought[item.id]||0));}
+export function stockAvailable(env,merchant,item){return Math.max(0,stockCapacity(item)+stockBonus(env.character,merchant,item)-(merchantDay(env,merchant.id).bought[item.id]||0));}
 export function demandAvailable(env,merchant,item){return Math.max(0,ingredientDemand(item)-(merchantDay(env,merchant.id).sold[item.id]||0));}
 export function preparationValue(prep,c,sold=0){return Math.max(1,Math.round(preparationBase(prep,c)*preparationDemandFactor(sold)));}

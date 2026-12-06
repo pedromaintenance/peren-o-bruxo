@@ -3,6 +3,7 @@
  * experimental individual stocks and demand come from economy.js.
  */
 import {purchasePrice,salePrice,marketQuote} from './progress.js';
+import {dailyOrder,matchingPreparations,relationInfo,orderReward} from './relations.js';
 import {merchantStockIds,merchantAccepts,stockAvailable,demandAvailable,merchantDay,preparationValue} from './economy.js';
 import {inventoryCategory,itemSymbol} from './ui-inventory.js';
 
@@ -72,6 +73,7 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
  if(!root||!list||!seller||!search||!amount||!confirm||!more)throw Error('Estrutura do comércio M1g-D incompleta.');
  let mode='buy',merchantId=null,selectedId=null,limit=72,busy=false,lastCommittedAt=-Infinity,lastCommittedSignature='',priorFocus=null,model=null;
  const isOpen=()=>!root.hidden;
+ const orderPanel=el(doc,'section','trade-order-panel');orderPanel.id='tradeOrderPanel';seller.after(orderPanel);
  function render({focusItem=false}={}){
    model=marketplaceViewModel(bridge.state,catalogs,{mode,merchantId,query:search.value,
      selectedId,quantity:Number(amount.value),limit,envelope:bridge.read()});
@@ -85,6 +87,33 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    if(portrait){portrait.hidden=!model.portrait;if(model.portrait&&portrait.getAttribute('src')!==model.portrait)portrait.src=model.portrait;
      portrait.alt=model.merchant?'Retrato provisório de '+model.merchant.nome:'';}
    put(doc,'tradeStockNotice',model.stockNotice);
+   orderPanel.replaceChildren();
+   const env=bridge.read(),city=catalogs.cidadesById[bridge.state.city],merchant=model.merchant;
+   const rel=relationInfo(bridge.state,city,merchant),order=dailyOrder(env,catalogs,merchant?.id);
+   orderPanel.append(el(doc,'strong','','Reputação: '+rel.label+' · '+rel.personal+'/100 · Cidade '+rel.local+'/100'));
+   if(rel.rareExtra)orderPanel.append(el(doc,'p','','Reserva especial: +'+rel.rareExtra+' unidade(s) de ingredientes raros/épicos.'));
+   if(order){
+    if(order.completed)orderPanel.append(el(doc,'p','','Encomenda entregue. Nova oferta amanhã.'));
+    else{
+     let selectedPrep=null;
+     if(order.kind==='item'){
+      const item=catalogs.itensById[order.itemId],owned=bridge.state.bag[item.id]||0;
+      orderPanel.append(el(doc,'p','','Encomenda: '+order.quantity+'× '+item.nome+' · '+owned+' na bolsa · '+Math.min(order.base,purchasePrice(bridge.state,item,city)*order.quantity)+' moedas'));
+     }else{
+      const choices=matchingPreparations(bridge.state,order);
+      orderPanel.append(el(doc,'p','','Encomenda alquímica: '+order.family+' não impuro'));
+      if(choices.length){
+       selectedPrep=choices[0];const sel=el(doc,'select','ui-select');sel.id='tradeOrderPreparation';
+       for(const p of choices){const opt=el(doc,'option','',(p.name||p.id)+' · '+orderReward(order,p,catalogs)+' moedas');opt.value=p.id;sel.append(opt);}
+       sel.addEventListener('change',()=>{selectedPrep=choices.find(p=>p.id===sel.value);});orderPanel.append(sel);
+      }
+     }
+     const deliver=el(doc,'button','ui-button','Entregar encomenda · +'+order.trust+' reputação');deliver.type='button';deliver.id='tradeOrderDeliver';
+     deliver.disabled=busy||(order.kind==='item'?(bridge.state.bag[order.itemId]||0)<order.quantity:!selectedPrep);
+     deliver.addEventListener('click',()=>{if(busy||!isOpen())return;busy=true;try{const tx=bridge.execute({type:'fulfillOrder',id:order.id,merchantId:order.merchantId,preparationId:selectedPrep?.id});put(doc,'tradeFeedback','Encomenda entregue · '+tx.result.gold+' moedas.');onChange(tx);}catch(err){put(doc,'tradeFeedback',err.message);}finally{busy=false;render();}});
+     orderPanel.append(deliver);
+    }
+   }
    for(const tab of root.querySelectorAll('[data-trade-mode]')){
      const active=tab.dataset.tradeMode===mode;
      tab.setAttribute('aria-pressed',String(active));tab.classList.toggle('is-active',active);
