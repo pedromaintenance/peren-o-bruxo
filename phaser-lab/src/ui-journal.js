@@ -1,3 +1,4 @@
+import {researchDetail} from './research.js';
 import {DUNGEONS,dungeonStatus} from './dungeons.js';
 /**
  * M1h-F.5 — Diário de Peren. Entirely read-only: source of truth is the
@@ -48,6 +49,7 @@ const TYPES=Object.freeze({
  passTime:{category:'other',name:'Tempo transcorrido',icon:'⌛'},
  selectRegion:{category:'other',name:'Viagem regional',icon:'✦'},
  selectDungeon:{category:'other',name:'Descida à masmorra',icon:'◇'},
+ researchSite:{category:'archaeology',name:'Pesquisa arqueológica',icon:'✎'},
  studyIngredient:{category:'craft',name:'Estudo alquímico',icon:'⚗'},
  studyArcana:{category:'other',name:'Estudo arcano',icon:'✦'},
  learnSpell:{category:'other',name:'Magia aprendida',icon:'✦'},
@@ -81,11 +83,11 @@ export function journalViewModel(envelope,catalogs,{category='all',query=''}={})
  const politicalEntries=pol.actors.map(f=>({kind:'political',category:'politics',icon:'⚑',title:f.name,detail:f.kind+' · '+f.standing+(f.supply?' ('+f.score+'/100)':'')+' · '+f.description,revision:null,search:fold(f.name+' '+f.description+' '+f.standing)}));
  for(const edge of pol.edges){const title=factionName(edge.a)+' / '+factionName(edge.b);politicalEntries.push({kind:'political',category:'politics',icon:'↔',title,detail:edge.text,revision:null,search:fold(title+' '+edge.text)});}
  politicalEntries.push({kind:'political',category:'politics',icon:'✎',title:'Contexto histórico',detail:[pol.temple,pol.seatNote].filter(Boolean).join(' '),revision:null,search:fold(pol.temple+' '+pol.seatNote)});
- const archaeological=DUNGEONS.filter(d=>dungeonStatus(env,d).surveyed||dungeonStatus(env,d).looted).map(d=>{const t=dungeonStatus(env,d),detail=(t.surveyed?d.note:'Vestígio ainda não examinado.')+(t.looted?' · Depósito recuperado.':' · Depósito pendente.');return {kind:'archaeology',category:'archaeology',icon:'◇',title:d.name,detail,revision:null,search:fold(d.name+' '+detail)};});
+ const archaeological=DUNGEONS.filter(d=>dungeonStatus(env,d).surveyed||dungeonStatus(env,d).looted).map(d=>{const t=dungeonStatus(env,d),detail=(t.surveyed?d.note:'Vestígio ainda não examinado.')+(t.looted?' · Depósito recuperado.':' · Depósito pendente.')+' '+researchDetail(env,d);return {kind:'archaeology',category:'archaeology',icon:'◇',title:d.name,detail,revision:null,search:fold(d.name+' '+detail)};});
  const counts={archaeology:archaeological.length,all:events.length,chronicle:chronicles.length,battle:0,gather:0,craft:0,trade:0,politics:politicalEntries.length,other:0};
  for(const entry of events)counts[entry.category]=(counts[entry.category]||0)+1;
  const active=JOURNAL_TABS.some(tab=>tab.id===category)?category:'all';
- const pool=active==='archaeology'?archaeological:active==='chronicle'?chronicles:active==='politics'?[...politicalEntries,...events.filter(e=>e.category==='politics')]:events.filter(e=>active==='all'||e.category===active);
+ const pool=active==='archaeology'?[...archaeological,...events.filter(e=>e.category==='archaeology')]:active==='chronicle'?chronicles:active==='politics'?[...politicalEntries,...events.filter(e=>e.category==='politics')]:events.filter(e=>active==='all'||e.category===active);
  const needle=fold(str(query).trim()).slice(0,120);
  const entries=pool.filter(entry=>!needle||entry.search.includes(needle));
  return {entries,counts,category:active,query:str(query),

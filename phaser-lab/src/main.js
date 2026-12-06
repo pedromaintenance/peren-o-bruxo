@@ -1,3 +1,4 @@
+import {researchOffers} from './research.js';
 import {dungeonForRegion,dungeonForSeed,dungeonStatus} from './dungeons.js';
 import {curseQuote} from './relics.js';
 import {borderQuote} from './political-gameplay.js';
@@ -832,13 +833,14 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  if(hubTab==='urban'){
   title.textContent='Serviços urbanos · '+city.nome;
   const offers=urbanOffers(bridge.read(),catalogs,{maxHp:maxClassicHp(s,catalogs),maxMp:maxClassicMp(s)});
+  for(const q of researchOffers(bridge.read(),catalogs))offers.push({...q,provider:'Estação de escrita',commandType:q.type,detail:q.detail+' · '+Object.entries(q.materials).map(([id,n])=>n+'× '+catalogs.itensById[id].nome).join(' · ')});
   if(city.estacoes.some(k=>['forja','curtume'].includes(k)))for(const x of s.gear.instances)for(const type of ['repairGear','upgradeGear']){const q=gearServiceQuote(s,catalogs,x.id,type);if(q&&city.estacoes.includes(q.station))offers.push({...q,label:q.label+' '+catalogs.itensById[x.itemId].nome+' ('+x.id+')',provider:'Estação de '+q.station,detail:'Condição '+x.condition+'% · qualidade '+x.quality+' · +'+x.upgrade+(q.material?' · '+q.quantity+' '+catalogs.itensById[q.material].nome:''),commandType:type});}
   const curseService=curseQuote(s,catalogs);if(curseService)offers.push({...curseService,provider:'Estação de encantamento',commandType:'releaseCurse',detail:curseService.description});
   for(const q of arcaneOffers(s,catalogs))offers.push({...q,provider:'Estação de encantamento',commandType:q.type,detail:Object.entries(q.materials).map(([id,n])=>n+'× '+catalogs.itensById[id].nome).join(' · ')||'Sem consumo de material'});
   panel.textContent='Serviços conforme as estações e mercadores locais. O tempo, a fome e as condições ativas continuam avançando.';
   for(const offer of offers){
    const row=document.createElement('div');row.className='market-line';const copy=document.createElement('div');const label=document.createElement('b');label.textContent=offer.label;const detail=document.createElement('small');detail.textContent=offer.provider+' · '+offer.gold+' moedas · '+offer.minutes+' min · '+offer.detail+(offer.reason?' · '+offer.reason:'');copy.append(label,detail);
-   const btn=document.createElement('button');btn.type='button';btn.textContent='Contratar';btn.dataset.urbanService=offer.id;btn.disabled=!offer.allowed;
+   const btn=document.createElement('button');btn.type='button';btn.textContent=offer.commandType==='researchSite'?'Pesquisar':'Contratar';btn.dataset.urbanService=offer.id;btn.disabled=!offer.allowed;
    btn.addEventListener('click',()=>{try{if(offer.commandType==='disenchantGear'&&!window.confirm('Remover permanentemente a inscrição e suas cargas, sem destruir o equipamento?'))return;bridge.execute({type:offer.commandType||'urbanService',id:offer.id,element:offer.element,tier:offer.tier});app.registry.set('combatProfile',bridge.combatProfile());$('hubStatus').textContent=offer.label+' concluído.';renderHub();updateHud();}catch(err){notifyProgressError(err)}});row.append(copy,btn);wrapper.append(row);
   }
   urbanChoice=Math.min(urbanChoice,Math.max(0,offers.filter(o=>o.allowed).length-1));

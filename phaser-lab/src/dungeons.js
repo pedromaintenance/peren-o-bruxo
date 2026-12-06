@@ -20,7 +20,7 @@ export function buildDungeon(d,base){
    for(let yy=Math.min(prev.cy,room.cy);yy<=Math.max(prev.cy,room.cy);yy++)for(let off=-1;off<=1;off++)carve(room.cx+off,yy);}
  }
  const entry={x:rooms[0].cx,y:rooms[0].cy},exit={...entry},last=rooms[3],guard=rooms[2],sample=rooms[1];
- const nodes=[{id:'eco-inscription-site',x:sample.cx,y:sample.y+1,itemId:d.sample,name:'Vestígio: '+d.sampleName,kind:'inscription',sprite:'eco-inscription',count:1,note:d.note},
+ const nodes=[{id:'eco-secret-notes',x:sample.x+1,y:sample.y+sample.h-2,itemId:'ger-pergaminho-vazio',name:'Nicho oculto · documentação complementar',kind:'inscription',sprite:'eco-inscription',count:1,secret:true,note:'Nicho com fragmentos e marcas complementares. Seu conteúdo requer comparação; o pergaminho vazio é o suporte recuperável.'},{id:'eco-inscription-site',x:sample.cx,y:sample.y+1,itemId:d.sample,name:'Vestígio: '+d.sampleName,kind:'inscription',sprite:'eco-inscription',count:1,note:d.note},
  {id:'eco-treasure-vault',x:last.cx,y:last.y+1,itemId:d.material,name:'Depósito selado: '+d.materialName,kind:'treasure',sprite:'eco-treasure',count:1,guarded:true,trap:8}];
  const ground=[],blocked=new Set();
  for(let y=0;y<HEIGHT;y++){const row=[];for(let x=0;x<WIDTH;x++){const open=floor.has(k(x,y));row.push(open?(rng()<.5?5:6):0);if(!open)blocked.add(k(x,y));}ground.push(row);}
@@ -35,7 +35,7 @@ const key=(seed,attempt)=>'battle:'+encodeURIComponent(seed)+'::guardian-'+attem
 export function dungeonStatus(env,d){
  let attempt=0,won=false;
  while(env.ledger?.[key(d.seed,attempt)]){const r=env.ledger[key(d.seed,attempt)];if(r.type==='victory'&&r.monster===d.guardian){won=true;break;}attempt++;}
- return {won,attempt,instanceId:'guardian-'+attempt,battleKey:key(d.seed,attempt).slice(7),surveyed:!!env.ledger?.['collect:'+d.seed+'::eco-inscription-site'],looted:!!env.ledger?.['collect:'+d.seed+'::eco-treasure-vault']};
+ return {won,attempt,instanceId:'guardian-'+attempt,battleKey:key(d.seed,attempt).slice(7),secret:!!env.ledger?.['collect:'+d.seed+'::eco-secret-notes'],surveyed:!!env.ledger?.['collect:'+d.seed+'::eco-inscription-site'],looted:!!env.ledger?.['collect:'+d.seed+'::eco-treasure-vault']};
 }
 export function dungeonCollection(env,seed,id,world){
  const d=dungeonForSeed(seed);if(!d)return null;
@@ -43,7 +43,11 @@ export function dungeonCollection(env,seed,id,world){
  const node=world.nodes.find(n=>n.id===id);if(!node)throw Error('Achado subterrâneo inválido.');
  if(node.guarded&&!dungeonStatus(env,d).won)throw Error('O guardião protege o depósito. Derrote-o primeiro.');
  const perception=env.character.alchemy?.field?.timed?.perception;
+ if(node.secret&&!(perception?.remaining>0&&perception.power>=2))throw Error('Percepção alquímica de potência 2 necessária para localizar o nicho.');
  const disarmed=Boolean(node.trap&&perception?.remaining>0&&perception.power>=2);
  return {...node,damage:node.trap&&!disarmed?Math.min(node.trap,Math.max(0,env.character.hp-1)):0,disarmed};
 }
 export function dungeonTraits(traits,world){return world?.dungeon?{...traits,fly:false,swim:false}:traits;}
+
+export const canRevealSecret=field=>field?.timed?.perception?.remaining>0&&field.timed.perception.power>=2;
+export function visibleDungeonWorld(world,field){return world?.dungeon&&!canRevealSecret(field)?{...world,nodes:world.nodes.filter(n=>!n.secret)}:world;}

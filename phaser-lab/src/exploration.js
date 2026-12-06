@@ -1,4 +1,4 @@
-import {dungeonStatus,dungeonTraits} from './dungeons.js';
+import {dungeonStatus,dungeonTraits,visibleDungeonWorld,canRevealSecret} from './dungeons.js';
 import {relicTravelTraits} from './relics.js';
 import {guardPolicy} from './political-gameplay.js';
 import Phaser from 'phaser';
@@ -88,7 +88,7 @@ export class ExplorationScene extends Phaser.Scene {
       obj.body.setSize(TILE,TILE);obj.refreshBody();
     }
     this.resources=new Map();
-    for(const node of world.nodes){if(this.collected.has(node.id))continue;const kind=resourceKind(node,world),texture=['herb','mushroom'].includes(kind)?node.sprite:'eco-'+kind;const s=this.add.image((node.x+.5)*TILE,(node.y+.5)*TILE,texture).setDepth(node.y*TILE+16);this.resources.set(node.id,s)}
+    for(const node of world.nodes){if(this.collected.has(node.id))continue;const kind=resourceKind(node,world),texture=['herb','mushroom'].includes(kind)?node.sprite:'eco-'+kind;const s=this.add.image((node.x+.5)*TILE,(node.y+.5)*TILE,texture).setDepth(node.y*TILE+16);if(node.secret)s.setVisible(Boolean(canRevealSecret(bridge?.state?.alchemy?.field)));this.resources.set(node.id,s)}
     const ex=world.exit;const marker=this.add.image((ex.x+.5)*TILE,(ex.y+.5)*TILE,'exit').setDepth(ex.y*TILE+15);
     this.tweens.add({targets:marker,alpha:.55,duration:850,yoyo:true,repeat:-1});
     this.animsForPeren();
@@ -304,7 +304,7 @@ export class ExplorationScene extends Phaser.Scene {
   }
   updateHarvestCue(){
     // Match collect() exactly: one nearest uncollected resource within 57px.
-    const cue=harvestProximity(this.world,this.player?.x,this.player?.y,this.collected,this.isGathering);
+    const cue=harvestProximity(visibleDungeonWorld(this.world,this.registry.get('progressBridge')?.state?.alchemy?.field),this.player?.x,this.player?.y,this.collected,this.isGathering);
     const signature=cue?`${cue.nodeId}:${cue.name}:${cue.count}`:'';
     if(this.harvestCueSignature!==signature){
       this.harvestCueSignature=signature;
@@ -313,7 +313,7 @@ export class ExplorationScene extends Phaser.Scene {
   }
   collect(){
     if(this.isGathering)return;
-    const n=nearestResource(this.world,this.player.x,this.player.y,this.collected);
+    const n=nearestResource(visibleDungeonWorld(this.world,this.registry.get('progressBridge')?.state?.alchemy?.field),this.player.x,this.player.y,this.collected);
     if(!n){this.registry.set('status','Aproxime-se de um recurso do terreno.');return}
     if(n.guarded&&!dungeonStatus(this.registry.get('progressBridge').read(),this.world.dungeon).won){this.registry.set('status','O guardião protege o depósito.');return;}
     this.isGathering=true;this.player.setVelocity(0,0);this.playState('gather');
@@ -378,7 +378,9 @@ export class ExplorationScene extends Phaser.Scene {
     this.player.setAlpha(traits.invisible ? .42 : 1);
     this.player.setMaxVelocity(Math.ceil(210*traits.speedFactor*(this.world.ground[Math.floor(py/TILE)]?.[Math.floor(px/TILE)]===7?(traits.swimSpeed||1):1)));
     this.alchemyMarkers.clear();
-    for(const node of resourceSignals(this.world,this.player.x,this.player.y,this.collected,traits)){
+    const revealField=this.registry.get('progressBridge')?.state?.alchemy?.field;
+    if(this.world.dungeon)for(const n of this.world.nodes)if(n.secret&&!this.collected.has(n.id))this.resources.get(n.id)?.setVisible(Boolean(canRevealSecret(revealField)));
+    for(const node of resourceSignals(visibleDungeonWorld(this.world,revealField),this.player.x,this.player.y,this.collected,traits)){
       this.alchemyMarkers.lineStyle(1.5,0x8fe6c8,.75);this.alchemyMarkers.strokeCircle((node.x+.5)*TILE,(node.y+.5)*TILE,13);
     }
     this.updateHarvestCue();

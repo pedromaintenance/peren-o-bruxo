@@ -1,3 +1,4 @@
+import {researchQuote,researchKey} from './research.js';
 import {dungeonForSeed,dungeonForRegion,dungeonStatus,dungeonCollection} from './dungeons.js';
 import {relicSpec,cursed,currentRelic,relicProfile,settleRelic,advanceRelics,craftRestriction,curseQuote,normalizeRelicFinds,relicDiscovery} from './relics.js';
 import {alchemyLoot} from './alchemy-sources.js';
@@ -283,6 +284,7 @@ export function applyTransaction(env,command,c){
  const type=command?.type;
  let key=null;
  if(type==='collect')key=ledgerKey('collect',command.seed,command.nodeId);
+ if(type==='researchSite'&&/^(thargrid|garganta|vandar):(classify|compare|report|sigil)$/.test(command.id)){const [site,stage]=command.id.split(':');key=researchKey(site,stage);}
  if(type==='usePreparation'){
   if(typeof command.id!=='string'||!/^preparo-[a-zA-Z0-9_-]{1,70}$/.test(command.id))
    throw Error('Identidade de preparado inválida.');
@@ -449,6 +451,10 @@ export function applyTransaction(env,command,c){
   char.skills[q.skill]+=type==='repairGear'?3:8;
   result={type,item:x.itemId,id:x.id,condition:x.condition,upgrade:x.upgrade,service:q,cost:{gold:q.gold}};
   record(char,q.label+' '+c.itensById[x.itemId].nome+' · '+q.gold+' moedas.');
+ }else if(type==='researchSite'){
+  const q=researchQuote(next,c,command.id);if(!q?.allowed)throw Error(q?.reason||'Pesquisa indisponível.');
+  for(const [id,n] of Object.entries(q.materials))add(char,id,-n,c);
+  result={type,id:q.id,label:q.label,site:q.site,stage:q.stage,service:q,completed:false,cost:{gold:0}};
  }else if(type==='urbanService'){
   const offer=urbanOffers(next,c,{maxHp:maxClassicHp(char,c),maxMp:maxClassicMp(char)}).find(x=>x.id===command.id);
   if(!offer||!offer.allowed)throw Error(offer?.reason||'Serviço indisponível nesta cidade.');
@@ -597,7 +603,7 @@ export function applyTransaction(env,command,c){
    throw Error('Pulso do relógio inválido (1 a 60 minutos).');
   result={type,minutes:command.minutes};
  }else throw Error('Transação desconhecida: '+type);
- const duration=['urbanService','repairGear','upgradeGear','studySigil','enchantGear','rechargeGear','disenchantGear','releaseCurse'].includes(type)?result.service.minutes:result.type==='sleep'?result.hours*60:
+ const duration=['urbanService','repairGear','upgradeGear','studySigil','enchantGear','rechargeGear','disenchantGear','releaseCurse','researchSite'].includes(type)?result.service.minutes:result.type==='sleep'?result.hours*60:
   actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:type==='collect'&&dungeonForSeed(command.seed)?{...command,world:buildExpedition(command.seed)}:command)+(result.crossing?.minutes||0);
  if(duration>0){
   const beforeClock=clockPosition(next.worlds.clock),moved=advanceWorldClock(next.worlds.clock,duration);
@@ -625,6 +631,14 @@ export function applyTransaction(env,command,c){
    next.worlds.eventLog=next.worlds.eventLog.slice(-40);
   }
  }
+ if(type==='researchSite'){
+  if(char.survival.alive&&char.hp>0){
+   const q=result.service;for(const [skill,points] of Object.entries(q.points))char.skills[skill]=Math.min(500000,char.skills[skill]+points);
+   if(q.element)char.sigils=normalizeSigils([...char.sigils,q.element]);
+   if(q.reward)char.gold=Math.min(MAX_GOLD,char.gold+q.reward);
+   result.completed=true;result.reward=q.reward||0;record(char,q.label+(q.reward?' · recebeu '+q.reward+' moedas.':'.'));
+  }else key=null;
+ }
  if(type==='urbanService'&&char.survival.alive&&char.hp>0){
   const offer=result.service;
   if(offer.hunger)char.survival.hunger=Math.min(100,char.survival.hunger+offer.hunger);
@@ -637,7 +651,7 @@ export function applyTransaction(env,command,c){
  result.date=erisianDate(next.worlds.clock).label;
  char.hp=Math.min(char.hp,maxClassicHp(char,c));char.mp=Math.min(char.mp,maxClassicMp(char));
  if(key)next.ledger[key]=result;
- next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:type==='urbanService'?result.label:result.item||''}].slice(-80);
+ next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:['urbanService','researchSite','selectDungeon'].includes(type)?result.label:result.item||''}].slice(-80);
  return {next,result,applied:true};
 }
 /** Storage adapter. Commit verifies latest revision and atomically writes first. */
