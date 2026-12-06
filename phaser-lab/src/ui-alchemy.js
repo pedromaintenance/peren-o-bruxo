@@ -4,6 +4,7 @@
  * Efeitos permanentes e aplicação em itens dependem de regras futuras.
  */
 import {ALCHEMY_FAMILIES,effectDirectory,ingredientOptions,nextStudyEffect} from './alchemy.js';
+import {discoveryLines} from './alchemy-economy.js';
 const txt=v=>String(v??'');
 function node(doc,tag,cls,label){
   const e=doc.createElement(tag);if(cls)e.className=cls;
@@ -32,6 +33,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     extraAnchor.after(label);extraAnchor=label;
     select.addEventListener('change',()=>render());return select;
   });
+  const sourceBook=node(doc,'details','alchemy-source-book');sourceBook.id='alchemySourceBook';const sourceSummary=node(doc,'summary','', 'Caderno de fontes descobertas');const sourceList=node(doc,'div','alchemy-source-list');sourceBook.append(sourceSummary,sourceList);extraAnchor.after(sourceBook);
   const resetExtras=()=>extras.forEach(e=>e.value='');
   const selectedIds=()=>[idA,idB,...extras.map(e=>e.value)].filter(Boolean);
   const isVisible=()=>visible;
@@ -113,6 +115,9 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   function render(){
     if(!isDynamic())return;
     const s=bridge.state;
+    const discoveries=discoveryLines(s,catalogs);sourceSummary.textContent='Caderno de fontes descobertas · '+discoveries.length;sourceList.replaceChildren();
+    if(!discoveries.length)sourceList.append(node(doc,'p','alchemy-muted','Registre uma coleta, compra ou despojo para descobrir sua origem.'));
+    for(const row of discoveries){const entry=node(doc,'p','alchemy-source-entry');entry.append(node(doc,'strong','',row.name),node(doc,'small','',' — '+row.locations.join(' | ')));sourceList.append(entry);}
     const directory=effectDirectory(data,s.alchemy?.known,s.bag,Infinity);
     const current=paintDirectory(directory);
     const selected=current?.effects.find(e=>e.id===effectId)||null;

@@ -2,6 +2,7 @@
  * and Carcaça calendar day. No changes to the canonical item or NPC catalog. */
 import {clockPosition} from './carcaca-time.js';
 import {ALCHEMY_STOCK,alchemyStockLimit} from './alchemy-sources.js';
+import {ingredientDemand,preparationBase,preparationDemandFactor} from './alchemy-economy.js';
 export const PROFILE_STOCK=Object.freeze({
  alquimia:['mat-agua-purificada','ger-frasco-de-vidro','ger-pocao-restauradora','ger-pocao-de-foco'],
  provisoes:['ger-racoes-de-viagem','ger-pao-de-trigo','ger-agua-de-cantil'],
@@ -71,11 +72,5 @@ export function merchantDay(env,id){
  return saved?.day===day?{day,bought:{...saved.bought},sold:{...saved.sold},preparations:saved.preparations||0}:{day,bought:{},sold:{},preparations:0};
 }
 export function stockAvailable(env,merchant,item){return Math.max(0,stockCapacity(item)-(merchantDay(env,merchant.id).bought[item.id]||0));}
-export function demandAvailable(env,merchant,item){return Math.max(0,30-(merchantDay(env,merchant.id).sold[item.id]||0));}
-export function preparationValue(prep,c){
- const ingredients=prep.ingredients||[],effects=prep.effects||[];
- if(ingredients.length<2||!effects.length||!ingredients.every(id=>c.itensById[id]))throw Error('Preparado sem composição válida.');
- const materials=ingredients.reduce((sum,id)=>sum+c.itensById[id].valor,0);
- const intensity=effects.reduce((sum,e)=>sum+(e.origens||[]).reduce((n,o)=>n+Math.min(3,Math.max(0,Number(o.intensidade)||0)),0),0);
- return Math.max(1,Math.round(materials*.75+6+intensity*2+effects.length*3));
-}
+export function demandAvailable(env,merchant,item){return Math.max(0,ingredientDemand(item)-(merchantDay(env,merchant.id).sold[item.id]||0));}
+export function preparationValue(prep,c,sold=0){return Math.max(1,Math.round(preparationBase(prep,c)*preparationDemandFactor(sold)));}

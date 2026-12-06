@@ -1,4 +1,5 @@
 import {alchemyLoot} from './alchemy-sources.js';
+import {ingredientValue,isLocalIngredient,normalizeDiscoveries,rememberSource} from './alchemy-economy.js';
 /**
  * M1d -- shared, Phaser-independent, transaction-based RPG state adapter.
  * Nenhum save clássico é lido ou migrado. Saves Phaser usam chave própria.
@@ -88,7 +89,7 @@ export function normalizeClassic(raw,catalog){
  }
  n.alchemy={known,preparations:Array.isArray(rawAlchemy.preparations)?
   rawAlchemy.preparations.slice(-400).filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.effects)&&Array.isArray(p.ingredients)):[],
-  failed:integer(rawAlchemy.failed,0,MAX_COUNT),field:normalizeField(rawAlchemy.field,n.equip)};
+  failed:integer(rawAlchemy.failed,0,MAX_COUNT),sources:normalizeDiscoveries(rawAlchemy.sources,c),field:normalizeField(rawAlchemy.field,n.equip)};
  if(new Set(n.alchemy.preparations.map(p=>p.id)).size!==n.alchemy.preparations.length)throw Error('Save contém preparados duplicados; preserve o backup para recuperação.');
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
@@ -205,9 +206,9 @@ function levelUp(s,c,experience){
  }return levels;
 }
 export function purchasePrice(s,item,city){let k=1.15+(city.perigo*.04);
- if(item.zona===city.id)k*=item.categoria==='material'?.62:.78;if(item.nivel>city.perigo)k*=1.5;
- return Math.max(1,Math.ceil(item.valor*k*(1-Math.min(.18,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/800))))}
-export function salePrice(s,item,city){const factor=item.zona===city.id?.48:item.zona&&item.categoria==='material'?.90:.72;return Math.max(1,Math.min(purchasePrice(s,item,city)-1,Math.floor(item.valor*factor*(1+Math.min(.35,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/260)))))}
+ if(item.categoria==='ingrediente'?isLocalIngredient(item,city):item.zona===city.id)k*=item.categoria==='material'?.62:.78;if(item.nivel>city.perigo)k*=1.5;
+ return Math.max(1,Math.ceil(ingredientValue(item)*k*(1-Math.min(.18,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/800))))}
+export function salePrice(s,item,city){const factor=(item.categoria==='ingrediente'?isLocalIngredient(item,city):item.zona===city.id)?.48:item.zona&&item.categoria==='material'?.90:.72;return Math.max(1,Math.min(purchasePrice(s,item,city)-1,Math.floor(ingredientValue(item)*factor*(1+Math.min(.35,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/260)))))}
 /**
  * Price quote for a single atomic batch; reproduces N individual trades,
  * including commerce skill increments, without mutating the input state.
@@ -245,7 +246,7 @@ export function marketQuote(env,c,command){
   if(!merchant)throw Error('Procure um alquimista para vender preparados.');
   const row=merchantDay(env,merchant.id);
   if(row.preparations>=8)throw Error('Demanda de preparados esgotada até amanhã.');
-  const gold=preparationValue(prep,c);
+  const gold=preparationValue(prep,c,row.preparations);
   if(s.gold+gold>MAX_GOLD)throw Error('Limite de ouro excedido.');
   return {type,item:prep.id,quantity:1,gold,merchantId:merchant.id,commercePoints:s.skills.comercio+4+Math.ceil(gold/70)};
  }
@@ -278,6 +279,7 @@ export function applyTransaction(env,command,c){
   const w=command.world,node=w?.nodes?.find(n=>n.id===command.nodeId);
   if(!node||String(w.seed)!==String(command.seed)||!Number.isInteger(node.count))throw Error('Coleta não corresponde ao mapa.');
   add(char,node.itemId,node.count,c);char.skills.coleta+=node.count*2;
+  rememberSource(char,c,node.itemId,'collect',regionFromSeed(command.seed).id);
   result={type,item:node.itemId,quantity:node.count};
   record(char,`Coletou ${node.count}× ${c.itensById[node.itemId].nome}.`);
  }else if(type==='victory'){
@@ -293,7 +295,7 @@ export function applyTransaction(env,command,c){
   const consumed=integer(b.potions,0,MAX_COUNT),before=char.bag['ger-pocao-restauradora']||0;
   if(consumed>before)throw Error('Poções do combate divergentes.');
   if(consumed===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=consumed;
-  const loot=alchemyLoot(b.enemyId,reward.drop);for(const [id,n] of Object.entries(loot))add(char,id,n,c);char.gold+=mon.ouro;char.kills++;
+  const loot=alchemyLoot(b.enemyId,reward.drop);for(const [id,n] of Object.entries(loot)){add(char,id,n,c);rememberSource(char,c,id,'drop',regionFromSeed(next.worlds.activeSeed).id,b.enemyId);}char.gold+=mon.ouro;char.kills++;
   const levels=levelUp(char,c,mon.xp);char.skills.arcanismo+=4+integer(b.castPoints,0,Math.min(10000,(b.round||1)*15));
   result={type,monster:b.enemyId,gold:mon.ouro,xp:mon.xp,items:loot,levels,key:b.key};
   record(char,`Venceu ${mon.nome}: +${mon.ouro} moedas, +${mon.xp} XP.`);
@@ -406,6 +408,7 @@ export function applyTransaction(env,command,c){
     const counter=type==='buy'?row.bought:row.sold;
     counter[item.id]=(counter[item.id]||0)+quantity;
     if(type==='sell')char.sales+=quantity;
+    else rememberSource(char,c,item.id,'merchant',char.city,quote.merchantId);
     record(char,(type==='buy'?'Comprou ':'Vendeu ')+quantity+'× '+item.nome+' por '+quote.gold+' moedas.');
    }
    next.worlds.market[quote.merchantId]=row;
