@@ -1,6 +1,7 @@
 /** Regional commerce prototype: finite stock and purchasing demand per merchant
  * and Carcaça calendar day. No changes to the canonical item or NPC catalog. */
 import {clockPosition} from './carcaca-time.js';
+import {ALCHEMY_STOCK,alchemyStockLimit} from './alchemy-sources.js';
 export const PROFILE_STOCK=Object.freeze({
  alquimia:['mat-agua-purificada','ger-frasco-de-vidro','ger-pocao-restauradora','ger-pocao-de-foco'],
  provisoes:['ger-racoes-de-viagem','ger-pao-de-trigo','ger-agua-de-cantil'],
@@ -22,6 +23,7 @@ const LOCAL={
 export const marketDay=clock=>Math.floor(clockPosition(clock)/1440);
 export function stockCapacity(item){
  if(!item)return 0;
+ const limit=alchemyStockLimit(item);if(limit!==null)return limit;
  if(item.id==='ger-racoes-de-viagem')return 30;
  if(item.id==='mat-agua-purificada')return 24;
  if(item.categoria==='arma'||item.categoria==='armadura')return 2;
@@ -33,7 +35,7 @@ export function stockCapacity(item){
 }
 export function merchantStockIds(city,merchant,catalogs){
  if(!city||!merchant)return [];
- const ids=[...(PROFILE_STOCK[merchant.perfil]||[]),...(LOCAL[city.id]?.[merchant.perfil]||[])];
+ const ids=[...(PROFILE_STOCK[merchant.perfil]||[]),...(LOCAL[city.id]?.[merchant.perfil]||[]),...(ALCHEMY_STOCK[city.id]?.[merchant.perfil]||[])];
  // Every inhabited town needs provisions even if no provision specialist exists.
  if(!city.mercadores.some(m=>m.perfil==='provisoes')&&merchant.id===city.mercadores[0]?.id)ids.push('ger-racoes-de-viagem');
  return [...new Set(ids)].filter(id=>catalogs.itensById[id]);

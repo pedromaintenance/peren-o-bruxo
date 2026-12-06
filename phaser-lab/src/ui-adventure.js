@@ -1,3 +1,4 @@
+import {alchemyLoot} from './alchemy-sources.js';
 // View model M1g-E. No combat or inventory transactions are performed here.
 import {maxClassicHp,maxClassicMp} from './progress.js';
 import {SPELLS,BATTLE_MONSTERS} from './combat.js';
@@ -41,8 +42,8 @@ export function battleOutcomeViewModel(state,catalogs){
  if(state.status==='won'){
   const reward=BATTLE_MONSTERS[state.enemyId];
   if(!reward)return {title:'Vitória',details:'Recompensa não encontrada no bestiário.',status:'warning'};
-  const itemName=catalogs?.itensById?.[reward.drop]?.nome||reward.drop;
-  return {title:'Vitória · saque a receber',details:`${reward.xp} XP · ${reward.gold} moedas · 1× ${itemName}`,
+  const itemName=Object.entries(alchemyLoot(state.enemyId,reward.drop)).map(([id,n])=>n+'× '+(catalogs?.itensById?.[id]?.nome||id)).join(' · ');
+  return {title:'Vitória · saque a receber',details:`${reward.xp} XP · ${reward.gold} moedas · ${itemName}`,
    status:'won',gold:reward.gold,xp:reward.xp,drop:reward.drop};
  }
  if(state.status==='lost')return {title:'Derrota · resgate',details:'Sem XP ou saque. Peren retorna ferido.',status:'lost'};

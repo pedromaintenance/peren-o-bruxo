@@ -28,7 +28,7 @@ export function spawnMurinCreatures(world){
       const key=coords(x,y);
       if(y<3||y>HEIGHT-4||!seen.has(key)||occupied.has(key)||world.blocked.has(key))continue;
       if(dist({x,y},world.entry)<7||dist({x,y},world.exit)<6)continue;
-      if(world.nodes.some(n=>dist({x,y},n)<2))continue;
+      if(world.nodes.some(n=>!n.id.startsWith('eco-alchemy-v1-')&&dist({x,y},n)<2))continue;
       const tooClose=beasts.some(b=>dist({x,y},b.spawn)<5);
       if(tooClose)continue;
       chosen={x,y};break;

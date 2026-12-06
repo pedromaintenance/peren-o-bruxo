@@ -1,3 +1,4 @@
+import {alchemyLoot,ALCHEMY_LOOT} from './alchemy-sources.js';
 /** Pure turn-combat engine (Phaser-independent). M1c is a safe sandbox, NOT the classic save. */
 import {hashSeed} from './world.js';
 import {SPELLS,healingAmount,addTimedEffect,tickTimedEffects} from './magic.js';
@@ -15,7 +16,7 @@ export const BATTLE_MONSTERS = Object.freeze({
  'mob-ettercap':{hp:51,attack:8,defense:2,xp:49,gold:38,drop:'ing-spider-egg'},
  ...REGIONAL_BESTIARY
 });
-export const BATTLE_REWARD_IDS = Object.freeze(Object.values(BATTLE_MONSTERS).map(m=>m.drop));
+export const BATTLE_REWARD_IDS = Object.freeze([...new Set([...Object.values(BATTLE_MONSTERS).map(m=>m.drop),...Object.values(ALCHEMY_LOOT).flat()])]);
 export const defaultProfile = () => ({version:1,level:1,xp:0,gold:0,hp:114,mp:68,potions:3,preparations:[],kills:0,bag:{},claims:{},encounters:0});
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function maxHp(level){return 114+(level-1)*23}
@@ -91,9 +92,9 @@ export function settleBattle(profile,battle){
  if(battle.status!=='won')return {profile,reward:null,applied:false};
  if(profile.claims?.[battle.key])return {profile,reward:profile.claims[battle.key],applied:false};
  const source=BATTLE_MONSTERS[battle.enemyId];if(!source)throw Error('Unknown reward type');
- const reward={key:battle.key,monster:battle.enemyId,xp:source.xp,gold:source.gold,items:{[source.drop]:1}};
+ const reward={key:battle.key,monster:battle.enemyId,xp:source.xp,gold:source.gold,items:alchemyLoot(battle.enemyId,source.drop)};
  const next={...profile,claims:{...profile.claims,[battle.key]:reward},bag:{...profile.bag},hp:battle.playerHp,mp:battle.playerMp,potions:battle.potions,preparations:reconcileBattlePreparations(profile.preparations||[],battle.preparations||[]),level:profile.level,xp:profile.xp+source.xp,gold:profile.gold+source.gold,kills:profile.kills+1};
- next.bag[source.drop]=(next.bag[source.drop]||0)+1;
+ for(const [id,n] of Object.entries(reward.items))next.bag[id]=(next.bag[id]||0)+n;
  let levels=0;while(next.level<200&&next.xp>=next.level*62&&levels<200){next.xp-=next.level*62;next.level++;levels++;next.hp=Math.min(maxHp(next.level),next.hp+23);next.mp=Math.min(maxMp(next.level),next.mp+15)}
  return {profile:next,reward:{...reward,levels},applied:true};
 }

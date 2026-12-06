@@ -1,5 +1,6 @@
 /** Experimental field ecology: keep original resource IDs and positions. */
 import {rngFor,reachableCells,neighbors,WIDTH,HEIGHT} from './world.js';
+import {ALCHEMY_NODES} from './alchemy-sources.js';
 export const ECOLOGY=Object.freeze({
  murin:[],
  'costa-sul':[['mat-sal-de-mare','Sal de Maré','salt',3,3]],
@@ -54,3 +55,20 @@ export function addEcology(world){
 }
 export const ROUTE_RENEW_MINUTES=1440;
 export function routeRenewRemaining(route,now){return route?Math.max(0,ROUTE_RENEW_MINUTES-Math.max(0,now-route.createdAt)):0;}
+
+/** Append-only, separate seed stream: old nodes, obstacle coordinates and claims stay stable. */
+export function addAlchemyEcology(world){
+ const rand=rngFor('alchemy-ecology-v1:'+world.seed),extra=[],rows=ALCHEMY_NODES[world.regionId]||[];
+ const near=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+ const candidates=[...reachableCells(world)].map(k=>{const [x,y]=k.split(',').map(Number);return{x,y};}).filter(q=>q.x>=4&&q.x<WIDTH-4&&q.y>=3&&q.y<HEIGHT-3&&near(q,world.entry)>5&&near(q,world.exit)>5&&!world.nodes.some(n=>near(q,n)<2));
+ // Banks are allocated first to avoid competing with unrestricted plants.
+ for(const [id,name,kind,count,sites,rarity] of [...rows].sort((a,b)=>Number(b[2]==='fish')-Number(a[2]==='fish'))){
+  for(let i=0;i<sites;i++){
+   const pool=candidates.filter(q=>!extra.some(n=>near(q,n)<2)&&(kind!=='fish'||nearWater(world,q.x,q.y)));
+   if(!pool.length)break;
+   const q=pool[Math.floor(rand()*pool.length)];
+   extra.push({id:'eco-alchemy-v1-'+id+'-'+q.x+'-'+q.y,x:q.x,y:q.y,itemId:id,name,sprite:['herb','mushroom'].includes(kind)?kind:'eco-'+kind,kind,count,rarity});
+  }
+ }
+ return {...world,nodes:[...world.nodes,...extra]};
+}
