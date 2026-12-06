@@ -36,7 +36,7 @@ test('no classic file creates a valid fresh state, no classic save created',()=>
  assert.equal(storage.getItem(CLASSIC_KEY),null);assert.equal(bridge.state.day,1);assert.equal(bridge.clock.minute,960);
 });
 test('collection transactions are keyed per map seed and node; idempotent after reload',()=>{
- const world=buildForest('bridge-murin-43'),node=world.nodes[0],store=new MemoryStorage(),b=createProgressBridge(store,c);
+ const world=buildForest('murin-001'),node=world.nodes[0],store=new MemoryStorage(),b=createProgressBridge(store,c);
  const before=b.state.bag[node.itemId]||0;
  const a=b.execute({type:'collect',seed:world.seed,nodeId:node.id,world});assert.equal(a.applied,true);
  assert.equal(b.state.bag[node.itemId],before+node.count);
@@ -106,7 +106,7 @@ test('two tabs with divergent revisions cannot clobber each other',()=>{
  assert.equal(createProgressBridge(store,c).state.day,1);
 });
 test('recovery exports/imports v2 with full ledger',()=>{
- const storage=new MemoryStorage(),b=createProgressBridge(storage,c),w=buildForest('reload');
+ const storage=new MemoryStorage(),b=createProgressBridge(storage,c),w=buildForest('murin-001');
  b.execute({type:'collect',world:w,seed:w.seed,nodeId:w.nodes[0].id});b.finishBattle(victory());
  const text=b.export(),other=new MemoryStorage(),next=createProgressBridge(other,c);
  next.restore(text);assert.equal(next.state.gold,b.state.gold);
