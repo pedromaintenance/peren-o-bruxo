@@ -612,7 +612,7 @@ async function battleAction(action){
     }
   }
 }
-prepSelect.addEventListener('change',()=>updateBattleHint('prepared'));
+prepSelect.addEventListener('change',()=>{const b=battleOptions.find(x=>x.dataset.battle==='prepared');if(b)b.disabled=!prepSelect.value||!!app.registry.get('battleState')?.busy;updateBattleHint('prepared');});
 for(const button of battleOptions){
  button.addEventListener('click',()=>battleAction(button.dataset.battle));
  button.addEventListener('focus',()=>updateBattleHint(button.dataset.battle));
@@ -686,10 +686,10 @@ function renderBattleState(state){
   const first=document.createElement('option');first.value='';first.textContent=eligible.length?'Escolha um preparado':'Nenhum preparado disponível';
   prepSelect.appendChild(first);
   for(const prep of eligible){
-    const opt=document.createElement('option');opt.value=prep.id;opt.textContent=prep.label;
+    const opt=document.createElement('option');opt.value=prep.id;opt.textContent=prep.label+(prep.allowed===false?' — indisponível':'');opt.disabled=prep.allowed===false;opt.title=prep.reason||'';
     prepSelect.appendChild(opt);
   }
-  prepSelect.value=eligible.some(p=>p.id===selected)?selected:eligible[0]?.id||'';
+  prepSelect.value=eligible.some(p=>p.id===selected&&p.allowed!==false)?selected:eligible.find(p=>p.allowed!==false)?.id||'';
   $('battleJournal').textContent=ui.log;
   $('battleStatusLabel').textContent=ui.busy?'Ação em andamento…':ui.finished?'Combate encerrado':'Sua vez';
   fillGauge(document,'battleEnemyFill',ui.enemyHp,ui.enemyMaxHp);

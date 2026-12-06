@@ -5,10 +5,11 @@ import {applyFieldPreparation,processingOptions,processPreparation} from '../src
 import {newBattle,stepBattle,defaultProfile} from '../src/combat.js';
 export const cur=JSON.parse(readFileSync(new URL('../../data/curadoria_ingredientes.json',import.meta.url)));
 export const ids=Object.keys(cur.itens).sort();
-export function auditRecipes(){
+export function auditRecipes(available=null){
  const effects=Object.fromEntries([...new Set(Object.values(cur.itens).flatMap(x=>x.atributos.map(e=>e.id)))].sort().map(id=>[id,{pairs:0,solo:0,field:0,battle:0,refined:0,firstField:null,firstBattle:null,firstRefined:null}]));
  const counts={pairs:0,valid:0,failed:0,impure:0,field:0,battle:0,refined:0};
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+  if(available&&(!available.has(ids[i])||!available.has(ids[j])))continue;
   counts.pairs++;const mix=resolveAlchemyMix(cur,[ids[i],ids[j]]);
   if(!mix.valid){counts.failed++;continue;}counts.valid++;
   const p={id:'preparo-a',advanced:1,...classifyMix(mix.effects),ingredients:mix.ingredientIds,effects:mix.effects};
