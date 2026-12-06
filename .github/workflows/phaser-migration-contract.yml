@@ -42,6 +42,8 @@ jobs:
         run: node scripts/cycle13-economy-audit.mjs
       - name: Auditar cadeias de materiais e fabricação
         run: node scripts/cycle20-material-audit.mjs
+      - name: Simular economia e sobrevivência por 7, 30 e 90 dias
+        run: node scripts/cycle25-consolidation.mjs
       - name: Compilar Phaser com catálogos da raiz
         run: npm run build
       - name: Instalar Chromium para a prova da bancada real
@@ -108,6 +110,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: peren-prealfa-rc1
+          name: peren-prealfa-c25-candidate
           path: phaser-lab/dist/
           retention-days: 14
