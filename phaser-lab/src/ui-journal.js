@@ -27,6 +27,8 @@ const TYPES=Object.freeze({
  fulfillFactionService:{category:'politics',name:'Serviço político',icon:'⚑'},
  refuge:{category:'politics',name:'Refúgio',icon:'⚑'},
  urbanService:{category:'other',name:'Serviço urbano',icon:'☾'},
+ repairGear:{category:'craft',name:'Reparo',icon:'⚒'},
+ upgradeGear:{category:'craft',name:'Aprimoramento',icon:'⚒'},
  acceptHunt:{category:'politics',name:'Contrato aceito',icon:'⚑'},
  claimHunt:{category:'politics',name:'Recompensa de caça',icon:'⚑'},
  cancelHunt:{category:'politics',name:'Contrato cancelado',icon:'⚑'},

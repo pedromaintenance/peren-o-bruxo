@@ -1,5 +1,6 @@
 import {borderQuote} from './political-gameplay.js';
 import {urbanOffers} from './urban-services.js';
+import {gearServiceQuote} from './equipment-condition.js';
 import {maxClassicHp,maxClassicMp} from './progress.js';
 import Phaser from 'phaser';
 import { ExplorationScene } from './exploration.js';
@@ -823,11 +824,12 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  if(hubTab==='urban'){
   title.textContent='Serviços urbanos · '+city.nome;
   const offers=urbanOffers(bridge.read(),catalogs,{maxHp:maxClassicHp(s,catalogs),maxMp:maxClassicMp(s)});
+  if(city.estacoes.includes('forja'))for(const x of s.gear.instances)for(const type of ['repairGear','upgradeGear']){const q=gearServiceQuote(s,catalogs,x.id,type);if(q)offers.push({...q,label:q.label+' '+catalogs.itensById[x.itemId].nome+' ('+x.id+')',provider:'Forja local',detail:'Condição '+x.condition+'% · qualidade '+x.quality+' · +'+x.upgrade+(q.material?' · '+q.quantity+' ferro bruto':''),commandType:type});}
   panel.textContent='Serviços conforme as estações e mercadores locais. O tempo, a fome e as condições ativas continuam avançando.';
   for(const offer of offers){
    const row=document.createElement('div');row.className='market-line';const copy=document.createElement('div');const label=document.createElement('b');label.textContent=offer.label;const detail=document.createElement('small');detail.textContent=offer.provider+' · '+offer.gold+' moedas · '+offer.minutes+' min · '+offer.detail+(offer.reason?' · '+offer.reason:'');copy.append(label,detail);
    const btn=document.createElement('button');btn.type='button';btn.textContent='Contratar';btn.dataset.urbanService=offer.id;btn.disabled=!offer.allowed;
-   btn.addEventListener('click',()=>{try{bridge.execute({type:'urbanService',id:offer.id});app.registry.set('combatProfile',bridge.combatProfile());$('hubStatus').textContent=offer.label+' concluído.';renderHub();updateHud();}catch(err){notifyProgressError(err)}});row.append(copy,btn);wrapper.append(row);
+   btn.addEventListener('click',()=>{try{bridge.execute({type:offer.commandType||'urbanService',id:offer.id});app.registry.set('combatProfile',bridge.combatProfile());$('hubStatus').textContent=offer.label+' concluído.';renderHub();updateHud();}catch(err){notifyProgressError(err)}});row.append(copy,btn);wrapper.append(row);
   }
   urbanChoice=Math.min(urbanChoice,Math.max(0,offers.filter(o=>o.allowed).length-1));
  }else if(hubTab==='craft'){
