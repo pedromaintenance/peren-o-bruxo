@@ -104,3 +104,18 @@ export function viewDG22(s,equipment){
  const n=stage(x,t);
  return {state:n===3?'vampiro_qa':'progressao_qa',stage:n,transformedQA:n===3};
 }
+
+/** DG25: adopt the result of a DG16 brew already charged by Phaser.
+ * No second clock advancement. Caller must own the whole QA transaction.
+ */
+export function reconcileDG22Brew(s,equipment,nextBench){
+ validate(s,equipment);
+ const next=copy(s),before=now(s);
+ lab(next).bench=copy(nextBench);
+ const t=now(next);need(t>=before,'Relógio retrocedeu.');
+ const crossed=[];
+ for(const x of next.episodes.filter(active)){
+  const changes=transitions(x,t);crossed.push(...changes.slice(x.transitions.length).map(v=>({episode:x.id,...v})));x.transitions=changes;
+ }
+ validate(next,equipment);return {next,crossed,elapsed:t-before};
+}
