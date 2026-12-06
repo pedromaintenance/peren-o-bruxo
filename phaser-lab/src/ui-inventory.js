@@ -1,3 +1,4 @@
+import {relicLabel,cursed} from './relics.js';
 // M1g-B — consulta de itens e uso contextual explícito de preparados na pré-alfa.
 // Toda alteração passa pelo progress bridge; nunca sintetiza equipamento.
 import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview,magicActionPreview} from './progress.js';
@@ -120,12 +121,12 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       const symbol=element(doc,'span','inv-equipped-symbol',slot.symbol);
       const content=element(doc,'div','inv-equipped-copy');
       content.append(element(doc,'small','',slot.label),element(doc,'strong','',slot.name));
-      if(slot.instance)content.append(element(doc,'small','',slot.instance.id+' · Condição '+slot.instance.condition+'% · Qualidade '+slot.instance.quality+' · +'+slot.instance.upgrade+' · '+inscriptionLabel(slot.instance.inscription)+' · '+materialLabel(slot.instance.itemId)));
+      if(slot.instance)content.append(element(doc,'small','',slot.instance.id+' · Condição '+slot.instance.condition+'% · Qualidade '+slot.instance.quality+' · +'+slot.instance.upgrade+' · '+inscriptionLabel(slot.instance.inscription)+' · '+materialLabel(slot.instance.itemId)+(relicLabel(slot.instance)?' · '+relicLabel(slot.instance):'')));
       card.append(symbol,content);
       if(slot.id){
         const remove=element(doc,'button','ui-button inv-remove','Desequipar');
         remove.type='button';remove.dataset.unequipSlot=slot.key;
-        remove.disabled=!onItemAction||!canItemAction();remove.setAttribute('aria-label','Desequipar '+slot.label);
+        remove.disabled=!onItemAction||!canItemAction()||slot.key==='relic'&&cursed(bridge.state);remove.setAttribute('aria-label','Desequipar '+slot.label);
         remove.addEventListener('click',()=>performItemAction({type:'unequip',slot:slot.key}));
         card.append(remove);
       }
@@ -180,7 +181,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     if(prep?.family==='elixir'){const b=element(doc,'button','ui-button','Beber elixir — permanente');b.type='button';b.disabled=!canUsePreparation()||!!fieldReason(prep);b.title=fieldReason(prep);b.addEventListener('click',()=>{if(doc.defaultView?.confirm('Confirmar alteração permanente experimental?'))useSelectedPreparation();});processPanel.append(b);}
     if(inCity())for(const option of processingOptions(prep)){const threshold=option.type==='purifyPreparation'?PURIFICATION_LEVEL:REFINEMENT_LEVEL;const b=element(doc,'button','ui-button',option.label+' · Alquimia '+threshold+' · 1 água purificada');b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({...option,id:prep.id}));processPanel.append(b);}
     const copies=selected&&!selected.isPreparation?bagGear(bridge.state,selected.id):[];
-    if(copies.length){for(const x of copies){const b=element(doc,'button','ui-button',x.id+' · '+x.condition+'% · Q'+x.quality+' · +'+x.upgrade+' · '+inscriptionLabel(x.inscription)+' · '+materialLabel(x.itemId));b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({type:'equip',id:selected.id,instanceId:x.id}));processPanel.append(b);}}
+    if(copies.length){for(const x of copies){const b=element(doc,'button','ui-button',x.id+' · '+x.condition+'% · Q'+x.quality+' · +'+x.upgrade+' · '+inscriptionLabel(x.inscription)+' · '+materialLabel(x.itemId)+(relicLabel(x)?' · '+relicLabel(x):''));b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({type:'equip',id:selected.id,instanceId:x.id}));processPanel.append(b);}}
     const gear=selected&&!selected.isPreparation?equipmentPreview(bridge.state,catalogs,selected.id,copies[0]?.id):null;
     const consumable=selected&&!selected.isPreparation?consumablePreview(bridge.state,catalogs,selected.id):null;
     const magic=selected&&!selected.isPreparation?magicActionPreview(bridge.state,catalogs,selected.id,{inCity:inCity()}):null;

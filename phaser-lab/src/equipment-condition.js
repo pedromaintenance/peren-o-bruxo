@@ -1,17 +1,18 @@
 
 /** Experimental individual equipment ledger, compatible with bag/equip projections. */
 import {normalizeInscription} from './enchantments.js';
+import {normalizeRelicFields} from './relics.js';
 import {materialProfile,materialWear} from './materials.js';
 import {craftBonus} from './exploration-alchemy.js';
 export const slotFor=item=>({arma:'weapon',armadura:'armor',escudo:'armor',reliquia:'relic',acessorio:'relic'})[item?.categoria]||null;
 const clamp=(n,min,max,fallback)=>Number.isSafeInteger(n)?Math.max(min,Math.min(max,n)):fallback;
-const fresh=(id,itemId,quality=0)=>({id,itemId,condition:100,quality,upgrade:0});
+const fresh=(id,itemId,quality=0)=>({id,itemId,condition:100,quality,upgrade:0,...normalizeRelicFields({itemId})});
 const LIMIT=10000;
 export function normalizeGear(raw,bag,equip,c){
  const rows=[],used=new Set();let serial=clamp(raw?.serial,0,Number.MAX_SAFE_INTEGER-10000,0);
  for(const x of Array.isArray(raw?.instances)?raw.instances:[]){
   if(!/^gear-[0-9]+$/.test(x?.id)||used.has(x.id)||!slotFor(c.itensById[x.itemId])||!Number.isSafeInteger(Number(x.id.slice(5))))throw Error('Registro individual inválido.');
-  used.add(x.id);serial=Math.max(serial,Number(x.id.slice(5)));rows.push({...fresh(x.id,x.itemId),condition:clamp(x.condition,0,100,100),quality:clamp(x.quality,0,2,0),upgrade:clamp(x.upgrade,0,3,0),...(Number.isSafeInteger(x.wearRemainder)&&x.wearRemainder>0&&x.wearRemainder<100&&x.condition>0?{wearRemainder:x.wearRemainder}:{}),...(normalizeInscription(x.inscription,c.itensById[x.itemId])?{inscription:normalizeInscription(x.inscription,c.itensById[x.itemId])}:{})});
+  used.add(x.id);serial=Math.max(serial,Number(x.id.slice(5)));rows.push({...fresh(x.id,x.itemId),...normalizeRelicFields(x),condition:clamp(x.condition,0,100,100),quality:clamp(x.quality,0,2,0),upgrade:clamp(x.upgrade,0,3,0),...(Number.isSafeInteger(x.wearRemainder)&&x.wearRemainder>0&&x.wearRemainder<100&&x.condition>0?{wearRemainder:x.wearRemainder}:{}),...(normalizeInscription(x.inscription,c.itensById[x.itemId])?{inscription:normalizeInscription(x.inscription,c.itensById[x.itemId])}:{})});
  }
  const active={weapon:null,armor:null,relic:null};
  function create(itemId){if(rows.length>=LIMIT)throw Error('Limite técnico de equipamentos individuais.');const x=fresh('gear-'+(++serial),itemId);rows.push(x);return x;}
