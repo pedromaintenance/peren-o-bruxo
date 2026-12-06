@@ -1,7 +1,10 @@
 
 /** Cycle 06 experimental executor. Never silently drops an effect. */
 import {mixIntensity} from './alchemy.js';
+import {POISON_ENEMY,enemyManaLimit,enemyHpLimit} from './alchemy-mastery.js';
 export const RULES=Object.freeze({
+ ...Object.fromEntries(Object.entries(POISON_ENEMY).map(([id,kind])=>[id,{route:'coat',kind}])),
+ medo:{route:'target',kind:'fear'},frenesi:{route:'target',kind:'frenzy'},
  restaurar_saude:{route:'drink',kind:'hp',amount:24},
  restaurar_magia:{route:'drink',kind:'mp',amount:12},
  aumentar_forca:{route:'drink',kind:'strength'},
@@ -41,6 +44,7 @@ export function applyAdvancedBattle(state,id){
   if(rule.kind==='hp')next.playerHp=Math.min(state.playerMaxHp,next.playerHp+rule.amount);
   else if(rule.kind==='mp')next.playerMp=Math.min(state.playerMaxMp,next.playerMp+rule.amount);
   else if(rule.kind==='paralyze')next.paralyzed=Math.max(next.paralyzed||0,1);
+  else if(rule.kind==='fear'||rule.kind==='frenzy')next.alchemyTimed[rule.kind]={power,remaining:3};
   else next.alchemyTimed[rule.kind]={power:Math.max(power,next.alchemyTimed[rule.kind]?.power||0),remaining:3};
  }
  return {state:next,route:check.route};
@@ -48,7 +52,7 @@ export function applyAdvancedBattle(state,id){
 export function tickAlchemy(state){
  const timed={...state.alchemyTimed};const next={...state,alchemyTimed:timed};
  for(const [kind,e] of Object.entries(timed)){
-  if(kind==='regenHp')next.playerHp=Math.min(next.playerMaxHp,next.playerHp+e.power);
+  if(kind==='regenHp'&&next.playerHp>0)next.playerHp=Math.min(next.playerMaxHp,next.playerHp+e.power);
   if(kind==='regenMp')next.playerMp=Math.min(next.playerMaxMp,next.playerMp+e.power);
   if(e.remaining<=1)delete timed[kind];else timed[kind]={...e,remaining:e.remaining-1};
  }
@@ -62,8 +66,11 @@ export function strikeCoating(state,resistance=1){
  const next={...state,alchemyCoating:null,alchemyTimed:{...state.alchemyTimed}};
  let damage=0;
  for(const e of coating.effects){
-  if(e.kind==='poisonHp')damage+=Math.floor(e.power*3*resistance*(1+activePower(state,'weakPoison')*.08));
-  else if((e.kind==='enemyWeak'||e.kind.startsWith('weak'))&&resistance>0)next.alchemyTimed[e.kind]={power:Math.max(activePower(state,e.kind),Math.ceil(e.power*resistance)),remaining:3};
+  if(e.kind==='poisonHp'){damage+=Math.floor(e.power*3*resistance*(1+activePower(state,'weakPoison')*.08));if(resistance>0)next.alchemyTimed.enemyToxin={power:Math.max(activePower(state,'enemyToxin'),Math.ceil(e.power*resistance)),remaining:3};}
+  else if(e.kind==='drainMana'&&resistance>0)next.enemyMana=Math.max(0,(next.enemyMana||0)-Math.ceil(3*e.power*resistance));
+  else if((e.kind==='enemyWeak'||e.kind.startsWith('weak')||e.kind.startsWith('enemy'))&&resistance>0)next.alchemyTimed[e.kind]={power:Math.max(activePower(state,e.kind),Math.ceil(e.power*resistance)),remaining:3};
  }
+ if(Number.isFinite(next.enemyMana))next.enemyMana=Math.min(next.enemyMana,enemyManaLimit(next,activePower));
+ if(Number.isFinite(next.hp))next.hp=Math.min(next.hp,enemyHpLimit(next,activePower));
  return {state:next,damage};
 }
