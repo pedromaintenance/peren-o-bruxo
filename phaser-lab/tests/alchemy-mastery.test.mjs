@@ -42,3 +42,5 @@ test('audit covers exactly the 53 canonical IDs once',()=>{
  const ids=[...new Set(Object.values(cur.itens).flatMap(i=>i.atributos.map(e=>e.id)))].sort();
  assert.equal(ids.length,53);assert.deepEqual(Object.keys(audit.effects).sort(),ids);
 });
+
+test('intoxication ticks even on physical attack rounds and does not create another flask',()=>{const b=battle(p('veneno','dano_saude'));const c=stepBattle(b,'prepared:preparo-a',()=>0).state;const d=stepBattle(c,'attack',()=>0).state;assert.equal(d.preparations.length,0);assert.ok(d.alchemyTimed.enemyToxin);assert.ok(d.log.some(x=>x.includes('Condições do adversário')));});

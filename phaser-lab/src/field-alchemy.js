@@ -51,7 +51,7 @@ export function applyFieldPreparation(s,p,slot,maxHp,maxMp){
   if(effects.some(e=>!FIELD_EFFECTS[e.id]&&!['restaurar_saude','restaurar_magia','curar_doenca'].includes(e.id)))throw Error('Uma ou mais propriedades não têm execução em campo.');
   for(const e of effects)if(FIELD_EFFECTS[e.id]){const k=FIELD_EFFECTS[e.id];field.timed[k]={power:Math.max(field.timed[k]?.power||0,e.power),remaining:60};}
   maxHp+=hpBonus(field)-hpBonus(s.alchemy.field);maxMp+=mpBonus(field)-mpBonus(s.alchemy.field);
-  for(const e of effects){if(e.id==='curar_doenca'){if(!field.disease&&effects.length===1)throw Error('Nenhuma doença ativa.');field.disease=null;}else if(e.id==='restaurar_saude')hp=Math.min(maxHp,hp+24);else if(e.id==='restaurar_magia')mp=Math.min(maxMp,mp+12);else{const k=FIELD_EFFECTS[e.id];field.timed[k]={power:Math.max(field.timed[k]?.power||0,e.power),remaining:60};}}
+  for(const e of effects){if(e.id==='curar_doenca'){if(!field.disease&&effects.length===1)throw Error('Nenhuma doença ativa.');field.disease=null;}else if(e.id==='restaurar_saude')hp=Math.min(maxHp,hp+24);else if(e.id==='restaurar_magia')mp=Math.min(maxMp,mp+12);}
  }else if(p.family==='balsamo'&&p.refined===true){
   if(effects.length!==1||SLOT[effects[0].id]!==slot||!s.equip?.[slot])throw Error('Escolha o equipamento compatível equipado.');
   if(field.balms[slot])throw Error('Já existe bálsamo ativo.');
