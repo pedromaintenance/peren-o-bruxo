@@ -122,7 +122,33 @@ for(const commerce of [9,2500]){
   if(sell>=buy)resale.push({city:city.id,id,commerceLevel:skillLevel(commerce),buy,sell});
  }
 }
-const report={scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Collection excludes walking, combat and human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
+// Diagnose remaining trust-boundary issues without changing legacy save semantics.
+const probes=[];
+function probe(name,fn){try{probes.push({name,accepted:true,result:fn()});}catch(err){probes.push({name,accepted:false,reason:String(err.message)});}}
+const baseline=stageFromClassic(newClassicState(),c);
+probe('collect supplied fabricated node',()=>{
+ const seed=baseline.worlds.activeSeed;
+ const world={seed,nodes:[{id:'c25-fake-node',itemId:'mat-agua-purificada',count:99,x:1,y:1,sprite:'herb'}]};
+ const t=applyTransaction(baseline,{type:'collect',seed,nodeId:'c25-fake-node',world},c);
+ return {applied:t.applied,quantity:t.result.quantity};
+});
+probe('legacy selectSeed bypasses renewal cooldown',()=>{
+ const a=applyTransaction(baseline,{type:'selectSeed',seed:'murin-c25-probe-a'},c).next;
+ const b=applyTransaction(a,{type:'selectSeed',seed:'murin-c25-probe-b'},c).next;
+ return {changed:a.worlds.activeSeed!==b.worlds.activeSeed,elapsed:clockPosition(b.worlds.clock)-clockPosition(a.worlds.clock)};
+});
+const professions={};
+for(const r of c.receitas){
+ const p=professions[r.pericia]??={recipes:0,withStation:0,zeroOrMissingInputs:0,missingCatalogInputs:0,stations:new Set()};
+ p.recipes++;
+ const cities=c.cidades.filter(city=>city.estacoes.includes(r.estacao));
+ if(cities.length)p.withStation++;
+ for(const city of cities)p.stations.add(city.id);
+ if(!r.ingredientes?.length||r.ingredientes.some(i=>!Number.isSafeInteger(i.quantidade)||i.quantidade<=0))p.zeroOrMissingInputs++;
+ if(r.ingredientes?.some(i=>!c.itensById[i.item]))p.missingCatalogInputs++;
+}
+for(const p of Object.values(professions))p.stations=[...p.stations].sort();
+const report={professions,probes,scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Collection excludes walking, combat and human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
 mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
 writeFileSync(new URL('../qa/cycle25-consolidation.json',import.meta.url),JSON.stringify(report,null,2));
-console.log(JSON.stringify({scenarios:scenarios.map(s=>({name:s.name,snapshots:s.snapshots.map(({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked})=>({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked}))})),nonnegativeSameCityResale:resale.length}));
+console.log(JSON.stringify({scenarios:scenarios.map(s=>({name:s.name,snapshots:s.snapshots.map(({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked})=>({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked}))})),nonnegativeSameCityResale:resale.length,professions,probes}));
