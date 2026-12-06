@@ -1,3 +1,4 @@
+import {professionalOffers,professionalStatus,professionalReward,professionalPoliticsText} from './professional-orders.js';
 import {researchOffers} from './research.js';
 import {dungeonForRegion,dungeonForSeed,dungeonStatus} from './dungeons.js';
 import {curseQuote} from './relics.js';
@@ -833,6 +834,13 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  if(hubTab==='urban'){
   title.textContent='Serviços urbanos · '+city.nome;
   const offers=urbanOffers(bridge.read(),catalogs,{maxHp:maxClassicHp(s,catalogs),maxMp:maxClassicMp(s)});
+  const contractEnv=bridge.read(),contract=professionalStatus(contractEnv,catalogs);
+  if(contract){
+   const info=catalogs.cidadesById[contract.city].nome+' · '+Math.max(0,Math.floor(contract.remaining/60))+'h restantes · '+professionalPoliticsText(contract,contractEnv)+' · '+contract.detail+(contract.kind==='gather'?' · coleta '+contract.collected+'/'+contract.quantity:'');
+   if(contract.kind==='alchemy'&&contract.preparations.length){for(const p of contract.preparations)offers.push({id:contract.id,commandType:'deliverProfessional',preparationId:p.id,label:'Entregar '+(p.name||p.id),provider:'Encomenda profissional',gold:0,minutes:contract.minutes,detail:info+' · Recebe '+professionalReward(contract,p,catalogs)+' moedas',allowed:contract.allowed,reason:contract.reason});}
+   else offers.push({id:contract.id,commandType:'deliverProfessional',label:'Entregar: '+contract.label,provider:'Encomenda profissional',gold:0,minutes:contract.minutes,detail:info+(contract.base!==null?' · Recebe '+contract.base+' moedas':''),allowed:contract.allowed,reason:contract.reason});
+   offers.push({id:contract.id,commandType:'cancelProfessional',label:'Cancelar encomenda',provider:'Encomenda profissional',gold:0,minutes:0,detail:'−2 reputação local e pessoal; sem nova oferta do mesmo tipo nesta semana.',allowed:true});
+  }else for(const q of professionalOffers(contractEnv,catalogs))for(const sponsor of [null,...q.sponsors])offers.push({id:q.id,commandType:'acceptProfessional',sponsor:sponsor?.id,label:'Aceitar: '+q.label+(sponsor?' ('+sponsor.name+')':''),provider:q.merchant.nome,gold:0,minutes:0,detail:q.detail+' · prazo 3 dias · '+(q.base!==undefined?'Recebe '+q.base+' moedas':'Remuneração conforme preparado')+' · '+professionalPoliticsText({...q,sponsor:sponsor?.id},contractEnv),allowed:q.allowed,reason:q.reason});
   for(const q of researchOffers(bridge.read(),catalogs))offers.push({...q,provider:'Estação de escrita',commandType:q.type,detail:q.detail+' · '+Object.entries(q.materials).map(([id,n])=>n+'× '+catalogs.itensById[id].nome).join(' · ')});
   if(city.estacoes.some(k=>['forja','curtume'].includes(k)))for(const x of s.gear.instances)for(const type of ['repairGear','upgradeGear']){const q=gearServiceQuote(s,catalogs,x.id,type);if(q&&city.estacoes.includes(q.station))offers.push({...q,label:q.label+' '+catalogs.itensById[x.itemId].nome+' ('+x.id+')',provider:'Estação de '+q.station,detail:'Condição '+x.condition+'% · qualidade '+x.quality+' · +'+x.upgrade+(q.material?' · '+q.quantity+' '+catalogs.itensById[q.material].nome:''),commandType:type});}
   const curseService=curseQuote(s,catalogs);if(curseService)offers.push({...curseService,provider:'Estação de encantamento',commandType:'releaseCurse',detail:curseService.description});
@@ -840,8 +848,8 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
   panel.textContent='Serviços conforme as estações e mercadores locais. O tempo, a fome e as condições ativas continuam avançando.';
   for(const offer of offers){
    const row=document.createElement('div');row.className='market-line';const copy=document.createElement('div');const label=document.createElement('b');label.textContent=offer.label;const detail=document.createElement('small');detail.textContent=offer.provider+' · '+offer.gold+' moedas · '+offer.minutes+' min · '+offer.detail+(offer.reason?' · '+offer.reason:'');copy.append(label,detail);
-   const btn=document.createElement('button');btn.type='button';btn.textContent=offer.commandType==='researchSite'?'Pesquisar':'Contratar';btn.dataset.urbanService=offer.id;btn.disabled=!offer.allowed;
-   btn.addEventListener('click',()=>{try{if(offer.commandType==='disenchantGear'&&!window.confirm('Remover permanentemente a inscrição e suas cargas, sem destruir o equipamento?'))return;bridge.execute({type:offer.commandType||'urbanService',id:offer.id,element:offer.element,tier:offer.tier});app.registry.set('combatProfile',bridge.combatProfile());$('hubStatus').textContent=offer.label+' concluído.';renderHub();updateHud();}catch(err){notifyProgressError(err)}});row.append(copy,btn);wrapper.append(row);
+   const btn=document.createElement('button');btn.type='button';btn.textContent=offer.commandType==='researchSite'?'Pesquisar':'Contratar';btn.dataset.urbanService=offer.id+(offer.sponsor?':'+offer.sponsor:'');btn.disabled=!offer.allowed;
+   btn.addEventListener('click',()=>{try{if(offer.commandType==='cancelProfessional'&&!window.confirm('Cancelar encomenda e perder reputação?'))return;if(offer.commandType==='acceptProfessional'&&offer.sponsor&&!window.confirm(offer.detail))return;if(offer.commandType==='disenchantGear'&&!window.confirm('Remover permanentemente a inscrição e suas cargas, sem destruir o equipamento?'))return;bridge.execute({type:offer.commandType||'urbanService',id:offer.id,element:offer.element,tier:offer.tier,sponsor:offer.sponsor,preparationId:offer.preparationId});app.registry.set('combatProfile',bridge.combatProfile());$('hubStatus').textContent=offer.label+' concluído.';renderHub();updateHud();}catch(err){notifyProgressError(err)}});row.append(copy,btn);wrapper.append(row);
   }
   urbanChoice=Math.min(urbanChoice,Math.max(0,offers.filter(o=>o.allowed).length-1));
  }else if(hubTab==='craft'){

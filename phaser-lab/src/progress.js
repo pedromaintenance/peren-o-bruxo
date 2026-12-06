@@ -1,3 +1,4 @@
+import {normalizeProfessional,acceptProfessional,professionalStatus,professionalProgress,professionalReward,closeProfessional} from './professional-orders.js';
 import {researchQuote,researchKey} from './research.js';
 import {dungeonForSeed,dungeonForRegion,dungeonStatus,dungeonCollection} from './dungeons.js';
 import {relicSpec,cursed,currentRelic,relicProfile,settleRelic,advanceRelics,craftRestriction,curseQuote,normalizeRelicFinds,relicDiscovery} from './relics.js';
@@ -101,6 +102,7 @@ export function normalizeClassic(raw,catalog){
   failed:integer(rawAlchemy.failed,0,MAX_COUNT),sources:normalizeDiscoveries(rawAlchemy.sources,catalog),field:normalizeField(rawAlchemy.field,n.equip)};
  if(new Set(n.alchemy.preparations.map(p=>p.id)).size!==n.alchemy.preparations.length)throw Error('Save contém preparados duplicados; preserve o backup para recuperação.');
  n.relations=normalizeRelations(raw.relations,catalog);
+ n.professional=normalizeProfessional(raw.professional,catalog);
  n.politics=normalizePolitics(raw.politics);
  n.politicalGameplay=normalizePoliticalGameplay(raw.politicalGameplay);
  n.urban=normalizeUrban(raw.urban);
@@ -422,9 +424,10 @@ export function applyTransaction(env,command,c){
   const rec=c.receitasById[command.id];if(craftRestriction(rec?.resultado))throw Error(craftRestriction(rec.resultado));if(!craftable(char,rec,c))throw Error('Faltam materiais, oficina ou proficiência.');
   for(const ing of rec.ingredientes)if(ing.quantidade!==0)add(char,ing.item,-ing.quantidade,c);
   add(char,rec.resultado,rec.quantidade,c);
+  const gearSerial=char.gear.serial;
   if(equipmentSlot(c.itensById[rec.resultado]))gainGear(char,rec.resultado,rec.quantidade,Math.min(2,Math.floor(Math.max(0,skillLevel(char.skills[rec.pericia])-rec.nivel)/20)));
   char.crafted++;char.skills[rec.pericia]+=7+rec.nivel/3;
-  result={type,item:rec.resultado,quantity:rec.quantidade,recipe:rec.id};
+  result={type,item:rec.resultado,quantity:rec.quantidade,recipe:rec.id,...(char.gear.serial>gearSerial?{gearIds:char.gear.instances.filter(x=>Number(x.id.slice(5))>gearSerial).map(x=>x.id)}:{})};
   record(char,`Fabricou ${rec.quantidade}× ${c.itensById[rec.resultado].nome}.`);
  }else if(['studySigil','enchantGear','rechargeGear','disenchantGear'].includes(type)){
   if(next.worlds.clock.dimension!=='carcaca')throw Error('Oficina disponível apenas na Carcaça.');
@@ -451,6 +454,25 @@ export function applyTransaction(env,command,c){
   char.skills[q.skill]+=type==='repairGear'?3:8;
   result={type,item:x.itemId,id:x.id,condition:x.condition,upgrade:x.upgrade,service:q,cost:{gold:q.gold}};
   record(char,q.label+' '+c.itensById[x.itemId].nome+' · '+q.gold+' moedas.');
+ }else if(type==='acceptProfessional'){
+  const accepted=acceptProfessional(next,c,command);result={type,id:accepted.id,label:'Aceitou encomenda '+accepted.kind};
+  record(char,result.label+' · prazo de 3 dias.');
+ }else if(type==='cancelProfessional'||type==='deliverProfessional'){
+  const q=professionalStatus(next,c);if(!q||q.id!==command.id||next.worlds.clock.dimension!=='carcaca')throw Error('Encomenda profissional indisponível.');
+  if(type==='cancelProfessional'){
+   closeProfessional(next,c,q,false);result={type,id:q.id,label:'Cancelou encomenda '+q.label};record(char,result.label+'.');
+  }else{
+   if(!q.allowed)throw Error(q.reason);
+   const prep=q.kind==='alchemy'?q.preparations.find(x=>x.id===command.preparationId):null;
+   if(q.kind==='alchemy'&&!prep)throw Error('Preparado não atende aos requisitos.');
+   const reward=professionalReward(q,prep,c);if(char.gold+reward>MAX_GOLD)throw Error('Limite de ouro excedido.');
+   if(q.kind==='craft'){
+    add(char,q.itemId,-1,c);char.gear.instances=char.gear.instances.filter(x=>x.id!==q.gearId);
+   }else if(q.kind==='alchemy')char.alchemy.preparations=char.alchemy.preparations.filter(x=>x.id!==prep.id);
+   else if(q.kind==='gather')add(char,q.itemId,-q.quantity,c);
+   else for(const [id,n] of Object.entries(q.materials||{}))add(char,id,-n,c);
+   result={type,id:q.id,label:q.label,service:{minutes:q.minutes},reward,completed:false,kind:q.kind,gearId:q.gearId,preparationId:prep?.id};
+  }
  }else if(type==='researchSite'){
   const q=researchQuote(next,c,command.id);if(!q?.allowed)throw Error(q?.reason||'Pesquisa indisponível.');
   for(const [id,n] of Object.entries(q.materials))add(char,id,-n,c);
@@ -603,7 +625,7 @@ export function applyTransaction(env,command,c){
    throw Error('Pulso do relógio inválido (1 a 60 minutos).');
   result={type,minutes:command.minutes};
  }else throw Error('Transação desconhecida: '+type);
- const duration=['urbanService','repairGear','upgradeGear','studySigil','enchantGear','rechargeGear','disenchantGear','releaseCurse','researchSite'].includes(type)?result.service.minutes:result.type==='sleep'?result.hours*60:
+ const duration=['urbanService','repairGear','upgradeGear','studySigil','enchantGear','rechargeGear','disenchantGear','releaseCurse','researchSite','deliverProfessional'].includes(type)?result.service.minutes:result.type==='sleep'?result.hours*60:
   actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:type==='collect'&&dungeonForSeed(command.seed)?{...command,world:buildExpedition(command.seed)}:command)+(result.crossing?.minutes||0);
  if(duration>0){
   const beforeClock=clockPosition(next.worlds.clock),moved=advanceWorldClock(next.worlds.clock,duration);
@@ -631,6 +653,15 @@ export function applyTransaction(env,command,c){
    next.worlds.eventLog=next.worlds.eventLog.slice(-40);
   }
  }
+ if(type==='deliverProfessional'){
+  const q=professionalStatus(old,c);
+  if(char.survival.alive&&char.hp>0){
+   char.gold+=result.reward;char.skills.comercio=Math.min(500000,char.skills.comercio+4);
+   if(['repair','upgrade'].includes(q.kind))char.skills.forja=Math.min(500000,char.skills.forja+(q.kind==='repair'?3:8));
+   result.changes=closeProfessional(next,c,q,true);result.completed=true;char.contractCount++;
+   record(char,'Concluiu '+q.label+' por '+result.reward+' moedas.');
+  }else{closeProfessional(next,c,q,false);result.reward=0;}
+ }
  if(type==='researchSite'){
   if(char.survival.alive&&char.hp>0){
    const q=result.service;for(const [skill,points] of Object.entries(q.points))char.skills[skill]=Math.min(500000,char.skills[skill]+points);
@@ -650,8 +681,9 @@ export function applyTransaction(env,command,c){
  result.cost={...result.cost,dailyActions:0,minutes:next.worlds.clock.dimension==='carcaca'?duration:0};
  result.date=erisianDate(next.worlds.clock).label;
  char.hp=Math.min(char.hp,maxClassicHp(char,c));char.mp=Math.min(char.mp,maxClassicMp(char));
+ professionalProgress(next,c,command,result);
  if(key)next.ledger[key]=result;
- next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:['urbanService','researchSite','selectDungeon'].includes(type)?result.label:result.item||''}].slice(-80);
+ next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:['urbanService','researchSite','selectDungeon','acceptProfessional','deliverProfessional','cancelProfessional'].includes(type)?result.label:result.item||''}].slice(-80);
  return {next,result,applied:true};
 }
 /** Storage adapter. Commit verifies latest revision and atomically writes first. */
