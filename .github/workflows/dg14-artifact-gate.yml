@@ -1,0 +1,87 @@
+name: DG-14 — homologação do ZIP original DG-13
+on:
+  push:
+    branches: ['experimento/dg-14-homologacao-candidato']
+    paths: ['.github/workflows/dg14-artifact-gate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  artifact-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CANDIDATE: f348fb7efd69d4976ff42f3ab489c1cfbda8f104
+      PUBLISHED_SOURCE: abd24bd8aa4e9a57865a73370b9b57a5e4875543
+      ARTIFACT_ID: '16001040817'
+      EXPECTED_DIGEST: bc0d069baee62e53ee42c8ec77e2297b2826ae756bb4bf46026e15ced914dca2
+      PEREN_PREVIEW_URL: http://127.0.0.1:4173/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f348fb7efd69d4976ff42f3ab489c1cfbda8f104
+          fetch-depth: 0
+      - name: Garantir escopo mínimo de DG13
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git merge-base --is-ancestor "$PUBLISHED_SOURCE" "$CANDIDATE"
+          diff -u <(printf '%s\n' .github/workflows/dg13-release-candidate.yml data/receitas.json docs/dg13-integracao-publicacao.md ferramentas/build_data.py phaser-lab/tests/dg13-candidate.test.mjs | sort) <(git diff --name-only "$PUBLISHED_SOURCE" "$CANDIDATE" | sort)
+      - name: Baixar e conferir o ZIP original, sem recompilar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/dg13.zip"
+          echo "$EXPECTED_DIGEST  $RUNNER_TEMP/dg13.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import os, pathlib, zipfile, stat
+          path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'dg13.zip'
+          dest = pathlib.Path('phaser-lab/dist').resolve()
+          assert not dest.exists(), 'Não sobrescrever dist existente'
+          with zipfile.ZipFile(path) as z:
+              assert z.testzip() is None
+              names=set()
+              for info in z.infolist():
+                  p=pathlib.PurePosixPath(info.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in info.filename
+                  assert info.filename not in names and not stat.S_ISLNK(info.external_attr >> 16)
+                  names.add(info.filename)
+              z.extractall(dest)
+          PY
+          test "$(cat phaser-lab/dist/VERSION.txt)" = "source_commit=$CANDIDATE"
+          cmp data/itens.json phaser-lab/dist/data/itens.json
+          cmp data/receitas.json phaser-lab/dist/data/receitas.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar apenas dependências de teste
+        working-directory: phaser-lab
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium --with-deps
+      - name: Servir somente o artefato original
+        shell: bash
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory phaser-lab/dist > "$RUNNER_TEMP/dg14-http.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fsS "$PEREN_PREVIEW_URL" > /dev/null && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/dg14-http.log"
+          exit 1
+      - name: Bancada e sigilo
+        working-directory: phaser-lab
+        run: node scripts/alchemy-browser-smoke.mjs
+      - name: Consumo e persistência em exploração
+        working-directory: phaser-lab
+        run: node scripts/prepared-exploration-browser-smoke.mjs
+      - name: Equipamentos e transações
+        working-directory: phaser-lab
+        run: node scripts/equipment-consumables-browser-smoke.mjs
+      - name: Relógio e sobrevivência
+        working-directory: phaser-lab
+        run: node scripts/survival-browser-smoke.mjs
+      - name: Confirmar que o teste não alterou os catálogos entregues
+        run: |
+          cmp data/itens.json phaser-lab/dist/data/itens.json
+          cmp data/receitas.json phaser-lab/dist/data/receitas.json
+          test "$(cat phaser-lab/dist/VERSION.txt)" = "source_commit=$CANDIDATE"
