@@ -12,9 +12,9 @@ export const PROFILE_STOCK=Object.freeze({
  oculto:['ger-pergaminho-vazio','ger-vela-runica','scroll-curar-ferimentos','scroll-maos-flamejantes','scroll-toque-chocante']
 });
 const LOCAL={
- portomonte:{alquimia:['ing-blue-mountain-flower','ing-red-mountain-flower','ing-mudcrab-chitin'],provisoes:['mat-couro-curtido','mat-carvao-de-forja','mat-sal-de-mare','mat-linha-de-seda'],oculto:['mat-linho-de-demeter','dmg-anel-de-natacao']},
- thargrid:{mineracao:['mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha','mat-minerio-de-ouro'],oculto:['scroll-bola-de-fogo','dmg-anel-de-calor']},
- ironwood:{alquimia:['ing-blue-mountain-flower','ing-white-cap','mat-seiva-vital'],forja:['mat-madeira-de-ironwood','mat-couro-curtido']},
+ portomonte:{alquimia:['ing-blue-mountain-flower','ing-red-mountain-flower','ing-mudcrab-chitin','ing-butterfly-wing'],provisoes:['mat-couro-curtido','mat-carvao-de-forja','mat-sal-de-mare','mat-linha-de-seda'],oculto:['mat-linho-de-demeter','dmg-anel-de-natacao']},
+ thargrid:{mineracao:['mat-ferro-bruto','mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha','mat-minerio-de-ouro'],oculto:['scroll-bola-de-fogo','dmg-anel-de-calor']},
+ ironwood:{alquimia:['ing-blue-mountain-flower','ing-butterfly-wing','ing-white-cap','mat-seiva-vital'],forja:['mat-madeira-de-ironwood','mat-couro-curtido']},
  garganta:{mineracao:['mat-ferro-bruto','mat-minerio-de-mitral'],oculto:['mat-tinta-runica','mat-cristal-de-alma-menor','mat-po-de-gema','dmg-broche-do-escudo']},
  drakport:{oculto:['dmg-anel-de-andar-na-agua'],provisoes:['food-ensopado-de-rio','ing-river-betty','ing-histcarp']},
  'boca-abismo':{forja:['mat-minerio-de-adamante'],alquimia:['ing-river-betty','ing-glowing-mushroom'],oculto:['mat-cristal-de-alma-maior','mat-cristal-de-alma-menor','mat-tinta-runica','mat-po-de-gema']},
