@@ -432,8 +432,8 @@ export function applyTransaction(env,command,c){
   if(!q||!q.allowed)throw Error(q?.reason||'Equipamento indisponível.');
   const x=char.gear.instances.find(x=>x.id===q.id);char.gold-=q.gold;
   if(q.material)add(char,q.material,-q.quantity,c);
-  if(type==='repairGear')x.condition=100;else x.upgrade++;
-  char.skills.forja+=type==='repairGear'?3:8;
+  if(type==='repairGear'){x.condition=100;delete x.wearRemainder;}else x.upgrade++;
+  char.skills[q.skill]+=type==='repairGear'?3:8;
   result={type,item:x.itemId,id:x.id,condition:x.condition,upgrade:x.upgrade,service:q,cost:{gold:q.gold}};
   record(char,q.label+' '+c.itensById[x.itemId].nome+' · '+q.gold+' moedas.');
  }else if(type==='urbanService'){

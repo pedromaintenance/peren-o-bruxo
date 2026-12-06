@@ -1,6 +1,8 @@
 
 /** Experimental individual equipment ledger, compatible with bag/equip projections. */
 import {normalizeInscription} from './enchantments.js';
+import {materialProfile,materialWear} from './materials.js';
+import {craftBonus} from './exploration-alchemy.js';
 export const slotFor=item=>({arma:'weapon',armadura:'armor',escudo:'armor',reliquia:'relic',acessorio:'relic'})[item?.categoria]||null;
 const clamp=(n,min,max,fallback)=>Number.isSafeInteger(n)?Math.max(min,Math.min(max,n)):fallback;
 const fresh=(id,itemId,quality=0)=>({id,itemId,condition:100,quality,upgrade:0});
@@ -9,7 +11,7 @@ export function normalizeGear(raw,bag,equip,c){
  const rows=[],used=new Set();let serial=clamp(raw?.serial,0,Number.MAX_SAFE_INTEGER-10000,0);
  for(const x of Array.isArray(raw?.instances)?raw.instances:[]){
   if(!/^gear-[0-9]+$/.test(x?.id)||used.has(x.id)||!slotFor(c.itensById[x.itemId])||!Number.isSafeInteger(Number(x.id.slice(5))))throw Error('Registro individual inválido.');
-  used.add(x.id);serial=Math.max(serial,Number(x.id.slice(5)));rows.push({...fresh(x.id,x.itemId),condition:clamp(x.condition,0,100,100),quality:clamp(x.quality,0,2,0),upgrade:clamp(x.upgrade,0,3,0),...(normalizeInscription(x.inscription,c.itensById[x.itemId])?{inscription:normalizeInscription(x.inscription,c.itensById[x.itemId])}:{})});
+  used.add(x.id);serial=Math.max(serial,Number(x.id.slice(5)));rows.push({...fresh(x.id,x.itemId),condition:clamp(x.condition,0,100,100),quality:clamp(x.quality,0,2,0),upgrade:clamp(x.upgrade,0,3,0),...(Number.isSafeInteger(x.wearRemainder)&&x.wearRemainder>0&&x.wearRemainder<100&&x.condition>0?{wearRemainder:x.wearRemainder}:{}),...(normalizeInscription(x.inscription,c.itensById[x.itemId])?{inscription:normalizeInscription(x.inscription,c.itensById[x.itemId])}:{})});
  }
  const active={weapon:null,armor:null,relic:null};
  function create(itemId){if(rows.length>=LIMIT)throw Error('Limite técnico de equipamentos individuais.');const x=fresh('gear-'+(++serial),itemId);rows.push(x);return x;}
@@ -43,14 +45,14 @@ export function wearGear(s,b){
  const result={};for(const [slot,k] of [['weapon','weaponWear'],['armor','armorWear']]){
   const item=activeGear(s,slot);if(!item||b.gearIds?.[slot]!==item.id)continue;
   const n=Number.isSafeInteger(b[k])?Math.max(0,Math.min(b[k],Math.max(1,b.round||1)*3)):0;
-  item.condition=Math.max(0,item.condition-n);result[slot]=n;
+  const before=item.condition;materialWear(item,n);result[slot]=before-item.condition;
  }return result;
 }
 export function gearServiceQuote(s,c,id,type){
  const x=s.gear?.instances.find(x=>x.id===id),item=c.itensById[x?.itemId],city=c.cidadesById[s.city];if(!x||!item||!['weapon','armor'].includes(slotFor(item)))return null;
- const upgrade=type==='upgradeGear',station=city.estacoes.includes('forja'),skill=Math.min(100,1+Math.floor(Math.sqrt(Math.max(0,s.skills.forja)*4)));
+ const p=materialProfile(item.id),upgrade=type==='upgradeGear',station=city.estacoes.includes(p.station),skill=Math.min(100,1+Math.floor(Math.sqrt(Math.max(0,s.skills[p.station])*4))+craftBonus(s.alchemy?.field,p.station));
  const gold=upgrade?Math.ceil(item.valor*.35)*(x.upgrade+1):Math.max(1,Math.ceil(item.valor*(100-x.condition)/200));
- const material=upgrade?'mat-ferro-bruto':null,quantity=upgrade?x.upgrade+1:0;
- const reason=!station?'Requer uma forja.':upgrade?(x.upgrade>=3?'Aprimoramento máximo.':skill<10+10*x.upgrade?'Ferraria insuficiente.':x.condition<100?'Repare antes de aprimorar.':(s.bag[material]||0)<quantity?'Falta ferro bruto.':''):x.condition===100?'Condição máxima.':'';
- return {id,type,label:upgrade?'Aprimorar':'Reparar',gold,minutes:upgrade?90:30+Math.ceil((100-x.condition)/5),material,quantity,allowed:!reason&&s.gold>=gold,reason:reason||(s.gold<gold?'Ouro insuficiente.':'')};
+ const material=upgrade?p.material:null,quantity=upgrade?x.upgrade+1:0;
+ const reason=!station?'Requer estação de '+p.station+'.':upgrade?(x.upgrade>=3?'Aprimoramento máximo.':skill<10+10*x.upgrade?'Proficiência insuficiente.':x.condition<100||x.wearRemainder?'Repare antes de aprimorar.':(s.bag[material]||0)<quantity?'Falta '+(c.itensById[material]?.nome||material)+'.':''):x.condition===100&&!x.wearRemainder?'Condição máxima.':'';
+ return {id,type,skill:p.station,station:p.station,label:upgrade?'Aprimorar':'Reparar',gold,minutes:upgrade?90:30+Math.ceil((100-x.condition)/5),material,quantity,allowed:!reason&&s.gold>=gold,reason:reason||(s.gold<gold?'Ouro insuficiente.':'')};
 }
