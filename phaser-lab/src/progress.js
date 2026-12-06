@@ -226,7 +226,7 @@ function levelUp(s,c,experience){
 }
 export function purchasePrice(s,item,city){let k=1.15+(city.perigo*.04);
  if(item.categoria==='ingrediente'?isLocalIngredient(item,city):item.zona===city.id)k*=item.categoria==='material'?.62:.78;if(item.nivel>city.perigo)k*=1.5;
- return Math.max(1,Math.ceil(ingredientValue(item)*k*(1-Math.min(.18,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/800))))}
+ return Math.max(2,Math.ceil(ingredientValue(item)*k*(1-Math.min(.18,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/800))))}
 export function salePrice(s,item,city){const factor=(item.categoria==='ingrediente'?isLocalIngredient(item,city):item.zona===city.id)?.48:item.zona&&item.categoria==='material'?.90:.72;return Math.max(1,Math.min(purchasePrice(s,item,city)-1,Math.floor(ingredientValue(item)*factor*(1+Math.min(.35,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/260)))))}
 /**
  * Price quote for a single atomic batch; reproduces N individual trades,
@@ -294,13 +294,15 @@ export function applyTransaction(env,command,c){
  }
  if(type==='victory'||type==='escape')key=command.battle?.key?'battle:'+String(command.battle.key):null;
  if(key&&old.ledger[key])return {next:env,result:old.ledger[key],applied:false};
- const next=jsonCopy(old),char=next.character;let result={type};
+ const next=jsonCopy(old),char=next.character;let result={type},collectionWorld=null;
  const activeDungeon=dungeonForSeed(next.worlds.activeSeed);
  if(activeDungeon&&(type==='victory'||type==='escape')){const status=dungeonStatus(next,activeDungeon);if(status.won||command.battle?.key!==status.battleKey||command.battle?.enemyId!==activeDungeon.guardian)throw Error('Guardião ou tentativa de masmorra inválida.');}
  if(!activeDungeon&&(type==='victory'||type==='escape')&&dungeonForSeed(String(command.battle?.key||'').split('::')[0]))throw Error('Entre na masmorra antes do combate.');
  if(!canAct(char.survival))throw Error('Peren morreu. Nenhuma ação é permitida sem uma mecânica de ressurreição.');
  if(type==='collect'){
-  const d=dungeonForSeed(command.seed),w=d?buildExpedition(command.seed):command.world,node=d?dungeonCollection(next,command.seed,command.nodeId,w):w?.nodes?.find(n=>n.id===command.nodeId);
+  if(typeof command.seed!=='string'||command.seed!==next.worlds.activeSeed)throw Error('Coleta exige a rota ativa.');
+  const d=dungeonForSeed(command.seed),w=buildExpedition(command.seed),node=d?dungeonCollection(next,command.seed,command.nodeId,w):w.nodes.find(n=>n.id===command.nodeId);
+  collectionWorld=w;
   if(!node||String(w.seed)!==String(command.seed)||!Number.isInteger(node.count))throw Error('Coleta não corresponde ao mapa.');
   add(char,node.itemId,node.count,c);char.skills.coleta+=node.count*2;
   rememberSource(char,c,node.itemId,'collect',regionFromSeed(command.seed).id);
@@ -557,7 +559,11 @@ export function applyTransaction(env,command,c){
    result={type,item:command.id,gold:quote.gold,quantity:quote.quantity,merchantId:quote.merchantId};
  }else if(type==='selectSeed'){
   const seed=String(command.seed||'');if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed)||dungeonForSeed(seed))throw Error('Seed inválida.');
-  next.worlds.activeSeed=seed;next.worlds.routes[regionFromSeed(seed).id]={seed,createdAt:clockPosition(next.worlds.clock)};result={type,seed};
+  const region=regionFromSeed(seed),now=clockPosition(next.worlds.clock),prior=next.worlds.routes[region.id];
+  if(region.id!==regionFromSeed(next.worlds.activeSeed).id||region.city!==char.city||dungeonForSeed(next.worlds.activeSeed))throw Error('Use a viagem regional para mudar de rota.');
+  if(seed!==next.worlds.activeSeed&&old.revision>0&&routeRenewRemaining(prior,now)>0)throw Error('A nova rota estará disponível após 24 horas da Carcaça.');
+  if(seed!==next.worlds.activeSeed){next.worlds.activeSeed=seed;next.worlds.routes[region.id]={seed,createdAt:now};}
+  result={type,seed};
  }else if(type==='selectDungeon'){
   const d=dungeonForRegion(command.regionId),region=REGION_BY_ID[command.regionId];if(!d||!region||next.worlds.clock.dimension!=='carcaca')throw Error('Masmorra indisponível.');
   const crossing=borderQuote(char,region,command.travelMode??'regular');if(char.city!==region.city)crossing.minutes+=120+region.danger*60;char.gold-=crossing.gold;
@@ -626,7 +632,7 @@ export function applyTransaction(env,command,c){
   result={type,minutes:command.minutes};
  }else throw Error('Transação desconhecida: '+type);
  const duration=['urbanService','repairGear','upgradeGear','studySigil','enchantGear','rechargeGear','disenchantGear','releaseCurse','researchSite','deliverProfessional'].includes(type)?result.service.minutes:result.type==='sleep'?result.hours*60:
-  actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:type==='collect'&&dungeonForSeed(command.seed)?{...command,world:buildExpedition(command.seed)}:command)+(result.crossing?.minutes||0);
+  actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:type==='collect'?{...command,world:collectionWorld}:command)+(result.crossing?.minutes||0);
  if(duration>0){
   const beforeClock=clockPosition(next.worlds.clock),moved=advanceWorldClock(next.worlds.clock,duration);
   next.worlds.clock=moved.clock;

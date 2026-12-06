@@ -1,21 +1,22 @@
 // C25: deterministic economy stress test through the actual transaction engine.
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
-import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,purchasePrice,salePrice,validatePhaserBackup,skillLevel} from '../src/progress.js';
+import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,purchasePrice,salePrice,validatePhaserBackup,skillLevel,toCombatProfile} from '../src/progress.js';
 import {merchantStockIds,merchantAccepts} from '../src/economy.js';
 import {clockPosition} from '../src/carcaca-time.js';
 import {professionalOffers,professionalStatus} from '../src/professional-orders.js';
-import {buildExpedition} from '../src/regions.js';
+import {buildExpedition,spawnRegionalCreatures} from '../src/regions.js';
+import {newBattle,stepBattle,battleRng,encounterKey} from '../src/combat.js';
 import {routeRenewRemaining} from '../src/ecology.js';
 const get=k=>JSON.parse(readFileSync(new URL('../../data/'+k+'.json',import.meta.url)));
 const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(k=>[k,get(k)])));
 const DAY=1440, horizons=[7,30,90], ration='ger-racoes-de-viagem';
-const knownRejection=/ouro insuficiente|estoque|demanda|indisponível|faltam|ingredientes insuficientes|requer|quantidade|prazo|requisitos|patrocinador|não negocia|não está|não pode|morto|morreu|limite|rota estará/i;
+const knownRejection=/24 horas|coleta exige|ouro insuficiente|estoque|demanda|indisponível|faltam|ingredientes insuficientes|requer|quantidade|prazo|requisitos|patrocinador|não negocia|não está|não pode|morto|morreu|limite|rota estará/i;
 function simulate(name,city,work,trained=false){
  const init=newClassicState();init.city=city;
  if(trained)init.skills.forja=300; // explicit experienced fixture, not a normal progression claim
  let e=stageFromClassic(init,c),start=clockPosition(e.worlds.clock);
- const totals={income:0,expense:0,actions:0,food:0,sleepMinutes:0,blocked:{},byType:{}},snapshots=[];
+ const totals={income:0,expense:0,actions:0,food:0,sleepMinutes:0,battles:{won:0,lost:0,fled:0,potions:0,turns:0},blocked:{},byType:{}},snapshots=[];
  const now=()=>clockPosition(e.worlds.clock);
  function act(command,optional=false){
   const before=JSON.stringify(e),oldGold=e.character.gold,oldTime=now();
@@ -43,7 +44,7 @@ function simulate(name,city,work,trained=false){
   if(!e.character.bag[ration])act({type:'buy',id:ration},true);
   if(e.character.bag[ration])act({type:'eat'},true);
  }
- const ctx={act,get env(){return e},now,eatIfNeeded};
+ const ctx={act,get env(){return e},now,eatIfNeeded,battles:totals.battles};
  function snapshot(day){
   const s=e.character;
   const markedInventory=Object.entries(s.bag).reduce((sum,[id,n])=>sum+n*salePrice(s,c.itensById[id],c.cidadesById[s.city]),0);
@@ -53,7 +54,7 @@ function simulate(name,city,work,trained=false){
  for(let day=1;day<=90;day++){
   const target=start+day*DAY;
   if(e.character.survival.alive){
-   eatIfNeeded();work(ctx,day);eatIfNeeded();
+   eatIfNeeded();if(e.character.survival.alive)work(ctx,day);eatIfNeeded();
    if(e.character.survival.alive&&now()+480<=target)act({type:'sleep',hours:8});
    while(now()<target&&e.character.survival.alive){
     eatIfNeeded();
@@ -90,7 +91,7 @@ const scenarios=[
   }
  },true),
  simulate('coletor-murin','portomonte',(ctx,day)=>{
-  const prior=ctx.env.worlds.routes.murin;
+  const prior=ctx.env.worlds.routes?.murin;
   const renew=Boolean(prior)&&routeRenewRemaining(prior,ctx.now())===0;
   const t=ctx.act({type:'selectRegion',regionId:'murin',seed:'murin-c25-'+day,renew},true);
   if(!t)return;
@@ -98,9 +99,27 @@ const scenarios=[
   const city=c.cidadesById[ctx.env.character.city];
   const nodes=world.nodes.filter(n=>city.mercadores.some(m=>merchantAccepts(m,c.itensById[n.itemId]))).slice(0,4);
   for(const n of nodes){
+   if(!ctx.env.character.survival.alive)break;
    const got=ctx.act({type:'collect',seed:world.seed,nodeId:n.id,world});
-   if(got.applied)ctx.act({type:'sell',id:n.itemId,quantity:n.count},true);
+   if(got.applied&&ctx.env.character.survival.alive)ctx.act({type:'sell',id:n.itemId,quantity:n.count},true);
   }
+ }),
+ simulate('cacador-murin','portomonte',(ctx,day)=>{
+  const prior=ctx.env.worlds.routes?.murin;
+  const renew=Boolean(prior)&&routeRenewRemaining(prior,ctx.now())===0;
+  if(!ctx.act({type:'selectRegion',regionId:'murin',seed:'murin-c26-hunt-'+day,renew},true))return;
+  const world=buildExpedition(ctx.env.worlds.activeSeed);
+  const beast=spawnRegionalCreatures(world).find(b=>!ctx.env.ledger['battle:'+encounterKey(world.seed,b.instanceId)]);
+  if(!beast||!ctx.env.character.survival.alive)return;
+  const key=encounterKey(world.seed,beast.instanceId),rng=battleRng(key);
+  let b=newBattle(beast,toCombatProfile(ctx.env,c),key);const startPotions=b.potions;
+  for(let turn=0;turn<100&&b.status==='active';turn++){
+   const action=b.playerHp<b.playerMaxHp*.4&&b.potions>0?'potion':b.playerHp<b.playerMaxHp*.2?'flee':'attack';
+   const step=stepBattle(b,action,rng);assert.ok(!step.error,step.error);b=step.state;ctx.battles.turns++;
+  }
+  if(b.status==='active')b=stepBattle(b,'flee',rng).state;
+  const t=ctx.act({type:b.status==='won'?'victory':'escape',battle:b});
+  if(t.applied){ctx.battles[b.status]++;ctx.battles.potions+=startPotions-b.potions;}
  }),
  simulate('comerciante-prata','thargrid',(ctx)=>{
   const id='mat-minerio-de-prata';
@@ -148,7 +167,9 @@ for(const r of c.receitas){
  if(r.ingredientes?.some(i=>!c.itensById[i.item]))p.missingCatalogInputs++;
 }
 for(const p of Object.values(professions))p.stations=[...p.stations].sort();
-const report={professions,probes,scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Collection excludes walking, combat and human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
+const report={professions,probes,scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Collection excludes walking and combat; hunter uses deterministic real battle turns without walking or equipment replacement; all policies exclude human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
 mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
 writeFileSync(new URL('../qa/cycle25-consolidation.json',import.meta.url),JSON.stringify(report,null,2));
 console.log(JSON.stringify({scenarios:scenarios.map(s=>({name:s.name,snapshots:s.snapshots.map(({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked})=>({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked}))})),nonnegativeSameCityResale:resale.length,professions,probes}));
+assert.equal(resale.length,0,'Nonnegative resale spread');
+assert.ok(probes.every(p=>!p.accepted),'Trust-boundary probe accepted');
