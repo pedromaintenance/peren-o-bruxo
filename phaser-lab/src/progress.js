@@ -4,6 +4,7 @@ import {normalizePolitics,factionOffers,completeFactionService,factionName} from
 import {normalizePoliticalGameplay,borderQuote,refugeOffer,huntOffer,huntStatus,registerHuntVictory} from './political-gameplay.js';
 import {normalizeUrban,urbanOffers} from './urban-services.js';
 import {normalizeGear,activeGear,bagGear,gainGear,removeGear,gearContribution,wearGear,gearServiceQuote} from './equipment-condition.js';
+import {normalizeSigils,arcaneQuote,TIERS,battleInscription,settleInscription} from './enchantments.js';
 import {ingredientValue,isLocalIngredient,normalizeDiscoveries,rememberSource} from './alchemy-economy.js';
 /**
  * M1d -- shared, Phaser-independent, transaction-based RPG state adapter.
@@ -101,6 +102,7 @@ export function normalizeClassic(raw,catalog){
  n.politicalGameplay=normalizePoliticalGameplay(raw.politicalGameplay);
  n.urban=normalizeUrban(raw.urban);
  n.gear=normalizeGear(raw.gear,n.bag,n.equip,catalog);
+ n.sigils=normalizeSigils(raw.sigils);
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
@@ -188,7 +190,7 @@ function checkEnvelope(raw,c){
 export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
  return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
-  playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,weaponId:s.equip?.weapon||null,gearIds:{weapon:activeGear(s,'weapon')?.id||null,armor:activeGear(s,'armor')?.id||null},field:jsonCopy(s.alchemy.field||{}),vampireDay:vampireStage(s.alchemy.field)===3&&env.worlds.clock.dimension==='carcaca'&&env.worlds.clock.minute>=360&&env.worlds.clock.minute<1080,
+  playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,weaponId:s.equip?.weapon||null,gearIds:{weapon:activeGear(s,'weapon')?.id||null,armor:activeGear(s,'armor')?.id||null},inscriptions:{weapon:battleInscription(activeGear(s,'weapon')),armor:battleInscription(activeGear(s,'armor'))},field:jsonCopy(s.alchemy.field||{}),vampireDay:vampireStage(s.alchemy.field)===3&&env.worlds.clock.dimension==='carcaca'&&env.worlds.clock.minute>=360&&env.worlds.clock.minute<1080,
   potions:s.bag['ger-pocao-restauradora']||0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
 }
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
@@ -301,6 +303,7 @@ export function applyTransaction(env,command,c){
   // XP and loot from same canonical monster; never from UI-supplied values.
   char.hp=integer(b.playerHp,0,maxClassicHp(char,c));char.mp=integer(b.playerMp,0,maxClassicMp(char));
   const wear=wearGear(char,b);
+  const chargesSpent={weapon:settleInscription(char,b,'weapon'),armor:settleInscription(char,b,'armor')};
   char.alchemy.preparations=reconcileBattlePreparations(char.alchemy.preparations,b.preparations||[]);
   if(b.exposedToxin===4&&TOXIN_SOURCE.has(b.enemyId)){char.alchemy.field.toxin={power:4,remaining:60};record(char,'Peren foi intoxicado.');}
   if(b.exposedDisease==='febre_dos_esporos'&&['mob-fungo-violeta','mob-espeto-infectado'].includes(b.enemyId)&&!char.alchemy.field.disease){char.alchemy.field.disease={id:b.exposedDisease,elapsed:0};record(char,'Peren contraiu a febre dos esporos.');}
@@ -310,11 +313,12 @@ export function applyTransaction(env,command,c){
   const loot=alchemyLoot(b.enemyId,reward.drop);for(const [id,n] of Object.entries(loot)){add(char,id,n,c);rememberSource(char,c,id,'drop',regionFromSeed(next.worlds.activeSeed).id,b.enemyId);}char.gold+=mon.ouro;char.kills++;
   if(registerHuntVictory(char,regionFromSeed(next.worlds.activeSeed).id,b.enemyId))record(char,'Objetivo de caça concluído. Retorne à facção contratante.');
   const levels=levelUp(char,c,mon.xp);char.skills.arcanismo+=4+integer(b.castPoints,0,Math.min(10000,(b.round||1)*15));
-  result={type,monster:b.enemyId,gold:mon.ouro,xp:mon.xp,items:loot,levels,wear,key:b.key};
+  result={type,monster:b.enemyId,gold:mon.ouro,xp:mon.xp,items:loot,levels,wear,chargesSpent,key:b.key};
   record(char,`Venceu ${mon.nome}: +${mon.ouro} moedas, +${mon.xp} XP.`);
  }else if(type==='escape'){
   const b=command.battle;if(!['fled','lost'].includes(b?.status))throw Error('Retirada inválida.');
   const wear=wearGear(char,b);
+  const chargesSpent={weapon:settleInscription(char,b,'weapon'),armor:settleInscription(char,b,'armor')};
   char.alchemy.preparations=reconcileBattlePreparations(char.alchemy.preparations,b.preparations||[]);
   if(b.exposedToxin===4&&TOXIN_SOURCE.has(b.enemyId)){char.alchemy.field.toxin={power:4,remaining:60};record(char,'Peren foi intoxicado.');}
   if(b.exposedDisease==='febre_dos_esporos'&&['mob-fungo-violeta','mob-espeto-infectado'].includes(b.enemyId)&&!char.alchemy.field.disease){char.alchemy.field.disease={id:b.exposedDisease,elapsed:0};record(char,'Peren contraiu a febre dos esporos.');}
@@ -324,7 +328,7 @@ export function applyTransaction(env,command,c){
   if(remaining>had)throw Error('Poções divergentes.');
   if(remaining===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=remaining;
   char.skills.arcanismo+=integer(b.castPoints,0,Math.min(10000,(b.round||1)*15));
-  result={type,status:b.status,wear,key:b.key||null};record(char,b.status==='fled'?'Escapou de uma batalha.':'Foi resgatado após uma derrota.');
+  result={type,status:b.status,wear,chargesSpent,key:b.key||null};record(char,b.status==='fled'?'Escapou de uma batalha.':'Foi resgatado após uma derrota.');
  }else if(type==='usePreparation'){
   if(command.context!=='exploration')throw Error('Uso fora de combate exige contexto de exploração.');
   const matches=char.alchemy.preparations.filter(p=>p.id===command.id);
@@ -403,12 +407,25 @@ export function applyTransaction(env,command,c){
   }
  }else if(type==='craft'){
   const rec=c.receitasById[command.id];if(!craftable(char,rec,c))throw Error('Faltam materiais, oficina ou proficiência.');
-  for(const ing of rec.ingredientes)add(char,ing.item,-ing.quantidade,c);
+  for(const ing of rec.ingredientes)if(ing.quantidade!==0)add(char,ing.item,-ing.quantidade,c);
   add(char,rec.resultado,rec.quantidade,c);
   if(equipmentSlot(c.itensById[rec.resultado]))gainGear(char,rec.resultado,rec.quantidade,Math.min(2,Math.floor(Math.max(0,skillLevel(char.skills[rec.pericia])-rec.nivel)/20)));
   char.crafted++;char.skills[rec.pericia]+=7+rec.nivel/3;
   result={type,item:rec.resultado,quantity:rec.quantidade,recipe:rec.id};
   record(char,`Fabricou ${rec.quantidade}× ${c.itensById[rec.resultado].nome}.`);
+ }else if(['studySigil','enchantGear','rechargeGear','disenchantGear'].includes(type)){
+  if(next.worlds.clock.dimension!=='carcaca')throw Error('Oficina disponível apenas na Carcaça.');
+  const q=arcaneQuote(char,c,command);if(!q?.allowed)throw Error(q?.reason||'Serviço arcano indisponível.');
+  for(const [id,n] of Object.entries(q.materials))add(char,id,-n,c);
+  char.gold-=q.gold;
+  const x=char.gear.instances.find(x=>x.id===q.id);
+  if(type==='studySigil')char.sigils.push(q.element);
+  else if(type==='enchantGear')x.inscription={element:q.element,tier:q.tier,charges:TIERS[q.tier].charges};
+  else if(type==='rechargeGear')x.inscription.charges=TIERS[q.tier].charges;
+  else{char.sigils=normalizeSigils([...char.sigils,x.inscription.element]);delete x.inscription;}
+  char.skills.encantamento+=type==='studySigil'?6:type==='enchantGear'?12:4;
+  result={type,id:q.id,item:x?.itemId||q.id,element:q.element,tier:q.tier,service:q,cost:{gold:q.gold}};
+  record(char,q.label+'.');
  }else if(type==='repairGear'||type==='upgradeGear'){
   if(next.worlds.clock.dimension!=='carcaca')throw Error('Oficina disponível apenas na Carcaça.');
   const q=gearServiceQuote(char,c,command.id,type);
@@ -562,7 +579,7 @@ export function applyTransaction(env,command,c){
    throw Error('Pulso do relógio inválido (1 a 60 minutos).');
   result={type,minutes:command.minutes};
  }else throw Error('Transação desconhecida: '+type);
- const duration=['urbanService','repairGear','upgradeGear'].includes(type)?result.service.minutes:result.type==='sleep'?result.hours*60:
+ const duration=['urbanService','repairGear','upgradeGear','studySigil','enchantGear','rechargeGear','disenchantGear'].includes(type)?result.service.minutes:result.type==='sleep'?result.hours*60:
   actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:command)+(result.crossing?.minutes||0);
  if(duration>0){
   const moved=advanceWorldClock(next.worlds.clock,duration);
