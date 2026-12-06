@@ -26,6 +26,7 @@ const TYPES=Object.freeze({
  fulfillOrder:{category:'trade',name:'Encomenda entregue',icon:'◈'},
  fulfillFactionService:{category:'politics',name:'Serviço político',icon:'⚑'},
  refuge:{category:'politics',name:'Refúgio',icon:'⚑'},
+ urbanService:{category:'other',name:'Serviço urbano',icon:'☾'},
  acceptHunt:{category:'politics',name:'Contrato aceito',icon:'⚑'},
  claimHunt:{category:'politics',name:'Recompensa de caça',icon:'⚑'},
  cancelHunt:{category:'politics',name:'Contrato cancelado',icon:'⚑'},
