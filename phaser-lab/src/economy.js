@@ -12,15 +12,15 @@ export const PROFILE_STOCK=Object.freeze({
  oculto:['ger-pergaminho-vazio','ger-vela-runica','scroll-curar-ferimentos','scroll-maos-flamejantes','scroll-toque-chocante']
 });
 const LOCAL={
- portomonte:{alquimia:['ing-blue-mountain-flower','ing-red-mountain-flower','ing-mudcrab-chitin'],provisoes:['mat-couro-curtido','mat-carvao-de-forja','mat-sal-de-mare'],oculto:['mat-linho-de-demeter']},
- thargrid:{mineracao:['mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha'],oculto:['scroll-bola-de-fogo']},
+ portomonte:{alquimia:['ing-blue-mountain-flower','ing-red-mountain-flower','ing-mudcrab-chitin'],provisoes:['mat-couro-curtido','mat-carvao-de-forja','mat-sal-de-mare','mat-linha-de-seda'],oculto:['mat-linho-de-demeter']},
+ thargrid:{mineracao:['mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha','mat-minerio-de-ouro'],oculto:['scroll-bola-de-fogo']},
  ironwood:{alquimia:['ing-blue-mountain-flower','ing-white-cap','mat-seiva-vital'],forja:['mat-madeira-de-ironwood','mat-couro-curtido']},
- garganta:{mineracao:['mat-ferro-bruto'],oculto:['mat-tinta-runica','mat-cristal-de-alma-menor','mat-po-de-gema']},
+ garganta:{mineracao:['mat-ferro-bruto','mat-minerio-de-mitral'],oculto:['mat-tinta-runica','mat-cristal-de-alma-menor','mat-po-de-gema']},
  drakport:{provisoes:['food-ensopado-de-rio','ing-river-betty','ing-histcarp']},
- 'boca-abismo':{alquimia:['ing-river-betty','ing-glowing-mushroom'],oculto:['mat-cristal-de-alma-maior','mat-cristal-de-alma-menor','mat-tinta-runica','mat-po-de-gema']},
+ 'boca-abismo':{forja:['mat-minerio-de-adamante'],alquimia:['ing-river-betty','ing-glowing-mushroom'],oculto:['mat-cristal-de-alma-maior','mat-cristal-de-alma-menor','mat-tinta-runica','mat-po-de-gema']},
  'shadar-riverie':{oculto:['mat-po-de-gema']},
  'alem-sul':{forja:['mat-couro-curtido','mat-pederneira'],alquimia:['ing-red-mountain-flower','ing-nightshade'],provisoes:['food-guisado-de-caatinga']},
- eldroth:{alquimia:['ing-nightshade','ing-deathbell'],forja:['mat-madeira-de-vandar']}
+ eldroth:{oculto:['mat-fibra-de-aranha-yokai'],alquimia:['ing-nightshade','ing-deathbell'],forja:['mat-madeira-de-vandar']}
 };
 export const marketDay=clock=>Math.floor(clockPosition(clock)/1440);
 export function stockCapacity(item){

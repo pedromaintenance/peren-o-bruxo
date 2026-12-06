@@ -1,6 +1,7 @@
 
 /** Experimental sigils use already learned spells and canonical materials. */
 import {craftBonus} from './exploration-alchemy.js';
+import {materialAffinity} from './materials.js';
 export const SIGILS=Object.freeze({
  fire:{name:'Ígneo',spell:'mag-raio-de-fogo'},
  ice:{name:'Glacial',spell:'mag-raio-de-gelo'},
@@ -39,12 +40,12 @@ export function arcaneOffers(s,c){
  return out;
 }
 export function arcaneQuote(s,c,command){return arcaneOffers(s,c).find(q=>q.type===command.type&&q.id===command.id&&(command.type!=='enchantGear'||q.element===command.element&&q.tier===command.tier))||null;}
-export function battleInscription(x){return x?.inscription?{...x.inscription,id:x.id}:null;}
+export function battleInscription(x){return x?.inscription?{...x.inscription,id:x.id,affinity:materialAffinity(x.itemId,x.inscription.element)}:null;}
 export function spendInscription(b,slot,element){
  const e=b.inscriptions?.[slot];if(!e||e.charges<=0||element&&e.element!==element)return null;
  const t=TIERS[e.tier];if(!t)return null;
  b.inscriptions={...b.inscriptions,[slot]:{...e,charges:e.charges-1}};
- return {...e,...t};
+ return {...e,...t,damage:t.damage+(e.affinity?.damage||0),ward:t.ward+(e.affinity?.ward||0)};
 }
 export function settleInscription(s,b,slot){
  const x=s.gear?.instances.find(x=>x.id===s.gear.active[slot]),e=x?.inscription,end=b.inscriptions?.[slot];
