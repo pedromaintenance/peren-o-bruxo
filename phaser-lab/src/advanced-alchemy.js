@@ -71,6 +71,6 @@ export function strikeCoating(state,resistance=1){
   else if((e.kind==='enemyWeak'||e.kind.startsWith('weak')||e.kind.startsWith('enemy'))&&resistance>0)next.alchemyTimed[e.kind]={power:Math.max(activePower(state,e.kind),Math.ceil(e.power*resistance)),remaining:3};
  }
  if(Number.isFinite(next.enemyMana))next.enemyMana=Math.min(next.enemyMana,enemyManaLimit(next,activePower));
- if(Number.isFinite(next.hp))next.hp=Math.min(next.hp,enemyHpLimit(next,activePower));
+ if(Number.isFinite(next.hp)){next.maxHp=enemyHpLimit(next,activePower);next.hp=Math.min(next.hp,next.maxHp);}
  return {state:next,damage};
 }

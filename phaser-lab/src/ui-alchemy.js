@@ -24,13 +24,15 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   const initialKnowledge=Object.values(bridge.state.alchemy?.known||{}).some(v=>Array.isArray(v)&&v.length);
   let family='pocao',effectId=null,mode=initialKnowledge?'known':'free',idA='',idB='',lastResult=null,busy=false;
   let visible=false,legacyMode=false;
+  let extraAnchor=elements.alchemyB.parentElement;
   const extras=[3,4].map(n=>{
     const label=node(doc,'label','alchemy-extra','Ingrediente '+n+' (opcional)');
     const select=node(doc,'select','ui-select');select.id='alchemyExtra'+n;
     select.setAttribute('aria-label','Ingrediente '+n+' opcional');label.append(select);
-    elements.alchemyB.parentElement.after(label);
+    extraAnchor.after(label);extraAnchor=label;
     select.addEventListener('change',()=>render());return select;
   });
+  const resetExtras=()=>extras.forEach(e=>e.value='');
   const selectedIds=()=>[idA,idB,...extras.map(e=>e.value)].filter(Boolean);
   const isVisible=()=>visible;
   const isDynamic=()=>visible&&!legacyMode;
@@ -50,10 +52,11 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     const allowed=new Set(options.map(o=>o.id));
     if(!allowed.has(idA))idA='';
     if(!allowed.has(idB)||idB===idA)idB='';
+    const allOptions=ingredientOptions(data,bridge.state.alchemy.known,bridge.state.bag);
     for(const [select,selected] of [[a,idA],[b,idB],...extras.map(e=>[e,e.value])]){
       select.replaceChildren(node(doc,'option','','Selecione um ingrediente'));
       select.firstChild.value='';
-      for(const o of options){
+      for(const o of (extras.includes(select)?allOptions:options)){
         const op=node(doc,'option','',o.name+' · ×'+o.count);
         op.value=o.id;select.append(op);
       }
@@ -68,7 +71,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       b.setAttribute('aria-pressed',String(family===f.id));
       b.classList.toggle('is-active',family===f.id);
       b.append(node(doc,'small','',f.effects.length+' efeitos descobertos'));
-      b.addEventListener('click',()=>{family=f.id;effectId=null;idA='';idB='';mode='known';render()});
+      b.addEventListener('click',()=>{family=f.id;effectId=null;idA='';idB='';resetExtras();mode='known';render()});
       elements.alchemyFamilies.append(b);
     }
     const current=directory.find(f=>f.id===family);
@@ -77,7 +80,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     if(!current?.effects.length){
       elements.alchemyEffectList.append(node(doc,'p','alchemy-muted',
         family==='elixir'||family==='balsamo'?
-          'Nenhum efeito deste preparo tem regras de aplicação aprovadas. A família permanece reservada.':
+          'Refine preparados compatíveis no inventário. As regras atuais são experimentais.':
           'Nenhum efeito descoberto nesta família. Estude ou experimente ingredientes.'));
     }
     for(const e of current?.effects||[]){
@@ -89,7 +92,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       b.setAttribute('aria-pressed',String(effectId===e.id));
       const status=node(doc,'small','',e.ready?'✦ Preparável':'◌ Sem par conhecido disponível');
       b.append(status);
-      b.addEventListener('click',()=>{effectId=e.id;mode='known';idA='';idB='';render()});
+      b.addEventListener('click',()=>{effectId=e.id;mode='known';idA='';idB='';resetExtras();render()});
       elements.alchemyEffectList.append(b);
     }
     return current;
@@ -113,7 +116,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     const directory=effectDirectory(data,s.alchemy?.known,s.bag,Infinity);
     const current=paintDirectory(directory);
     const selected=current?.effects.find(e=>e.id===effectId)||null;
-    if(effectId&&!selected){effectId=null;idA='';idB='';}
+    if(effectId&&!selected){effectId=null;idA='';idB='';resetExtras();}
     const modeKnown=mode==='known';
     elements.alchemyKnownMode.setAttribute('aria-pressed',String(modeKnown));
     elements.alchemyFreeMode.setAttribute('aria-pressed',String(!modeKnown));
@@ -125,7 +128,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       'Combine de dois a quatro ingredientes distintos. Os efeitos permanecem ocultos até a tentativa.');
     const options=choices();
     syncSelectors(options);
-    const enabled=s.survival?.alive!==false&&!busy&&Boolean(idA&&idB&&new Set(selectedIds()).size===selectedIds().length);
+    const enabled=s.survival?.alive!==false&&!busy&&Boolean(idA&&idB&&(!modeKnown||selected)&&new Set(selectedIds()).size===selectedIds().length);
     elements.alchemyBrew.disabled=!enabled;
     elements.alchemyBrew.textContent=busy?'Preparando...':modeKnown?'⚗ Produzir preparação':'✧ Experimentar mistura';
     const studyIngredient=idA&&data.itens[idA];
@@ -169,7 +172,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       lastResult=tx.result;
       idA='';idB='';extras.forEach(e=>e.value='');
       feedback(tx.result.valid===false?
-        'Experimento fracassou. Ingredientes e ação consumidos; nenhuma propriedade ativada.':
+        'Experimento fracassou. Ingredientes e tempo consumidos; nenhuma propriedade ativada.':
         command.type==='studyIngredient'?'Estudo concluído: '+tx.result.effect.nome+'.':
         'Preparação registrada. Os efeitos compartilhados foram descobertos.','success');
       onChange(tx);render();
@@ -187,10 +190,10 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   elements.alchemyB.addEventListener('change',()=>{
     idB=elements.alchemyB.value;render();
   });
-  elements.alchemyKnownMode.addEventListener('click',()=>{mode='known';idA='';idB='';render();});
-  elements.alchemyFreeMode.addEventListener('click',()=>{mode='free';idA='';idB='';render();});
+  elements.alchemyKnownMode.addEventListener('click',()=>{mode='known';idA='';idB='';resetExtras();render();});
+  elements.alchemyFreeMode.addEventListener('click',()=>{mode='free';idA='';idB='';resetExtras();render();});
   elements.alchemyStudy.addEventListener('click',()=>{if(idA)execute({type:'studyIngredient',id:idA})});
-  elements.alchemyBrew.addEventListener('click',()=>{if(idA&&idB&&idA!==idB)
+  elements.alchemyBrew.addEventListener('click',()=>{if(!elements.alchemyBrew.disabled&&idA&&idB&&new Set(selectedIds()).size===selectedIds().length)
     execute({type:'brewPair',ingredients:selectedIds(),focusEffect:mode==='known'?effectId:null})});
   return {show,render,isVisible,isDynamic};
 }

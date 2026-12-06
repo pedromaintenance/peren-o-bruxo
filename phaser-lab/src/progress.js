@@ -88,6 +88,7 @@ export function normalizeClassic(raw,catalog){
  n.alchemy={known,preparations:Array.isArray(rawAlchemy.preparations)?
   rawAlchemy.preparations.slice(-400).filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.effects)&&Array.isArray(p.ingredients)):[],
   failed:integer(rawAlchemy.failed,0,MAX_COUNT),field:normalizeField(rawAlchemy.field,n.equip)};
+ if(new Set(n.alchemy.preparations.map(p=>p.id)).size!==n.alchemy.preparations.length)throw Error('Save contém preparados duplicados; preserve o backup para recuperação.');
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
@@ -361,6 +362,7 @@ export function applyTransaction(env,command,c){
  }else if(type==='brewPair'){
   if(!c.curadoria_ingredientes||!c.cidadesById[char.city]?.estacoes?.includes('alquimia'))
    throw Error('A mistura exige uma bancada alquímica e a curadoria canônica.');
+  if(char.alchemy.preparations.length>=400)throw Error('Limite técnico de 400 preparados atingido. Use ou venda um frasco antes de misturar.');
   const mix=resolveAlchemyMix(c.curadoria_ingredientes,command.ingredients);
   for(const id of mix.ingredientIds)if((char.bag[id]||0)<1)throw Error('Ingredientes insuficientes.');
   // Experimentar é permitido sem estudar. O resultado vem exclusivamente
@@ -373,7 +375,7 @@ export function applyTransaction(env,command,c){
     const identity=classifyMix(mix.effects);
     const prep={id:'preparo-'+String(next.revision+1),...identity,advanced:1,
       ingredients:mix.ingredientIds,effects:mix.effects,createdDay:char.day};
-    char.alchemy.preparations=[...char.alchemy.preparations,prep].slice(-400);
+    char.alchemy.preparations=[...char.alchemy.preparations,prep];
     char.crafted++;
     result={type,valid:true,preparation:prep,cost:{dailyActions:0,items:mix.ingredientIds.length}};
     record(char,`Preparou uma mistura de ${mix.effects.map(e=>e.nome).join(', ')}.`);
@@ -496,6 +498,7 @@ export function applyTransaction(env,command,c){
  }
  result.cost={...result.cost,dailyActions:0,minutes:next.worlds.clock.dimension==='carcaca'?duration:0};
  result.date=erisianDate(next.worlds.clock).label;
+ char.hp=Math.min(char.hp,maxClassicHp(char,c));char.mp=Math.min(char.mp,maxClassicMp(char));
  if(key)next.ledger[key]=result;
  next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:result.item||''}].slice(-80);
  return {next,result,applied:true};

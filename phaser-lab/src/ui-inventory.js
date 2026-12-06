@@ -169,7 +169,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     const prep=bridge.state.alchemy?.preparations?.find(p=>p.id===selected?.id);
     if(['balsamo','elixir'].includes(prep?.family))useButton.hidden=true;
     if(prep?.family==='balsamo')for(const [slot,label] of [['weapon','Arma'],['armor','Armadura']]){
-      if(!bridge.state.equip?.[slot])continue;const b=element(doc,'button','ui-button','Aplicar em '+label);b.type='button';b.disabled=!canUsePreparation();b.addEventListener('click',()=>useSelectedPreparation(slot));processPanel.append(b);
+      if(!bridge.state.equip?.[slot]||!prep.effects.some(e=>e.id===(slot==='weapon'?'aumentar_forca':'aumentar_defesa')))continue;const b=element(doc,'button','ui-button','Aplicar em '+label);b.type='button';b.disabled=!canUsePreparation();b.addEventListener('click',()=>useSelectedPreparation(slot));processPanel.append(b);
     }
     if(prep?.family==='elixir'){const b=element(doc,'button','ui-button','Beber elixir — permanente');b.type='button';b.disabled=!canUsePreparation();b.addEventListener('click',()=>{if(doc.defaultView?.confirm('Confirmar alteração permanente experimental?'))useSelectedPreparation();});processPanel.append(b);}
     if(inCity())for(const option of processingOptions(prep)){const threshold=option.type==='purifyPreparation'?PURIFICATION_LEVEL:REFINEMENT_LEVEL;const b=element(doc,'button','ui-button',option.label+' · Alquimia '+threshold+' · 1 água purificada');b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({...option,id:prep.id}));processPanel.append(b);}
