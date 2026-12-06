@@ -72,16 +72,10 @@ function simulate(name,city,work,trained=false){
  }
  return {name,initialCity:city,experiencedFixture:trained,initialGold:init.gold,snapshots};
 }
-const scenarios=[
- simulate('subsistencia-sem-renda','portomonte',()=>{}),
- simulate('alquimista-urbano','portomonte',(ctx)=>{
-  for(const id of ['ing-blue-mountain-flower','ing-butterfly-wing'])if(!ctx.env.character.bag[id])ctx.act({type:'buy',id},true);
-  const t=ctx.act({type:'brewPair',ingredients:['ing-blue-mountain-flower','ing-butterfly-wing']},true);
-  if(t?.result.valid)ctx.act({type:'sellPreparation',id:t.result.preparation.id},true);
- }),
- simulate('ferreiro-encomendas','thargrid',(ctx)=>{
+const smithWork=(ctx)=>{
+  if(skillLevel(ctx.env.character.skills.forja)<10){ctx.act({type:'urbanService',id:'train-forja'},true);}
   for(const kind of ['repair','upgrade']){
-   if(ctx.env.character.professional.active)break;
+   if(!ctx.env.character.survival.alive||ctx.env.character.professional.active)break;
    const q=professionalOffers(ctx.env,c).find(x=>x.kind===kind&&x.allowed);if(!q)continue;
    if(!ctx.env.character.bag['mat-ferro-bruto'])ctx.act({type:'buy',id:'mat-ferro-bruto'},true);
    if(!ctx.env.character.bag['mat-ferro-bruto'])continue;
@@ -89,7 +83,16 @@ const scenarios=[
    const active=professionalStatus(ctx.env,c);
    if(active?.allowed)ctx.act({type:'deliverProfessional',id:active.id});
   }
- },true),
+ };
+const scenarios=[
+ simulate('subsistencia-sem-renda','portomonte',()=>{}),
+ simulate('alquimista-urbano','portomonte',(ctx)=>{
+  for(const id of ['ing-blue-mountain-flower','ing-butterfly-wing'])if(!ctx.env.character.bag[id])ctx.act({type:'buy',id},true);
+  const t=ctx.act({type:'brewPair',ingredients:['ing-blue-mountain-flower','ing-butterfly-wing']},true);
+  if(t?.result.valid)ctx.act({type:'sellPreparation',id:t.result.preparation.id},true);
+ }),
+ simulate('ferreiro-encomendas','thargrid',smithWork,true),
+ simulate('ferreiro-aprendiz','thargrid',smithWork),
  simulate('coletor-murin','portomonte',(ctx,day)=>{
   const prior=ctx.env.worlds.routes?.murin;
   const renew=Boolean(prior)&&routeRenewRemaining(prior,ctx.now())===0;
@@ -120,15 +123,20 @@ const scenarios=[
   if(b.status==='active')b=stepBattle(b,'flee',rng).state;
   const t=ctx.act({type:b.status==='won'?'victory':'escape',battle:b});
   if(t.applied){ctx.battles[b.status]++;ctx.battles.potions+=startPotions-b.potions;}
+  if(ctx.env.character.survival.alive&&b.status==='won')for(const [id,quantity] of Object.entries(t.result.items||{}))ctx.act({type:'sell',id,quantity},true);
+  if(ctx.env.character.survival.alive&&!(ctx.env.character.bag['ger-pocao-restauradora']>0))ctx.act({type:'buy',id:'ger-pocao-restauradora'},true);
  }),
  simulate('comerciante-prata','thargrid',(ctx)=>{
   const id='mat-minerio-de-prata';
   if(ctx.env.character.city==='thargrid'){
-   const t=ctx.act({type:'buy',id,quantity:1},true);if(!t)return;
+   const reserve=12,price=purchasePrice(ctx.env.character,c.itensById[id],c.cidadesById.thargrid);
+   const quantity=Math.min(5,Math.floor((ctx.env.character.gold-reserve)/price));
+   if(quantity<1)return;
+   const t=ctx.act({type:'buy',id,quantity},true);if(!t)return;
    ctx.act({type:'selectRegion',regionId:'garganta',seed:'garganta-c25-comercio'},true);
   }
   if(ctx.env.character.city==='garganta'){
-   if(ctx.env.character.bag[id])ctx.act({type:'sell',id},true);
+   if(ctx.env.character.bag[id])ctx.act({type:'sell',id,quantity:ctx.env.character.bag[id]},true);
    ctx.act({type:'selectRegion',regionId:'thargrid',seed:'thargrid-c25-comercio'},true);
   }
  })
@@ -167,9 +175,14 @@ for(const r of c.receitas){
  if(r.ingredientes?.some(i=>!c.itensById[i.item]))p.missingCatalogInputs++;
 }
 for(const p of Object.values(professions))p.stations=[...p.stations].sort();
-const report={professions,probes,scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Collection excludes walking and combat; hunter uses deterministic real battle turns without walking or equipment replacement; all policies exclude human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
+const report={professions,probes,scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Collection excludes walking and combat; hunter uses deterministic real battle turns, sells drops and buys one restorative when empty, without walking or equipment replacement; all policies exclude human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
 mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
-writeFileSync(new URL('../qa/cycle25-consolidation.json',import.meta.url),JSON.stringify(report,null,2));
-console.log(JSON.stringify({scenarios:scenarios.map(s=>({name:s.name,snapshots:s.snapshots.map(({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked})=>({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked}))})),nonnegativeSameCityResale:resale.length,professions,probes}));
+writeFileSync(new URL('../qa/cycle27-balance.json',import.meta.url),JSON.stringify(report,null,2));
+console.log(JSON.stringify({scenarios:scenarios.map(s=>({name:s.name,snapshots:s.snapshots.map(({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked,battles,income,expense})=>({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked,battles,income,expense}))})),nonnegativeSameCityResale:resale.length,professions,probes}));
 assert.equal(resale.length,0,'Nonnegative resale spread');
 assert.ok(probes.every(p=>!p.accepted),'Trust-boundary probe accepted');
+// A dead baseline without income is intended; experimental professions must remain solvent.
+for(const name of ['alquimista-urbano','ferreiro-encomendas','ferreiro-aprendiz','comerciante-prata']){
+ const last=scenarios.find(x=>x.name===name).snapshots.at(-1);
+ assert.ok(last.alive&&last.gold>0,name+' failed 90-day solvency gate');
+}
