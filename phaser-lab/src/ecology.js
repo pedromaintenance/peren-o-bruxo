@@ -15,6 +15,7 @@ export const ECOLOGY=Object.freeze({
 const fishRegions=new Set(['costa-sul','drakport','boca-abismo']);
 const fauna=new Set(['ing-felsaad-tern-feathers','ing-mudcrab-chitin','ing-charred-skeever-hide','ing-hawk-feathers','ing-ice-wraith-teeth','ing-butterfly-wing','ing-spider-egg','ing-vampire-dust','ing-dwarven-oil']);
 export const RESOURCE_METHODS=Object.freeze({
+ inscription:{label:'Examinar vestígio',icon:'✎',minutes:20},treasure:{label:'Abrir depósito (armadilha)',icon:'◇',minutes:30},
  herb:{label:'Colher',icon:'❧',minutes:12},mushroom:{label:'Colher',icon:'❧',minutes:12},
  trace:{label:'Recolher vestígio',icon:'◇',minutes:12},catch:{label:'Recolher pescado',icon:'◇',minutes:12},
  fish:{label:'Pescar',icon:'≈',minutes:25},ore:{label:'Extrair',icon:'⛏',minutes:30},
