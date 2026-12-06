@@ -1,3 +1,4 @@
+import {borderQuote} from './political-gameplay.js';
 import Phaser from 'phaser';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
@@ -181,12 +182,16 @@ regionSelect.replaceChildren(...REGIONS.map(region=>{
  option.textContent=`${region.name} · perigo ${region.danger}`;return option;
 }));
 regionSelect.value=regionFromSeed(seed).id;
+const clandestine=document.createElement('button');clandestine.type='button';clandestine.id='travelClandestine';clandestine.className='ui-button';clandestine.textContent='Viajar por rota clandestina (+60 min)';$('travelRegion').after(clandestine);
 function regionHint(){
  const region=REGION_BY_ID[regionSelect.value];
  const era=region?regionEpochState(region.id,bridge.clock,bridge.historicalFlags):null;
+ const quote=region?borderQuote(bridge.state,region):null;let alternate=false;try{if(region)alternate=borderQuote(bridge.state,region,'clandestine').minutes>0;}catch{}clandestine.hidden=!alternate;
  $('regionSummary').textContent=region?`${region.subtitle} · Assentamento: ${catalogs.cidadesById[region.city]?.nome||region.city} · nível de ameaça ${region.danger}${era?.invaded?' · ⚠ INVASÃO DEMONÍACA APÓS 983 EC':''} · Recursos: ${ecologySummary(region.id)}${bridge.routeInfo(region.id)?' · Rota conhecida':''}`:'Região desconhecida';
+ if(quote?.inspection)$('regionSummary').textContent+=' · Fiscalização: '+quote.gold+' moedas / +'+quote.minutes+' min.';
 }
 regionSelect.addEventListener('change',regionHint);regionHint();
+ clandestine.addEventListener('click',()=>{try{enterRegion(regionSelect.value,false,'clandestine')}catch(err){notifyProgressError(err)}});
 app.registry.set('combatProfile',bridge.combatProfile());
 let last='';
 let acknowledgedHistory=new Set(bridge.historicalEvents),historicalQueue=[],historicalVisible=false;
@@ -362,9 +367,11 @@ function hub(show){$('hub').hidden=!show;$('controls').hidden=show;if(show){app.
 $('returnBtn').addEventListener('click',()=>hub(true));
 $('goForest').addEventListener('click',()=>hub(false));
 let regionNonce=0;
-function enterRegion(regionId,renew=false){
+function enterRegion(regionId,renew=false,travelMode='regular'){
  const candidate=expeditionSeed(regionId,`${Date.now().toString(36)}-${(regionNonce++).toString(36)}`);
- const tx=bridge.execute({type:'selectRegion',regionId,seed:candidate,renew});
+ const q=borderQuote(bridge.state,REGION_BY_ID[regionId],travelMode);
+ if(q.inspection&&!window.confirm('Fiscalização da Corte: '+q.gold+' moedas e '+q.minutes+' minutos adicionais. Continuar?'))return;
+ const tx=bridge.execute({type:'selectRegion',regionId,seed:candidate,renew,travelMode});
  const nextSeed=tx.result.seed;
  if(bridge.state.survival.alive===false){renderHub();updateHud();return;}
  app.registry.set('seed',nextSeed);app.registry.set('atExit',false);

@@ -1,3 +1,4 @@
+import {guardPolicy} from './political-gameplay.js';
 import Phaser from 'phaser';
 import {nearestResource,validExit,TILE,WIDTH,HEIGHT} from './world.js';
 import {buildExpedition,spawnRegionalCreatures} from './regions.js';
@@ -197,7 +198,8 @@ export class ExplorationScene extends Phaser.Scene {
     let highest=0,investigating=0,heardCount=0;
     for(let i=0;i<this.beasts.length;i++){
       const beast=this.beasts[i];const spr=beast.sprite;
-      const decision=monsterDecision(this.world,beast,player,Math.min(100,delta),{sprint:running,sneak:sneaking,noise,weather:this.weather,time,invisible:traits.invisible,stealth:traits.stealth});
+      const politics=guardPolicy(this.registry.get('progressBridge')?.state,this.world.regionId,beast.type);
+      const decision=monsterDecision(this.world,beast,player,Math.min(100,delta),{politics,sprint:running,sneak:sneaking,noise,weather:this.weather,time,invisible:traits.invisible,stealth:traits.stealth});
       Object.assign(beast,decision.next);
       if(decision.detected)highest++;
       if(decision.heard)heardCount++;
