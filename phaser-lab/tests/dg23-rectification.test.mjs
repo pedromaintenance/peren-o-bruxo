@@ -25,7 +25,7 @@ function setup(pairs=[impure],skill=85,credits=10,catalog=c){
  const raw=newClassicState();raw.hp=50;raw.bag={...raw.bag,...Object.fromEntries(pairs.flat().map(id=>[id,4]))};
  let b=createDG16Bench(stageFromClassic(raw,catalog));
  pairs.forEach((ingredients,i)=>{b=brewDG16(b,catalog,combos,{txId:'flask-'+i,ingredients}).next;});
- b.envelope.character.skills.alquimia=skill;
+ b.envelope.character.skills.alquimia=Math.ceil((skill-1)**2/4);
  const s=createDG22(createDG21(createDG20(createDG19(createDG18(b)),equipment,[]),equipment),equipment);
  return createDG23(s,equipment,combos,credits);
 }
