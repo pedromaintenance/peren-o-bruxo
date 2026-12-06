@@ -71,6 +71,8 @@ jobs:
         run: node scripts/world-epoch-browser-smoke.mjs
       - name: Testar misturas de três e quatro ingredientes e recarga
         run: node scripts/cycle10-browser-smoke.mjs
+      - name: Validar serviços urbanos no navegador
+        run: node scripts/urban-services-browser-smoke.mjs
       - name: Empacotar RC1 com suporte offline
         env:
           PEREN_RC1_PACKAGE: '1'

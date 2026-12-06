@@ -1,4 +1,6 @@
 import {borderQuote} from './political-gameplay.js';
+import {urbanOffers} from './urban-services.js';
+import {maxClassicHp,maxClassicMp} from './progress.js';
 import Phaser from 'phaser';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
@@ -442,8 +444,8 @@ $('hub').hidden=false;$('controls').hidden=true;
 // Poll from the game clock: scene.update() stops when the city hub pauses exploration.
 // Browsers generally reveal a new controller only after the user presses a button.
 const xbox=new XboxPadTracker();
-let lastPadLabel='', hubChoice=0, forestVisited=false;
-const hubButtons=[$('goForest'),$('travelRegion'),$('showCraft'),$('showShop'),$('openBagHub'),$('showJournal'),$('showGuide'),$('endDayBtn'),$('eatBtn'),$('showInventory'),$('resetForest')].filter(button=>!button.hidden);
+let lastPadLabel='', hubChoice=0, forestVisited=false,urbanChoice=0;
+const hubButtons=[$('goForest'),$('travelRegion'),$('showCraft'),$('showShop'),$('openBagHub'),$('showJournal'),$('showGuide'),$('endDayBtn'),$('showUrbanServices'),$('eatBtn'),$('showInventory'),$('resetForest')].filter(button=>!button.hidden);
 function selectHubChoice(index){
   hubChoice=Math.max(0,Math.min(hubButtons.length-1,index));
   hubButtons.forEach((button,i)=>button.classList.toggle('pad-selected',i===hubChoice));
@@ -530,6 +532,12 @@ function pollXbox(){
     return;
   }
   if(!$('hub').hidden){
+    if(hubTab==='urban'){
+     if(key.b||key.menu){hubTab='intro';renderHub();return;}
+     const buttons=[...document.querySelectorAll('#hubPanel [data-urban-service]:not(:disabled)')];
+     if(key.up||key.down){urbanChoice=Math.max(0,Math.min(buttons.length-1,urbanChoice+(key.down?1:-1)));buttons[urbanChoice]?.focus({preventScroll:true});buttons[urbanChoice]?.scrollIntoView({block:'nearest'});}
+     if(key.a)buttons[urbanChoice]?.click();return;
+    }
     if(key.y||key.view){inventory.open();return;}
     if(key.down)selectHubChoice(hubChoice+1);
     if(key.up)selectHubChoice(hubChoice-1);
@@ -812,7 +820,17 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
   btn.addEventListener('click',()=>{try{bridge.execute({type:action,id});app.registry.set('combatProfile',bridge.combatProfile());renderHub();}
     catch(err){notifyProgressError(err)}});row.append(left,btn);wrapper.append(row);
  };
- if(hubTab==='craft'){
+ if(hubTab==='urban'){
+  title.textContent='Serviços urbanos · '+city.nome;
+  const offers=urbanOffers(bridge.read(),catalogs,{maxHp:maxClassicHp(s,catalogs),maxMp:maxClassicMp(s)});
+  panel.textContent='Serviços conforme as estações e mercadores locais. O tempo, a fome e as condições ativas continuam avançando.';
+  for(const offer of offers){
+   const row=document.createElement('div');row.className='market-line';const copy=document.createElement('div');const label=document.createElement('b');label.textContent=offer.label;const detail=document.createElement('small');detail.textContent=offer.provider+' · '+offer.gold+' moedas · '+offer.minutes+' min · '+offer.detail+(offer.reason?' · '+offer.reason:'');copy.append(label,detail);
+   const btn=document.createElement('button');btn.type='button';btn.textContent='Contratar';btn.dataset.urbanService=offer.id;btn.disabled=!offer.allowed;
+   btn.addEventListener('click',()=>{try{bridge.execute({type:'urbanService',id:offer.id});app.registry.set('combatProfile',bridge.combatProfile());$('hubStatus').textContent=offer.label+' concluído.';renderHub();updateHud();}catch(err){notifyProgressError(err)}});row.append(copy,btn);wrapper.append(row);
+  }
+  urbanChoice=Math.min(urbanChoice,Math.max(0,offers.filter(o=>o.allowed).length-1));
+ }else if(hubTab==='craft'){
   title.textContent='Oficinas · receitas reais';
   panel.textContent='Alquimia e Criação agora têm uma oficina própria. Selecione a opção no menu de Portomonte para preparar receitas reais, conferir ingredientes e nível de ofício.';
  }else if(hubTab==='shop'){
@@ -829,6 +847,7 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  if(journal?.isOpen())journal.render();
  scanWorldHistory();
 }
+$('showUrbanServices').addEventListener('click',()=>{hubTab='urban';urbanChoice=0;renderHub();});
 $('showCraft').addEventListener('click',()=>{hubTab='craft';renderHub();workshop.open()});
 $('showShop').addEventListener('click',()=>{hubTab='shop';renderHub();marketplace.open('buy')});
 $('showInventory').addEventListener('click',()=>{hubTab='bag';renderHub();marketplace.open('sell')});
