@@ -1,0 +1,63 @@
+name: DG-25 — homologação acumulada sem publicação
+on:
+  push:
+    branches: ['experimento/dg-25-homologacao-acumulada']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  legacy-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e651f0aaa1e6881cc0123435e59de24717ae200d
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for t in qa_dg12_metadados qa_dg11_economia qa_dg10_ecologia qa_dg09_reliquias qa_dg08_escrita qa_dg07_estados qa_dg06_alquimia qa_dg05_logistica qa_dg04_equipamentos qa_dg03_semantica qa_dg02_legado qa_dg01_dados; do node "tests/$t.mjs"; done
+          python3 tests/qa_dg01_gerador.py
+  accumulated-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar escopo e fonte pinada
+        shell: bash
+        run: |
+          BASE=b37dcb47a21c2cb44fa3b453e2c2a78754a34de0
+          diff -u <(printf '%s\n' .github/workflows/dg25-homologation.yml docs/dg25-homologacao-acumulada.md phaser-lab/src/homologation-dg25.js phaser-lab/src/alchemy-rectification-dg23.js phaser-lab/src/alchemy-transformation-dg22.js phaser-lab/tests/dg23-rectification.test.mjs phaser-lab/tests/dg25-homologation.test.mjs | sort) <(git diff --name-only "$BASE" HEAD | sort)
+          git fetch --no-tags origin e651f0aaa1e6881cc0123435e59de24717ae200d
+          git diff --exit-code f348fb7efd69d4976ff42f3ab489c1cfbda8f104 HEAD -- data ferramentas prealfa
+          git diff --name-only f348fb7efd69d4976ff42f3ab489c1cfbda8f104 HEAD -- phaser-lab/src | grep -vE 'dg(15|16|17|18|19|20|21|22|23|24|25)\.js$' > /tmp/peren-unexpected || true
+          test ! -s /tmp/peren-unexpected
+      - name: Suite completa e build
+        working-directory: phaser-lab
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+          npm run build
+          cmp ../data/receitas.json dist/data/receitas.json
+          cmp ../data/itens.json dist/data/itens.json
+      - name: Chromium
+        working-directory: phaser-lab
+        run: npx playwright install chromium --with-deps
+      - name: Iniciar preview local
+        working-directory: phaser-lab
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/peren-phaser-preview.log 2>&1 &
+          for i in $(seq 1 45); do curl -fsS http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 1; done
+          cat /tmp/peren-phaser-preview.log
+          exit 1
+      - name: Oito smokes da versão existente (sem ativar QA)
+        working-directory: phaser-lab
+        run: |
+          for t in alchemy prepared-exploration equipment-consumables economy regions battle-visuals survival world-epoch; do node "scripts/$t-browser-smoke.mjs"; done
