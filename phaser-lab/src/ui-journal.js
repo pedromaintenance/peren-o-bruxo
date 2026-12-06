@@ -1,3 +1,4 @@
+import {professionalStatus,professionalPoliticsText} from './professional-orders.js';
 import {researchDetail} from './research.js';
 import {DUNGEONS,dungeonStatus} from './dungeons.js';
 /**
@@ -27,6 +28,9 @@ const TYPES=Object.freeze({
  sell:{category:'trade',name:'Venda',icon:'◇'},
  sellPreparation:{category:'trade',name:'Venda de preparado',icon:'⚗'},
  fulfillOrder:{category:'trade',name:'Encomenda entregue',icon:'◈'},
+ acceptProfessional:{category:'trade',name:'Encomenda profissional aceita',icon:'◈'},
+ deliverProfessional:{category:'trade',name:'Encomenda profissional concluída',icon:'◈'},
+ cancelProfessional:{category:'trade',name:'Encomenda profissional cancelada',icon:'◈'},
  fulfillFactionService:{category:'politics',name:'Serviço político',icon:'⚑'},
  refuge:{category:'politics',name:'Refúgio',icon:'⚑'},
  urbanService:{category:'other',name:'Serviço urbano',icon:'☾'},
@@ -84,10 +88,11 @@ export function journalViewModel(envelope,catalogs,{category='all',query=''}={})
  for(const edge of pol.edges){const title=factionName(edge.a)+' / '+factionName(edge.b);politicalEntries.push({kind:'political',category:'politics',icon:'↔',title,detail:edge.text,revision:null,search:fold(title+' '+edge.text)});}
  politicalEntries.push({kind:'political',category:'politics',icon:'✎',title:'Contexto histórico',detail:[pol.temple,pol.seatNote].filter(Boolean).join(' '),revision:null,search:fold(pol.temple+' '+pol.seatNote)});
  const archaeological=DUNGEONS.filter(d=>dungeonStatus(env,d).surveyed||dungeonStatus(env,d).looted).map(d=>{const t=dungeonStatus(env,d),detail=(t.surveyed?d.note:'Vestígio ainda não examinado.')+(t.looted?' · Depósito recuperado.':' · Depósito pendente.')+' '+researchDetail(env,d);return {kind:'archaeology',category:'archaeology',icon:'◇',title:d.name,detail,revision:null,search:fold(d.name+' '+detail)};});
- const counts={archaeology:archaeological.length,all:events.length,chronicle:chronicles.length,battle:0,gather:0,craft:0,trade:0,politics:politicalEntries.length,other:0};
+ const contract=professionalStatus(env,catalogs),activeContracts=contract?[{kind:'contract',category:'trade',icon:'◈',title:contract.label,detail:(catalogs.cidadesById[contract.city]?.nome||contract.city)+' · '+Math.max(0,Math.floor(contract.remaining/60))+'h restantes · '+(contract.ready?'Requisitos atendidos':'Pendente')+' · '+professionalPoliticsText(contract,env),revision:null,search:fold(contract.label+' '+contract.city)}]:[];
+ const counts={archaeology:archaeological.length,all:events.length,chronicle:chronicles.length,battle:0,gather:0,craft:0,trade:activeContracts.length,politics:politicalEntries.length,other:0};
  for(const entry of events)counts[entry.category]=(counts[entry.category]||0)+1;
  const active=JOURNAL_TABS.some(tab=>tab.id===category)?category:'all';
- const pool=active==='archaeology'?[...archaeological,...events.filter(e=>e.category==='archaeology')]:active==='chronicle'?chronicles:active==='politics'?[...politicalEntries,...events.filter(e=>e.category==='politics')]:events.filter(e=>active==='all'||e.category===active);
+ const pool=active==='trade'?[...activeContracts,...events.filter(e=>e.category==='trade')]:active==='archaeology'?[...archaeological,...events.filter(e=>e.category==='archaeology')]:active==='chronicle'?chronicles:active==='politics'?[...politicalEntries,...events.filter(e=>e.category==='politics')]:events.filter(e=>active==='all'||e.category===active);
  const needle=fold(str(query).trim()).slice(0,120);
  const entries=pool.filter(entry=>!needle||entry.search.includes(needle));
  return {entries,counts,category:active,query:str(query),

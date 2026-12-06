@@ -61,19 +61,19 @@ export function professionalStatus(env,c){
  const s=env.character,a=s.professional?.active;if(!a)return null;
  const t=templates(c,a.city,a.quality).find(x=>x.kind===a.kind&&x.merchant.id===a.merchantId);if(!t)return null;
  const now=clockPosition(env.worlds.clock),remaining=a.started+DEADLINE-now,expired=remaining<t.minutes;
- const item=t.kind==='craft'?bagGear(s,t.itemId).find(x=>a.produced.includes(x.id)&&x.condition===100&&!x.wearRemainder&&x.quality>=a.quality&&!x.inscription):null;
+ const item=t.kind==='craft'?bagGear(s,t.itemId).find(x=>a.produced.includes(x.id)&&x.condition===100&&!x.wearRemainder&&x.quality>=a.quality&&x.upgrade===0&&!x.inscription):null;
  const preps=t.kind==='alchemy'?(s.alchemy.preparations||[]).filter(p=>/^preparo-[0-9]+$/.test(p.id)&&Number(p.id.slice(8))>a.revision&&p.classification!=='impure'&&p.advanced===1&&p.effects.some(e=>e.id===t.effect&&mixIntensity(e)>=t.power)):[];
  const ready=t.kind==='craft'?!!item:t.kind==='alchemy'?preps.length>0:t.kind==='gather'?a.collected>=t.quantity&&(s.bag[t.itemId]||0)>=t.quantity:t.kind==='research'?!!researchStatus(env,t.site)?.reported:Object.entries(t.materials||{}).every(([id,n])=>(s.bag[id]||0)>=n)&&level(s.skills[t.skill])>=t.required;
  const sponsor=a.sponsor&&politicalSnapshot({...env,character:{...s,city:a.city}}).actors.find(f=>f.id===a.sponsor&&f.cities.includes(a.city));
- const reason=env.worlds.clock.dimension!=='carcaca'?'Disponível apenas na Carcaça.':expired?'Prazo insuficiente para concluir.':s.city!==a.city?'Retorne à cidade contratante.':!ready?'Requisitos de entrega pendentes.':a.sponsor&&!sponsor?'Patrocínio indisponível.':'';
+ const reason=env.worlds.clock.dimension!=='carcaca'?'Disponível apenas na Carcaça.':!s.survival.alive||s.hp<=0?'Peren não pode agir.':expired?'Prazo insuficiente para concluir.':s.city!==a.city?'Retorne à cidade contratante.':!ready?'Requisitos de entrega pendentes.':a.sponsor&&!sponsor?'Patrocínio indisponível.':'';
  return {...t,...a,remaining,expired,ready,allowed:!reason,reason,gearId:item?.id,preparations:preps,base:t.base??null,sponsorName:sponsor?.name||null};
 }
-export function professionalProgress(env,command,result){
+export function professionalProgress(env,c,command,result){
  const a=env.character.professional?.active;if(!a||clockPosition(env.worlds.clock)>a.started+DEADLINE)return;
  if(a.kind==='craft'&&command.type==='craft'&&result.item==='eq-adaga-de-ferrugem')for(const id of result.gearIds||[])if(a.produced.length<400)a.produced.push(id);
  if(a.kind==='gather'&&command.type==='collect'&&!dungeonForSeed(command.seed)&&env.worlds.activeSeed===command.seed){
-  const region=regionFromSeed(command.seed),resource=region.resources.find(x=>x.id===result.item);
-  if(region.city!==a.city||!resource)return;
+  const region=regionFromSeed(command.seed),target=templates(c,a.city,a.quality).find(x=>x.kind==='gather');
+  if(!target||region.id!==target.region||result.item!==target.itemId)return;
   const node=buildExpedition(command.seed).nodes.find(x=>x.id===command.nodeId);
   if(node?.itemId===result.item&&node.count===result.quantity)a.collected=Math.min(2,a.collected+node.count);
  }
