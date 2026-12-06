@@ -11,6 +11,8 @@ try{
  assert.equal(await page.evaluate(()=>window.__perenLab.scene.getScene('ExplorationScene').resources.get('eco-secret-notes').visible),false);
  await page.evaluate(()=>{const s=window.__perenLab.scene.getScene('ExplorationScene'),n=s.world.nodes.find(x=>x.id==='eco-inscription-site');s.player.body.reset((n.x+.5)*32,(n.y+.5)*32);s.command('gather');});
  await page.waitForFunction(()=>!!window.__perenProgress.save.ledger['collect:garganta-dungeon-v1::eco-inscription-site']);
+ await page.evaluate(()=>{const s=window.__perenLab.scene.getScene('ExplorationScene'),n=s.world.exit;s.player.body.reset((n.x+.5)*32,(n.y+.5)*32);});
+ await page.locator('#returnBtn').waitFor({state:'visible'});
  await page.locator('#returnBtn').click();
  await page.locator('#showUrbanServices').click();
  const before=await page.evaluate(()=>window.__perenProgress.save.character.skills.escrita);
