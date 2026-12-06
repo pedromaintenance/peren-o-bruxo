@@ -1,0 +1,178 @@
+{
+  "schema": "peren.dg12.handoff.v1",
+  "base": "c3a40620931088216de3f1b33be0c2c9a7207840",
+  "state": "no_publication_authorized",
+  "components": [
+    {
+      "id": "DG01",
+      "title": "Integridade dos dados",
+      "state": "candidate_data_patch",
+      "pending": [
+        "portar correção de quantidade zero para a fonte real do build",
+        "revalidar gerador e snapshots por build, não editar prealfa à mão"
+      ]
+    },
+    {
+      "id": "DG02",
+      "title": "Legado alquímico",
+      "state": "audit_only",
+      "pending": [
+        "preservar IDs históricos",
+        "revisar 796 pares sem interseção, 158 alterados, 191 indeterminados e quatro especiais"
+      ]
+    },
+    {
+      "id": "DG03",
+      "title": "Semântica dos efeitos",
+      "state": "partial_existing_executor",
+      "pending": [
+        "revalidar dois executores provisórios na fonte alvo",
+        "definir potência, duração, vias e 51 efeitos restantes"
+      ]
+    },
+    {
+      "id": "DG04",
+      "title": "Identidade e equipamentos",
+      "state": "qa_only",
+      "pending": [
+        "mapear slots e instâncias reais",
+        "validar munição, qualidade, materiais, equipamento e migração"
+      ]
+    },
+    {
+      "id": "DG05",
+      "title": "Logística e sobrevivência",
+      "state": "qa_only",
+      "pending": [
+        "definir carga, peso, ferramentas, luz, recipientes e relógio compartilhado",
+        "preservar fisiologia existente"
+      ]
+    },
+    {
+      "id": "DG06",
+      "title": "Alquimia avançada",
+      "state": "qa_only",
+      "pending": [
+        "confirmar escopo original",
+        "integrar bancada 2–4 sem duplicar runtime",
+        "resolver nomes, potência, tempo e persistência"
+      ]
+    },
+    {
+      "id": "DG07",
+      "title": "Estados persistentes",
+      "state": "qa_only",
+      "pending": [
+        "confirmar escopo original",
+        "definir resistência, empilhamento, reversão, vampirismo e Retificação"
+      ]
+    },
+    {
+      "id": "DG08",
+      "title": "Escrita e conhecimento",
+      "state": "qa_only",
+      "pending": [
+        "resolver ESC-01–08",
+        "revalidar oito executores da fonte paralela",
+        "separar documento e grimório"
+      ]
+    },
+    {
+      "id": "DG09",
+      "title": "Relíquias e artefatos",
+      "state": "qa_only",
+      "pending": [
+        "revisar 253 contratos individuais",
+        "resolver três receitas de candidatos a artefato e cristais de alma"
+      ]
+    },
+    {
+      "id": "DG10",
+      "title": "Ecologia e cosmologia",
+      "state": "qa_only",
+      "pending": [
+        "resolver habitat, método e origem",
+        "não promover nomes coincidentes nem expor segredos de mestre"
+      ]
+    },
+    {
+      "id": "DG11",
+      "title": "Economia e mercados",
+      "state": "qa_only",
+      "pending": [
+        "revalidar fonte de mercado alvo",
+        "definir abastecimento, reservas, custos, rotas e demanda"
+      ]
+    },
+    {
+      "id": "DG12",
+      "title": "Metadados e sinergias",
+      "state": "audit_only",
+      "pending": [
+        "resolver cadeia de lingotes e suportes físicos",
+        "aprovar adaptadores e conflitos entre domínios",
+        "validar integração antes de publicar"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "from": "DG06",
+      "to": "DG07",
+      "status": "blocked",
+      "reason": "instância de bancada não é fixture de aplicação; família e política indefinidas"
+    },
+    {
+      "from": "DG05",
+      "to": "DG04",
+      "status": "blocked",
+      "reason": "inventários, slots e contagem física precisam de contrato único"
+    },
+    {
+      "from": "DG07",
+      "to": "DG09",
+      "status": "blocked",
+      "reason": "prioridade de bálsamo e encantamento não homologada"
+    },
+    {
+      "from": "DG08",
+      "to": "DG09",
+      "status": "blocked",
+      "reason": "tomo mágico não equivale a livro comum ou executor"
+    },
+    {
+      "from": "DG10",
+      "to": "DG11",
+      "status": "blocked",
+      "reason": "presença de campo não prova produção ou estoque"
+    },
+    {
+      "from": "DG06",
+      "to": "DG11",
+      "status": "blocked",
+      "reason": "valor e venda de preparado experimental não homologados"
+    },
+    {
+      "from": "DG03",
+      "to": "DG06",
+      "status": "blocked",
+      "reason": "gate semântico não é executor da bancada"
+    },
+    {
+      "from": "DG10",
+      "to": "DG05",
+      "status": "blocked",
+      "reason": "permissão de coleta e ferramenta não autorizam loot real"
+    }
+  ],
+  "releaseGates": [
+    "confirmar branch e commit alvo de build",
+    "inventariar divergências entre clássico, Phaser e snapshot",
+    "executar regressões DG01–12",
+    "revisar decisões autorais e selecionar escopo mínimo",
+    "portar somente mudanças autorizadas",
+    "build a partir da fonte real e testes de save e gameplay",
+    "validar versão e artefato em ambiente separado",
+    "publicação somente com autorização explícita"
+  ]
+}
