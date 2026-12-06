@@ -1,3 +1,4 @@
+import {alchemyLoot} from './alchemy-sources.js';
 /**
  * M1d -- shared, Phaser-independent, transaction-based RPG state adapter.
  * Nenhum save clássico é lido ou migrado. Saves Phaser usam chave própria.
@@ -292,9 +293,9 @@ export function applyTransaction(env,command,c){
   const consumed=integer(b.potions,0,MAX_COUNT),before=char.bag['ger-pocao-restauradora']||0;
   if(consumed>before)throw Error('Poções do combate divergentes.');
   if(consumed===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=consumed;
-  add(char,reward.drop,1,c);char.gold+=mon.ouro;char.kills++;
+  const loot=alchemyLoot(b.enemyId,reward.drop);for(const [id,n] of Object.entries(loot))add(char,id,n,c);char.gold+=mon.ouro;char.kills++;
   const levels=levelUp(char,c,mon.xp);char.skills.arcanismo+=4+integer(b.castPoints,0,Math.min(10000,(b.round||1)*15));
-  result={type,monster:b.enemyId,gold:mon.ouro,xp:mon.xp,items:{[reward.drop]:1},levels,key:b.key};
+  result={type,monster:b.enemyId,gold:mon.ouro,xp:mon.xp,items:loot,levels,key:b.key};
   record(char,`Venceu ${mon.nome}: +${mon.ouro} moedas, +${mon.xp} XP.`);
  }else if(type==='escape'){
   const b=command.battle;if(!['fled','lost'].includes(b?.status))throw Error('Retirada inválida.');

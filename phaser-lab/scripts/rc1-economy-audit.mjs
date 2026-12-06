@@ -4,6 +4,7 @@ import {REGIONS} from '../src/regions.js';
 import {REGION_FAUNA} from '../src/bestiary.js';
 import {BATTLE_MONSTERS} from '../src/combat.js';
 import {ECOLOGY} from '../src/ecology.js';
+import {ALCHEMY_NODES,ALCHEMY_LOOT} from '../src/alchemy-sources.js';
 import {merchantStockIds,preparationValue} from '../src/economy.js';
 import {newClassicState,buildCatalogs,purchasePrice,skillLevel} from '../src/progress.js';
 import {resolveAlchemyMix,classifyMix} from '../src/alchemy.js';
@@ -17,7 +18,8 @@ for(const id of Object.keys(start.bag))source(id,'initial','Portomonte');
 for(const region of REGIONS){
  for(const item of region.resources)source(item.id,'collect',region.id);
  for(const [id] of ECOLOGY[region.id]||[])source(id,'collect',region.id);
- for(const id of REGION_FAUNA[region.id]||[])source(BATTLE_MONSTERS[id]?.drop,'drop',region.id);
+ for(const [id] of ALCHEMY_NODES[region.id]||[])source(id,'collect',region.id);
+ for(const id of REGION_FAUNA[region.id]||[]){source(BATTLE_MONSTERS[id]?.drop,'drop',region.id);for(const extra of ALCHEMY_LOOT[id]||[])source(extra,'drop',region.id);}
 }
 for(const city of c.cidades)for(const merchant of city.mercadores||[])for(const id of merchantStockIds(city,merchant,c))source(id,'merchant',city.id);
 const available=new Set(ids.filter(id=>sources[id].length)),starter=new Set(ids.filter(id=>start.bag[id]>0)),recurrent=new Set(ids.filter(id=>sources[id].some(x=>x.kind!=='initial')));

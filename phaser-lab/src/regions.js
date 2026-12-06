@@ -5,7 +5,7 @@
  */
 import {buildForest,rngFor,reachableCells,validExit,WIDTH,HEIGHT,TILE} from './world.js';
 import {MURIN_BEASTS,spawnMurinCreatures} from './encounters.js';
-import {addEcology} from './ecology.js';
+import {addEcology,addAlchemyEcology} from './ecology.js';
 import {REGIONAL_BESTIARY,REGION_FAUNA} from './bestiary.js';
 
 const herb=(id,name,sprite='herb')=>Object.freeze({id,name,sprite});
@@ -69,7 +69,7 @@ export function expeditionSeed(regionId,nonce){
 /** Para a floresta antiga, mantém as coordenadas e os IDs dos recursos. */
 export function buildExpedition(seed='murin-001'){
  const region=regionFromSeed(seed);
- if(region.id==='murin')return {...buildForest(seed),regionId:region.id,region};
+ if(region.id==='murin')return addAlchemyEcology({...buildForest(seed),regionId:region.id,region});
  const rand=rngFor('world:'+seed),path=[],ground=[],blocked=new Set(),obstacles=[],nodes=[];
  let y=randint(rand,14,21);
  for(let x=0;x<WIDTH;x++){
@@ -110,7 +110,7 @@ export function buildExpedition(seed='murin-001'){
   const ingredient=region.resources[randint(rand,0,region.resources.length-1)];
   nodes.push({id:'resource-'+x+'-'+z,x,y:z,itemId:ingredient.id,name:ingredient.name,sprite:ingredient.sprite,count:randint(rand,1,region.danger>3?2:3)});
  }
- return addEcology({seed:String(seed),regionId:region.id,region,pathY:path,ground,blocked,obstacles,nodes,entry,exit,bridge,width:WIDTH,height:HEIGHT});
+ return addAlchemyEcology(addEcology({seed:String(seed),regionId:region.id,region,pathY:path,ground,blocked,obstacles,nodes,entry,exit,bridge,width:WIDTH,height:HEIGHT}));
 }
 
 /** Encounter identity and positions are deterministic; regional fauna changes unclaimed encounter species; existing encounter IDs remain stable. */
