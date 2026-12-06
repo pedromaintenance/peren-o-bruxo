@@ -65,6 +65,8 @@ jobs:
         run: node scripts/survival-browser-smoke.mjs
       - name: Testar marcos históricos 983/984/999 e a Boca do Abismo no navegador
         run: node scripts/world-epoch-browser-smoke.mjs
+      - name: Testar misturas de três e quatro ingredientes e recarga
+        run: node scripts/cycle10-browser-smoke.mjs
       - name: Guardar relatório da auditoria de receitas
         if: always()
         uses: actions/upload-artifact@v4
