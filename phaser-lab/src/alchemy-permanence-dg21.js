@@ -59,7 +59,7 @@ function plan(s,equipment,cur,combos,contracts,cmd){
  const knowledge=lab(s).bench.envelope.character.alchemy.known;
  const effects=m.effects.map(e=>{
   need(rows.get(e.id)?.aprovacao_autoral===false,'Contrato indisponível.');
-  need(e.origens.filter(o=>knowledge[o.ingrediente]?.includes(e.id)).length>=2,'Identificação integral requerida.');
+  need(e.origens.every(o=>knowledge[o.ingrediente]?.includes(e.id)),'Identificação integral requerida.');
   need(!s.changes.some(x=>active(x)&&x.effects.some(a=>a.id===e.id)),'Permanência equivalente ativa.');
   need(!internalDG18(lab(s),'peren').some(c=>c.effect===e.id&&c.status==='ativo'),'Conflito com condição temporária.');
   return {id:e.id,powerEighths:compareModels(e.origens,'indefinido').models[cmd.model].powerEighths,known:true};
