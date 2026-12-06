@@ -29,6 +29,7 @@ const TYPES=Object.freeze({
  urbanService:{category:'other',name:'Serviço urbano',icon:'☾'},
  repairGear:{category:'craft',name:'Reparo',icon:'⚒'},
  upgradeGear:{category:'craft',name:'Aprimoramento',icon:'⚒'},
+ releaseCurse:{category:'other',name:'Vínculo desfeito',icon:'✦'},
  studySigil:{category:'craft',name:'Estudo de sigilo',icon:'✦'},
  enchantGear:{category:'craft',name:'Inscrição arcana',icon:'✦'},
  rechargeGear:{category:'craft',name:'Recarga',icon:'✦'},

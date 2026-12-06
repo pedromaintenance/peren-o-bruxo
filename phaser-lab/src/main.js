@@ -1,3 +1,4 @@
+import {curseQuote} from './relics.js';
 import {borderQuote} from './political-gameplay.js';
 import {urbanOffers} from './urban-services.js';
 import {gearServiceQuote} from './equipment-condition.js';
@@ -584,6 +585,7 @@ let battleHintAction='attack';
 function updateBattleHint(action,state=app.registry.get('battleState')){
  const target=$('battleCommandHint');
  battleHintAction=action;
+ if(action==='relic:missiles'){target.textContent='Dispara mísseis arcanos sem PM. Consome uma carga da varinha equipada.';target.dataset.status=state?.relic?.charges>0?'ready':'unavailable';return;}
  if(action==='prepared'){
   target.textContent=prepSelect.value?'Use o preparado selecionado. Poções, venenos de arma e paralisia têm vias experimentais; misturas sem execução integral são bloqueadas.':'Crie um preparado na bancada alquímica e selecione-o para testar em combate.';
   target.dataset.status=prepSelect.value?'ready':'unavailable';
@@ -722,8 +724,9 @@ function renderBattleState(state){
   $('battleRewardDetails').textContent=outcome?.details||'';
   $('battleEndHint').textContent=state.status==='won'?'Confirme para salvar e recolher os materiais uma única vez.':state.status==='lost'?'A derrota não apaga o progresso salvo.':state.status==='fled'?'Nenhuma recompensa será concedida.':'';
   battleOptions.forEach(b=>{
-    b.hidden=b.dataset.battle.startsWith('spell:')&&!bridge.state.learned.includes(b.dataset.battle.slice(6));
-    b.disabled=!!state.busy || (b.dataset.battle.startsWith('spell:')&&(!bridge.state.learned.includes(b.dataset.battle.slice(6))||state.mp<(SPELLS.find(s=>s.id===b.dataset.battle.slice(6))?.mana||0))) || (b.dataset.battle==='potion'&&state.potions<=0) || (b.dataset.battle==='prepared'&&!prepSelect.value);
+    b.hidden=b.dataset.battle==='relic:missiles'?state.relic?.itemId!=='dmg-varinha-de-misseis-magicos':b.dataset.battle.startsWith('spell:')&&!bridge.state.learned.includes(b.dataset.battle.slice(6));
+    if(b.dataset.battle==='relic:missiles')b.textContent='✦ VARINHA · '+(state.relic?.charges||0)+'/7';
+    b.disabled=!!state.busy || (b.dataset.battle==='relic:missiles'&&!(state.relic?.charges>0)) || (b.dataset.battle.startsWith('spell:')&&(!bridge.state.learned.includes(b.dataset.battle.slice(6))||state.mp<(SPELLS.find(s=>s.id===b.dataset.battle.slice(6))?.mana||0))) || (b.dataset.battle==='potion'&&state.potions<=0) || (b.dataset.battle==='prepared'&&!prepSelect.value);
   });
   if(M1HF_PREVIEW)updateBattleHint(battleHintAction,state);
 }
@@ -826,6 +829,7 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
   title.textContent='Serviços urbanos · '+city.nome;
   const offers=urbanOffers(bridge.read(),catalogs,{maxHp:maxClassicHp(s,catalogs),maxMp:maxClassicMp(s)});
   if(city.estacoes.some(k=>['forja','curtume'].includes(k)))for(const x of s.gear.instances)for(const type of ['repairGear','upgradeGear']){const q=gearServiceQuote(s,catalogs,x.id,type);if(q&&city.estacoes.includes(q.station))offers.push({...q,label:q.label+' '+catalogs.itensById[x.itemId].nome+' ('+x.id+')',provider:'Estação de '+q.station,detail:'Condição '+x.condition+'% · qualidade '+x.quality+' · +'+x.upgrade+(q.material?' · '+q.quantity+' '+catalogs.itensById[q.material].nome:''),commandType:type});}
+  const curseService=curseQuote(s,catalogs);if(curseService)offers.push({...curseService,provider:'Estação de encantamento',commandType:'releaseCurse',detail:curseService.description});
   for(const q of arcaneOffers(s,catalogs))offers.push({...q,provider:'Estação de encantamento',commandType:q.type,detail:Object.entries(q.materials).map(([id,n])=>n+'× '+catalogs.itensById[id].nome).join(' · ')||'Sem consumo de material'});
   panel.textContent='Serviços conforme as estações e mercadores locais. O tempo, a fome e as condições ativas continuam avançando.';
   for(const offer of offers){

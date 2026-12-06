@@ -1,3 +1,4 @@
+import {craftRestriction} from './relics.js';
 /**
  * M1g-C — visual alchemy interface, backed exclusively by canonical craft transactions.
  * No economic formula or inventory mutation is duplicated in the UI.
@@ -24,7 +25,7 @@ export function workshopViewModel(s,c,{station='all',search='',selectedId=null,l
       const have=Number(s.bag[ing.item]||0);
       return {id:ing.item,name:item?.nome||ing.item,have,need:ing.quantidade,ready:have>=ing.quantidade};
     });
-    const reasons=[];
+    const reasons=[];if(craftRestriction(rec.resultado))reasons.push(craftRestriction(rec.resultado));
     if(skill<rec.nivel)reasons.push('Ofício insuficiente: '+skill+' / '+rec.nivel);
     if(requires.some(ing=>!ing.ready))reasons.push('Faltam ingredientes');
     if(s.survival?.alive===false)reasons.push('Peren não pode criar enquanto estiver morto');

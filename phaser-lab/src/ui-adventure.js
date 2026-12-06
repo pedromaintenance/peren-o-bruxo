@@ -42,7 +42,7 @@ export function battleOutcomeViewModel(state,catalogs){
  if(state.status==='won'){
   const reward=BATTLE_MONSTERS[state.enemyId];
   if(!reward)return {title:'Vitória',details:'Recompensa não encontrada no bestiário.',status:'warning'};
-  const itemName=Object.entries(alchemyLoot(state.enemyId,reward.drop)).map(([id,n])=>n+'× '+(catalogs?.itensById?.[id]?.nome||id)).join(' · ');
+  const itemName=Object.entries({...alchemyLoot(state.enemyId,reward.drop),...(state.relicFind?{[state.relicFind]:1}:{})}).map(([id,n])=>n+'× '+(catalogs?.itensById?.[id]?.nome||id)).join(' · ');
   return {title:'Vitória · saque a receber',details:`${reward.xp} XP · ${reward.gold} moedas · ${itemName}`,
    status:'won',gold:reward.gold,xp:reward.xp,drop:reward.drop};
  }
