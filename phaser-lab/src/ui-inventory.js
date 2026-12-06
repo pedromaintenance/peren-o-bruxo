@@ -6,6 +6,7 @@ import {SPELLS,spellDescription} from './magic.js';
 import {processingOptions,fieldSummary,REFINEMENT_LEVEL,PURIFICATION_LEVEL,applyFieldPreparation} from './field-alchemy.js';
 import {applyExplorationPreparation} from './prepared-use.js';
 import {activeGear,bagGear} from './equipment-condition.js';
+import {inscriptionLabel} from './enchantments.js';
 
 export const INVENTORY_TABS=Object.freeze([
   {id:'all',label:'Todos',symbol:'▦'},
@@ -118,7 +119,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       const symbol=element(doc,'span','inv-equipped-symbol',slot.symbol);
       const content=element(doc,'div','inv-equipped-copy');
       content.append(element(doc,'small','',slot.label),element(doc,'strong','',slot.name));
-      if(slot.instance)content.append(element(doc,'small','',slot.instance.id+' · Condição '+slot.instance.condition+'% · Qualidade '+slot.instance.quality+' · +'+slot.instance.upgrade));
+      if(slot.instance)content.append(element(doc,'small','',slot.instance.id+' · Condição '+slot.instance.condition+'% · Qualidade '+slot.instance.quality+' · +'+slot.instance.upgrade+' · '+inscriptionLabel(slot.instance.inscription)));
       card.append(symbol,content);
       if(slot.id){
         const remove=element(doc,'button','ui-button inv-remove','Desequipar');
@@ -178,7 +179,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     if(prep?.family==='elixir'){const b=element(doc,'button','ui-button','Beber elixir — permanente');b.type='button';b.disabled=!canUsePreparation()||!!fieldReason(prep);b.title=fieldReason(prep);b.addEventListener('click',()=>{if(doc.defaultView?.confirm('Confirmar alteração permanente experimental?'))useSelectedPreparation();});processPanel.append(b);}
     if(inCity())for(const option of processingOptions(prep)){const threshold=option.type==='purifyPreparation'?PURIFICATION_LEVEL:REFINEMENT_LEVEL;const b=element(doc,'button','ui-button',option.label+' · Alquimia '+threshold+' · 1 água purificada');b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({...option,id:prep.id}));processPanel.append(b);}
     const copies=selected&&!selected.isPreparation?bagGear(bridge.state,selected.id):[];
-    if(copies.length){for(const x of copies){const b=element(doc,'button','ui-button',x.id+' · '+x.condition+'% · Q'+x.quality+' · +'+x.upgrade);b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({type:'equip',id:selected.id,instanceId:x.id}));processPanel.append(b);}}
+    if(copies.length){for(const x of copies){const b=element(doc,'button','ui-button',x.id+' · '+x.condition+'% · Q'+x.quality+' · +'+x.upgrade+' · '+inscriptionLabel(x.inscription));b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({type:'equip',id:selected.id,instanceId:x.id}));processPanel.append(b);}}
     const gear=selected&&!selected.isPreparation?equipmentPreview(bridge.state,catalogs,selected.id,copies[0]?.id):null;
     const consumable=selected&&!selected.isPreparation?consumablePreview(bridge.state,catalogs,selected.id):null;
     const magic=selected&&!selected.isPreparation?magicActionPreview(bridge.state,catalogs,selected.id,{inCity:inCity()}):null;

@@ -15,9 +15,9 @@ const LOCAL={
  portomonte:{alquimia:['ing-blue-mountain-flower','ing-red-mountain-flower','ing-mudcrab-chitin'],provisoes:['mat-couro-curtido','mat-carvao-de-forja','mat-sal-de-mare'],oculto:['mat-linho-de-demeter']},
  thargrid:{mineracao:['mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha'],oculto:['scroll-bola-de-fogo']},
  ironwood:{alquimia:['ing-blue-mountain-flower','ing-white-cap','mat-seiva-vital'],forja:['mat-madeira-de-ironwood','mat-couro-curtido']},
- garganta:{mineracao:['mat-ferro-bruto'],oculto:['mat-tinta-runica','mat-cristal-de-alma-menor']},
+ garganta:{mineracao:['mat-ferro-bruto'],oculto:['mat-tinta-runica','mat-cristal-de-alma-menor','mat-po-de-gema']},
  drakport:{provisoes:['food-ensopado-de-rio','ing-river-betty','ing-histcarp']},
- 'boca-abismo':{alquimia:['ing-river-betty','ing-glowing-mushroom']},
+ 'boca-abismo':{alquimia:['ing-river-betty','ing-glowing-mushroom'],oculto:['mat-cristal-de-alma-maior','mat-cristal-de-alma-menor','mat-tinta-runica','mat-po-de-gema']},
  'shadar-riverie':{oculto:['mat-po-de-gema']},
  'alem-sul':{forja:['mat-couro-curtido','mat-pederneira'],alquimia:['ing-red-mountain-flower','ing-nightshade'],provisoes:['food-guisado-de-caatinga']},
  eldroth:{alquimia:['ing-nightshade','ing-deathbell'],forja:['mat-madeira-de-vandar']}
