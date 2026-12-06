@@ -4,6 +4,7 @@
  * No invented quests, timestamps, drops, currencies, visits or new save fields.
  */
 import {erisianDate} from './carcaca-time.js';
+import {politicalSnapshot,factionName} from './factions.js';
 export const JOURNAL_TABS=Object.freeze([
  {id:'all',label:'Atividade',icon:'✦'},
  {id:'chronicle',label:'Crônicas',icon:'✎'},
@@ -11,6 +12,7 @@ export const JOURNAL_TABS=Object.freeze([
  {id:'gather',label:'Coletas',icon:'❧'},
  {id:'craft',label:'Ofícios',icon:'⚗'},
  {id:'trade',label:'Comércio',icon:'◈'},
+ {id:'politics',label:'Facções',icon:'⚑'},
  {id:'other',label:'Outros',icon:'☾'}
 ]);
 const TYPES=Object.freeze({
@@ -21,6 +23,8 @@ const TYPES=Object.freeze({
  buy:{category:'trade',name:'Compra',icon:'◈'},
  sell:{category:'trade',name:'Venda',icon:'◇'},
  sellPreparation:{category:'trade',name:'Venda de preparado',icon:'⚗'},
+ fulfillOrder:{category:'trade',name:'Encomenda entregue',icon:'◈'},
+ fulfillFactionService:{category:'politics',name:'Serviço político',icon:'⚑'},
  endDay:{category:'other',name:'Sono',icon:'☾'},
  sleep:{category:'other',name:'Dormir',icon:'☾'},
  eat:{category:'other',name:'Comer',icon:'🍖'},
@@ -58,10 +62,14 @@ export function journalViewModel(envelope,catalogs,{category='all',query=''}={})
   kind:'chronicle',category:'chronicle',icon:'✎',title:cleanLine(entry),
   detail:'',revision:null,search:fold(entry),index:i
  }));
- const counts={all:events.length,chronicle:chronicles.length,battle:0,gather:0,craft:0,trade:0,other:0};
+ const pol=politicalSnapshot(env);
+ const politicalEntries=pol.actors.map(f=>({kind:'political',category:'politics',icon:'⚑',title:f.name,detail:f.kind+' · '+f.standing+(f.supply?' ('+f.score+'/100)':'')+' · '+f.description,revision:null,search:fold(f.name+' '+f.description+' '+f.standing)}));
+ for(const edge of pol.edges){const title=factionName(edge.a)+' / '+factionName(edge.b);politicalEntries.push({kind:'political',category:'politics',icon:'↔',title,detail:edge.text,revision:null,search:fold(title+' '+edge.text)});}
+ politicalEntries.push({kind:'political',category:'politics',icon:'✎',title:'Contexto histórico',detail:[pol.temple,pol.seatNote].filter(Boolean).join(' '),revision:null,search:fold(pol.temple+' '+pol.seatNote)});
+ const counts={all:events.length,chronicle:chronicles.length,battle:0,gather:0,craft:0,trade:0,politics:politicalEntries.length,other:0};
  for(const entry of events)counts[entry.category]=(counts[entry.category]||0)+1;
  const active=JOURNAL_TABS.some(tab=>tab.id===category)?category:'all';
- const pool=active==='chronicle'?chronicles:events.filter(e=>active==='all'||e.category===active);
+ const pool=active==='chronicle'?chronicles:active==='politics'?[...politicalEntries,...events.filter(e=>e.category==='politics')]:events.filter(e=>active==='all'||e.category===active);
  const needle=fold(str(query).trim()).slice(0,120);
  const entries=pool.filter(entry=>!needle||entry.search.includes(needle));
  return {entries,counts,category:active,query:str(query),
@@ -77,6 +85,7 @@ export function journalViewModel(envelope,catalogs,{category='all',query=''}={})
 export function journalMarkdown(envelope,catalogs){
  const all=journalViewModel(envelope,catalogs);
  const chronicle=journalViewModel(envelope,catalogs,{category:'chronicle'});
+ const politics=journalViewModel(envelope,catalogs,{category:'politics'});
  const s=all.summary;
  return [
  '# Diário de Peren — registro da jornada',
@@ -88,6 +97,9 @@ export function journalMarkdown(envelope,catalogs){
  '',
  '## Crônicas do personagem (últimas '+chronicle.chronicles+')',
  ...chronicle.entries.map(entry=>'- '+cleanLine(entry.title)),
+ '',
+ '## Relações políticas (estado atual)',
+ ...politics.entries.map(entry=>'- '+cleanLine(entry.title)+' — '+cleanLine(entry.detail)),
  '',
  '## Atividades recentes (últimas '+all.totalRecorded+' transações retidas)',
  ...all.entries.map(entry=>'- '+(entry.revision!==null?'Registro '+entry.revision+' · ':'')+
