@@ -5,7 +5,7 @@ export const EXTRA_FIELD=Object.freeze({invisibilidade:'invisible',aumentar_furt
 export const EXTRA_LABELS={invisible:'Invisibilidade',stealth:'Furtividade',speed:'Velocidade',waterBreathing:'Respiração aquática',flight:'Voo',farSight:'Visão distante',perception:'Percepção',smithing:'Ferraria',enchanting:'Encantamento',resistFire:'Resistência ao fogo',resistIce:'Resistência ao gelo',resistLightning:'Resistência elétrica',resistArcane:'Resistência mágica',resistPoison:'Resistência a veneno',weakFire:'Fraqueza ao fogo',weakIce:'Fraqueza ao gelo',weakLightning:'Fraqueza elétrica',weakArcane:'Fraqueza mágica',weakPoison:'Fraqueza a veneno'};
 export const power=(f,k)=>f?.timed?.[k]?.remaining>0?f.timed[k].power:0;
 export function travelTraits(f){
- return {invisible:power(f,'invisible')>0,stealth:power(f,'stealth'),speedFactor:1+power(f,'speed')*.08,swim:power(f,'waterBreathing')>0,fly:power(f,'flight')>0,revealRadius:(power(f,'farSight')+power(f,'perception'))*TILE+2*TILE};
+ return {invisible:power(f,'invisible')>0,stealth:power(f,'stealth'),speedFactor:1+power(f,'speed')*.08+power(f,'dexterity')*.03,swim:power(f,'waterBreathing')>0,fly:power(f,'flight')>0,revealRadius:(power(f,'farSight')+power(f,'perception'))*TILE+2*TILE};
 }
 export function terrainAllowed(world,x,y,traits={}){
  if(x<0||y<0||y>=world.ground.length||x>=world.ground[y].length)return false;

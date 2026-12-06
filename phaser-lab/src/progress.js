@@ -7,6 +7,7 @@ import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {SPELLS,MAGIC_BY_ID,healingAmount,STUDY_COST,STUDY_POINTS,STUDY_MINUTES,LEARN_MINUTES} from './magic.js';
 import {resolveAlchemyMix,classifyMix,discoverMix,nextStudyEffect} from './alchemy.js';
 import {craftBonus} from './exploration-alchemy.js';
+import {hpBonus,mpBonus,spellHealingBonus,commerceBonus,TOXIN_SOURCE} from './alchemy-mastery.js';
 import {normalizeField,permanentHp,vampireStage,advanceField,applyFieldPreparation,processPreparation,REFINEMENT_LEVEL,PURIFICATION_LEVEL} from './field-alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
@@ -90,8 +91,8 @@ export function normalizeClassic(raw,catalog){
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
-export function maxClassicHp(s,c){const relic=c.itensById[s.equip?.relic];return 100+s.level*14+Math.floor(skillLevel(s.skills?.combate)*.8)+((relic?.nome||'').toUpperCase().includes('SAÚDE')?15:0)+permanentHp(s.alchemy?.field)}
-export function maxClassicMp(s){return 58+s.level*10+Math.floor(skillLevel(s.skills?.arcanismo)*.5)}
+export function maxClassicHp(s,c){const relic=c.itensById[s.equip?.relic];return 100+s.level*14+Math.floor(skillLevel(s.skills?.combate)*.8)+((relic?.nome||'').toUpperCase().includes('SAÚDE')?15:0)+permanentHp(s.alchemy?.field)+hpBonus(s.alchemy?.field)}
+export function maxClassicMp(s){return 58+s.level*10+Math.floor(skillLevel(s.skills?.arcanismo)*.5)+mpBonus(s.alchemy?.field)}
 export function weaponStats(s,c){const w=c.itensById[s.equip?.weapon],a=c.itensById[s.equip?.armor],r=c.itensById[s.equip?.relic];return {
  attack:10+s.level*2+Math.floor(skillLevel(s.skills?.combate)*.3)+(w?.ataque||0)+((r?.nivel||0)*2),
  defense:3+Math.floor(s.level/2)+(a?.defesa||0)+(r?.nivel||0)+((r?.nome||'').toUpperCase().includes('PROTEÇÃO')?3:0)
@@ -138,7 +139,7 @@ export function magicActionPreview(s,c,id,{inCity=false}={}){
   return {type:'learnSpell',id:spell.book,allowed:!reason,reason,detail:'Arcanismo '+arcana+'/'+spell.requirement+' · '+LEARN_MINUTES+' min · consome um grimório'};
  }
  const reason=!canAct(s.survival)?'Peren está morto.':!spell.field?'Conjuração disponível em combate.':s.mp<spell.mana?'Mana insuficiente.':s.hp>=maxClassicHp(s,c)?'Vida já está no máximo.':'';
- return {type:'castField',id:spell.id,allowed:!reason,reason,detail:spell.field?'Cura até '+healingAmount(spell)+' PV · '+spell.mana+' PM · 2 min':'Magia conhecida · '+spell.mana+' PM em combate'};
+ return {type:'castField',id:spell.id,allowed:!reason,reason,detail:spell.field?'Cura até '+(healingAmount(spell)+spellHealingBonus(s.alchemy?.field))+' PV · '+spell.mana+' PM · 2 min':'Magia conhecida · '+spell.mana+' PM em combate'};
 }
 function newEnvelope(raw,c,origin='new'){
  return {schema:PHASER_SCHEMA,revision:0,origin,character:normalizeClassic(raw,c),ledger:{},worlds:{activeSeed:'murin-001',clock:newWorldClock(),historicalFlags:initialWorldFlags(),eventLog:[]},history:[]};
@@ -203,8 +204,8 @@ function levelUp(s,c,experience){
 }
 export function purchasePrice(s,item,city){let k=1.15+(city.perigo*.04);
  if(item.zona===city.id)k*=item.categoria==='material'?.62:.78;if(item.nivel>city.perigo)k*=1.5;
- return Math.max(1,Math.ceil(item.valor*k*(1-Math.min(.18,skillLevel(s.skills.comercio)/800))))}
-export function salePrice(s,item,city){const factor=item.zona===city.id?.48:item.zona&&item.categoria==='material'?.90:.72;return Math.max(1,Math.min(purchasePrice(s,item,city)-1,Math.floor(item.valor*factor*(1+Math.min(.35,skillLevel(s.skills.comercio)/260)))))}
+ return Math.max(1,Math.ceil(item.valor*k*(1-Math.min(.18,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/800))))}
+export function salePrice(s,item,city){const factor=item.zona===city.id?.48:item.zona&&item.categoria==='material'?.90:.72;return Math.max(1,Math.min(purchasePrice(s,item,city)-1,Math.floor(item.valor*factor*(1+Math.min(.35,Math.min(100,skillLevel(s.skills.comercio)+commerceBonus(s.alchemy?.field))/260)))))}
 /**
  * Price quote for a single atomic batch; reproduces N individual trades,
  * including commerce skill increments, without mutating the input state.
@@ -285,6 +286,7 @@ export function applyTransaction(env,command,c){
   // XP and loot from same canonical monster; never from UI-supplied values.
   char.hp=integer(b.playerHp,0,maxClassicHp(char,c));char.mp=integer(b.playerMp,0,maxClassicMp(char));
   char.alchemy.preparations=reconcileBattlePreparations(char.alchemy.preparations,b.preparations||[]);
+  if(b.exposedToxin===4&&TOXIN_SOURCE.has(b.enemyId)){char.alchemy.field.toxin={power:4,remaining:60};record(char,'Peren foi intoxicado.');}
   if(b.exposedDisease==='febre_dos_esporos'&&['mob-fungo-violeta','mob-espeto-infectado'].includes(b.enemyId)&&!char.alchemy.field.disease){char.alchemy.field.disease={id:b.exposedDisease,elapsed:0};record(char,'Peren contraiu a febre dos esporos.');}
   const consumed=integer(b.potions,0,MAX_COUNT),before=char.bag['ger-pocao-restauradora']||0;
   if(consumed>before)throw Error('Poções do combate divergentes.');
@@ -296,6 +298,7 @@ export function applyTransaction(env,command,c){
  }else if(type==='escape'){
   const b=command.battle;if(!['fled','lost'].includes(b?.status))throw Error('Retirada inválida.');
   char.alchemy.preparations=reconcileBattlePreparations(char.alchemy.preparations,b.preparations||[]);
+  if(b.exposedToxin===4&&TOXIN_SOURCE.has(b.enemyId)){char.alchemy.field.toxin={power:4,remaining:60};record(char,'Peren foi intoxicado.');}
   if(b.exposedDisease==='febre_dos_esporos'&&['mob-fungo-violeta','mob-espeto-infectado'].includes(b.enemyId)&&!char.alchemy.field.disease){char.alchemy.field.disease={id:b.exposedDisease,elapsed:0};record(char,'Peren contraiu a febre dos esporos.');}
   char.hp=b.status==='lost'?Math.max(24,Math.floor(maxClassicHp(char,c)*.5)):integer(b.playerHp,1,maxClassicHp(char,c));
   char.mp=b.status==='lost'?Math.max(12,Math.floor(maxClassicMp(char)*.5)):integer(b.playerMp,0,maxClassicMp(char));
@@ -339,7 +342,7 @@ export function applyTransaction(env,command,c){
    add(char,preview.id,-1,c);char.learned.push(spell.id);char.skills.arcanismo+=12;
    result={type,item:preview.id,spell:spell.id};record(char,'Aprendeu '+spell.name+'.');
   }else{
-   const spell=MAGIC_BY_ID[id],gain=Math.min(healingAmount(spell),maxClassicHp(char,c)-char.hp);
+   const spell=MAGIC_BY_ID[id],gain=Math.min((healingAmount(spell)+spellHealingBonus(s.alchemy?.field)),maxClassicHp(char,c)-char.hp);
    char.mp-=spell.mana;char.hp+=gain;char.skills.arcanismo+=6+spell.level;
    result={type,spell:id,hpRecovered:gain,mana:spell.mana};record(char,'Conjurou '+spell.name+' e recuperou '+gain+' PV.');
   }
@@ -474,7 +477,7 @@ export function applyTransaction(env,command,c){
    const biology=advanceSurvival(char.survival,moved.elapsed,{sleeping:result.type==='sleep',hp:char.hp,maximumHp:maxClassicHp(char,c)});
    char.survival=biology.survival;char.hp=biology.hp;
    const stageBefore=vampireStage(char.alchemy.field),pulse=advanceField(char.alchemy.field,char.equip,moved.elapsed);char.alchemy.field=pulse.field;
-   if(char.survival.alive&&char.hp>0){char.hp=Math.min(maxClassicHp(char,c),char.hp+pulse.hp);char.mp=Math.min(maxClassicMp(char),char.mp+pulse.mp);char.hp=Math.max(0,char.hp-pulse.diseaseDamage);if(char.hp===0){char.survival.alive=false;char.survival.causeOfDeath='febre dos esporos';}}
+   if(char.survival.alive&&char.hp>0){char.hp=Math.min(maxClassicHp(char,c),char.hp+pulse.hp);char.mp=Math.min(maxClassicMp(char),char.mp+pulse.mp);char.hp=Math.max(0,char.hp-pulse.diseaseDamage-pulse.toxinDamage);if(char.hp===0){char.survival.alive=false;char.survival.causeOfDeath=pulse.toxinDamage?'intoxicação':'febre dos esporos';}}
    if(vampireStage(pulse.field)>stageBefore)record(char,'Vampirismo avançou ao estágio '+vampireStage(pulse.field)+'.');
    char.fatigue=Math.round(100-char.survival.rest);
    char.day=Math.floor(clockPosition(moved.clock)/1440)-Math.floor(clockPosition(newWorldClock())/1440)+1;
