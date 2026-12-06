@@ -87,7 +87,7 @@ export function journalViewModel(envelope,catalogs,{category='all',query=''}={})
  const counts={archaeology:archaeological.length,all:events.length,chronicle:chronicles.length,battle:0,gather:0,craft:0,trade:0,politics:politicalEntries.length,other:0};
  for(const entry of events)counts[entry.category]=(counts[entry.category]||0)+1;
  const active=JOURNAL_TABS.some(tab=>tab.id===category)?category:'all';
- const pool=active==='archaeology'?archaeological:active==='chronicle'?chronicles:active==='politics'?[...politicalEntries,...events.filter(e=>e.category==='politics')]:events.filter(e=>active==='all'||e.category===active);
+ const pool=active==='archaeology'?[...archaeological,...events.filter(e=>e.category==='archaeology')]:active==='chronicle'?chronicles:active==='politics'?[...politicalEntries,...events.filter(e=>e.category==='politics')]:events.filter(e=>active==='all'||e.category===active);
  const needle=fold(str(query).trim()).slice(0,120);
  const entries=pool.filter(entry=>!needle||entry.search.includes(needle));
  return {entries,counts,category:active,query:str(query),
