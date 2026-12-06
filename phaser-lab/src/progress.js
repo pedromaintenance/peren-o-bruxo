@@ -1,4 +1,5 @@
 import {alchemyLoot} from './alchemy-sources.js';
+import {normalizeRelations,dailyOrder,matchingPreparations,orderReward,finishOrder} from './relations.js';
 import {ingredientValue,isLocalIngredient,normalizeDiscoveries,rememberSource} from './alchemy-economy.js';
 /**
  * M1d -- shared, Phaser-independent, transaction-based RPG state adapter.
@@ -89,8 +90,9 @@ export function normalizeClassic(raw,catalog){
  }
  n.alchemy={known,preparations:Array.isArray(rawAlchemy.preparations)?
   rawAlchemy.preparations.slice(-400).filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.effects)&&Array.isArray(p.ingredients)):[],
-  failed:integer(rawAlchemy.failed,0,MAX_COUNT),sources:normalizeDiscoveries(rawAlchemy.sources,c),field:normalizeField(rawAlchemy.field,n.equip)};
+  failed:integer(rawAlchemy.failed,0,MAX_COUNT),sources:normalizeDiscoveries(rawAlchemy.sources,catalog),field:normalizeField(rawAlchemy.field,n.equip)};
  if(new Set(n.alchemy.preparations.map(p=>p.id)).size!==n.alchemy.preparations.length)throw Error('Save contém preparados duplicados; preserve o backup para recuperação.');
+ n.relations=normalizeRelations(raw.relations,catalog);
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
@@ -184,7 +186,7 @@ export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,refinePreparation:45,purifyPreparation:60,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,refinePreparation:45,purifyPreparation:60,studyIngredient:90,studyArcana:STUDY_MINUTES,learnSpell:LEARN_MINUTES,castField:2,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,fulfillOrder:20,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -394,6 +396,26 @@ export function applyTransaction(env,command,c){
   char.crafted++;char.skills[rec.pericia]+=7+rec.nivel/3;
   result={type,item:rec.resultado,quantity:rec.quantidade,recipe:rec.id};
   record(char,`Fabricou ${rec.quantidade}× ${c.itensById[rec.resultado].nome}.`);
+ }else if(type==='fulfillOrder'){
+  const order=dailyOrder(next,c,command.merchantId);
+  if(!order||order.id!==command.id||order.completed)throw Error('Encomenda indisponível ou já entregue.');
+  const city=c.cidadesById[char.city],merchant=city.mercadores.find(m=>m.id===order.merchantId);
+  let gold,items={};
+  if(order.kind==='item'){
+   const item=c.itensById[order.itemId];
+   if((char.bag[item.id]||0)<order.quantity)throw Error('Materiais insuficientes para a encomenda.');
+   gold=Math.min(orderReward(order,null,c),purchasePrice(char,item,city)*order.quantity);
+   add(char,item.id,-order.quantity,c);items[item.id]=order.quantity;
+  }else{
+   const prep=matchingPreparations(char,order).find(p=>p.id===command.preparationId);
+   if(!prep)throw Error('Preparado incompatível com a encomenda.');
+   gold=orderReward(order,prep,c);
+   char.alchemy.preparations=char.alchemy.preparations.filter(p=>p.id!==prep.id);items[prep.id]=1;
+  }
+  if(char.gold+gold>MAX_GOLD)throw Error('Limite de ouro excedido.');
+  char.gold+=gold;char.sales++;const trust=finishOrder(char,order,c);
+  result={type,id:order.id,merchantId:merchant.id,gold,items,trust};
+  record(char,'Concluiu encomenda de '+merchant.nome+' por '+gold+' moedas.');
  }else if(type==='buy'||type==='sell'||type==='sellPreparation'){
    const quote=marketQuote(next,c,command),row=merchantDay(next,quote.merchantId);
    if(type==='sellPreparation'){
