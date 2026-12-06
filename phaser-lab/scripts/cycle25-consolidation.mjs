@@ -1,0 +1,129 @@
+// C25: deterministic economy stress test through the actual transaction engine.
+import assert from 'node:assert/strict';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,marketQuote,purchasePrice,salePrice,validatePhaserBackup,skillLevel} from '../src/progress.js';
+import {merchantStockIds,merchantAccepts} from '../src/economy.js';
+import {clockPosition} from '../src/carcaca-time.js';
+import {professionalOffers,professionalStatus} from '../src/professional-orders.js';
+import {buildExpedition} from '../src/regions.js';
+import {routeRenewRemaining} from '../src/ecology.js';
+const get=k=>JSON.parse(readFileSync(new URL('../../data/'+k+'.json',import.meta.url)));
+const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(k=>[k,get(k)])));
+const DAY=1440, horizons=[7,30,90], ration='ger-racoes-de-viagem';
+const knownRejection=/ouro insuficiente|estoque|demanda|indisponível|faltam|ingredientes insuficientes|requer|quantidade|prazo|requisitos|patrocinador|não negocia|não está|não pode|morto|morreu|limite|rota estará/i;
+function simulate(name,city,work,trained=false){
+ const init=newClassicState();init.city=city;
+ if(trained)init.skills.forja=300; // explicit experienced fixture, not a normal progression claim
+ let e=stageFromClassic(init,c),start=clockPosition(e.worlds.clock);
+ const totals={income:0,expense:0,actions:0,food:0,sleepMinutes:0,blocked:{},byType:{}},snapshots=[];
+ const now=()=>clockPosition(e.worlds.clock);
+ function act(command,optional=false){
+  const before=JSON.stringify(e),oldGold=e.character.gold,oldTime=now();
+  let t;
+  try{t=applyTransaction(e,command,c);}catch(err){
+   assert.equal(JSON.stringify(e),before,'rejected transaction mutated input');
+   if(!optional||!knownRejection.test(String(err.message)))throw err;
+   const key=command.type+': '+err.message;totals.blocked[key]=(totals.blocked[key]||0)+1;return null;
+  }
+  assert.equal(JSON.stringify(e),before,'transaction mutated input');
+  if(!t.applied)return t;
+  e=t.next;const delta=e.character.gold-oldGold,elapsed=now()-oldTime;
+  assert.ok(Number.isSafeInteger(e.character.gold)&&e.character.gold>=0);
+  assert.ok(elapsed>=0);
+  for(const n of Object.values(e.character.bag))assert.ok(Number.isSafeInteger(n)&&n>0);
+  totals.income+=Math.max(0,delta);totals.expense+=Math.max(0,-delta);
+  totals.actions++;const row=totals.byType[command.type]??={count:0,netGold:0,minutes:0};
+  row.count++;row.netGold+=delta;row.minutes+=elapsed;
+  if(command.type==='eat')totals.food++;
+  if(command.type==='sleep')totals.sleepMinutes+=elapsed;
+  return t;
+ }
+ function eatIfNeeded(){
+  if(!e.character.survival.alive||e.character.survival.hunger>65)return;
+  if(!e.character.bag[ration])act({type:'buy',id:ration},true);
+  if(e.character.bag[ration])act({type:'eat'},true);
+ }
+ const ctx={act,get env(){return e},now,eatIfNeeded};
+ function snapshot(day){
+  const s=e.character;
+  const markedInventory=Object.entries(s.bag).reduce((sum,[id,n])=>sum+n*salePrice(s,c.itensById[id],c.cidadesById[s.city]),0);
+  assert.equal(s.gold,init.gold+totals.income-totals.expense);
+  return {day,elapsedMinutes:now()-start,alive:s.survival.alive,cause:s.survival.causeOfDeath,gold:s.gold,netGold:s.gold-init.gold,inventoryReferenceValue:markedInventory,hunger:s.survival.hunger,rest:s.survival.rest,hp:s.hp,skills:Object.fromEntries(Object.entries(s.skills).map(([k,v])=>[k,skillLevel(v)])),contracts:s.contractCount,crafted:s.crafted,saveBytes:Buffer.byteLength(JSON.stringify(e)),...JSON.parse(JSON.stringify(totals))};
+ }
+ for(let day=1;day<=90;day++){
+  const target=start+day*DAY;
+  if(e.character.survival.alive){
+   eatIfNeeded();work(ctx,day);eatIfNeeded();
+   if(e.character.survival.alive&&now()+480<=target)act({type:'sleep',hours:8});
+   while(now()<target&&e.character.survival.alive){
+    eatIfNeeded();
+    if(now()<target&&e.character.survival.alive)act({type:'passTime',minutes:Math.min(60,target-now())});
+   }
+   // Round-trip every simulated week; validate essential persistent state.
+   if(day%7===0){
+    const restored=validatePhaserBackup(JSON.stringify(e),c);
+    for(const field of ['gold','bag','skills','professional','survival'])assert.deepEqual(restored.character[field],e.character[field],field);
+    for(const field of ['clock','market','routes'])assert.deepEqual(restored.worlds[field],e.worlds[field],field);
+    assert.deepEqual(restored.ledger,e.ledger);e=restored;
+   }
+  }
+  if(horizons.includes(day))snapshots.push(snapshot(day));
+ }
+ return {name,initialCity:city,experiencedFixture:trained,initialGold:init.gold,snapshots};
+}
+const scenarios=[
+ simulate('subsistencia-sem-renda','portomonte',()=>{}),
+ simulate('alquimista-urbano','portomonte',({act,env})=>{
+  for(const id of ['ing-blue-mountain-flower','ing-butterfly-wing'])if(!env.character.bag[id])act({type:'buy',id},true);
+  // ctx.env must be read again after each transaction.
+  const t=act({type:'brewPair',ingredients:['ing-blue-mountain-flower','ing-butterfly-wing']},true);
+  if(t?.result.valid)act({type:'sellPreparation',id:t.result.preparation.id},true);
+ }),
+ simulate('ferreiro-encomendas','thargrid',(ctx)=>{
+  for(const kind of ['repair','upgrade']){
+   if(ctx.env.character.professional.active)break;
+   const q=professionalOffers(ctx.env,c).find(x=>x.kind===kind&&x.allowed);if(!q)continue;
+   if(!ctx.env.character.bag['mat-ferro-bruto'])ctx.act({type:'buy',id:'mat-ferro-bruto'},true);
+   if(!ctx.env.character.bag['mat-ferro-bruto'])continue;
+   ctx.act({type:'acceptProfessional',id:q.id});
+   const active=professionalStatus(ctx.env,c);
+   if(active?.allowed)ctx.act({type:'deliverProfessional',id:active.id});
+  }
+ },true),
+ simulate('coletor-murin','portomonte',(ctx,day)=>{
+  const prior=ctx.env.worlds.routes.murin;
+  const renew=Boolean(prior)&&routeRenewRemaining(prior,ctx.now())===0;
+  const t=ctx.act({type:'selectRegion',regionId:'murin',seed:'murin-c25-'+day,renew},true);
+  if(!t)return;
+  const world=buildExpedition(ctx.env.worlds.activeSeed);
+  const city=c.cidadesById[ctx.env.character.city];
+  const nodes=world.nodes.filter(n=>city.mercadores.some(m=>merchantAccepts(m,c.itensById[n.itemId]))).slice(0,4);
+  for(const n of nodes){
+   const got=ctx.act({type:'collect',seed:world.seed,nodeId:n.id,world});
+   if(got.applied)ctx.act({type:'sell',id:n.itemId,quantity:n.count},true);
+  }
+ }),
+ simulate('comerciante-prata','thargrid',(ctx)=>{
+  const id='mat-minerio-de-prata';
+  if(ctx.env.character.city==='thargrid'){
+   const t=ctx.act({type:'buy',id,quantity:1},true);if(!t)return;
+   ctx.act({type:'selectRegion',regionId:'garganta',seed:'garganta-c25-comercio'},true);
+  }
+  if(ctx.env.character.city==='garganta'){
+   if(ctx.env.character.bag[id])ctx.act({type:'sell',id},true);
+   ctx.act({type:'selectRegion',regionId:'thargrid',seed:'thargrid-c25-comercio'},true);
+  }
+ })
+];
+const resale=[];
+for(const commerce of [9,2500]){
+ const s=newClassicState();s.skills.comercio=commerce;
+ for(const city of c.cidades)for(const id of new Set(city.mercadores.flatMap(m=>merchantStockIds(city,m,c)))){
+  const item=c.itensById[id],buy=purchasePrice(s,item,city),sell=salePrice(s,item,city);
+  if(sell>=buy)resale.push({city:city.id,id,commerceLevel:skillLevel(commerce),buy,sell});
+ }
+}
+const report={scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Collection excludes walking, combat and human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
+mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
+writeFileSync(new URL('../qa/cycle25-consolidation.json',import.meta.url),JSON.stringify(report,null,2));
+console.log(JSON.stringify({scenarios:scenarios.map(s=>({name:s.name,snapshots:s.snapshots.map(({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked})=>({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked}))})),nonnegativeSameCityResale:resale.length}));
