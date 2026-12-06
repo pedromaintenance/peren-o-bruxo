@@ -2,6 +2,7 @@ import {alchemyLoot} from './alchemy-sources.js';
 import {normalizeRelations,dailyOrder,matchingPreparations,orderReward,finishOrder} from './relations.js';
 import {normalizePolitics,factionOffers,completeFactionService,factionName} from './factions.js';
 import {normalizePoliticalGameplay,borderQuote,refugeOffer,huntOffer,huntStatus,registerHuntVictory} from './political-gameplay.js';
+import {normalizeUrban,urbanOffers} from './urban-services.js';
 import {ingredientValue,isLocalIngredient,normalizeDiscoveries,rememberSource} from './alchemy-economy.js';
 /**
  * M1d -- shared, Phaser-independent, transaction-based RPG state adapter.
@@ -97,6 +98,7 @@ export function normalizeClassic(raw,catalog){
  n.relations=normalizeRelations(raw.relations,catalog);
  n.politics=normalizePolitics(raw.politics);
  n.politicalGameplay=normalizePoliticalGameplay(raw.politicalGameplay);
+ n.urban=normalizeUrban(raw.urban);
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
@@ -401,6 +403,14 @@ export function applyTransaction(env,command,c){
   char.crafted++;char.skills[rec.pericia]+=7+rec.nivel/3;
   result={type,item:rec.resultado,quantity:rec.quantidade,recipe:rec.id};
   record(char,`Fabricou ${rec.quantidade}× ${c.itensById[rec.resultado].nome}.`);
+ }else if(type==='urbanService'){
+  const offer=urbanOffers(next,c,{maxHp:maxClassicHp(char,c),maxMp:maxClassicMp(char)}).find(x=>x.id===command.id);
+  if(!offer||!offer.allowed)throw Error(offer?.reason||'Serviço indisponível nesta cidade.');
+  char.gold-=offer.gold;
+  if(offer.cure)char.alchemy.field[offer.cure]=null;
+  if(offer.skill)char.urban.trainingDay=offer.day;
+  result={type,id:offer.id,label:offer.label,service:offer,cost:{gold:offer.gold}};
+  record(char,offer.label+' · '+offer.gold+' moedas · '+offer.minutes+' min.');
  }else if(['refuge','acceptHunt','claimHunt','cancelHunt'].includes(type)){
   if(next.worlds.clock.dimension!=='carcaca')throw Error('Serviço exige presença na Carcaça.');
   const p=normalizePoliticalGameplay(char.politicalGameplay);
@@ -533,22 +543,23 @@ export function applyTransaction(env,command,c){
    throw Error('Pulso do relógio inválido (1 a 60 minutos).');
   result={type,minutes:command.minutes};
  }else throw Error('Transação desconhecida: '+type);
- const duration=result.type==='sleep'?result.hours*60:
+ const duration=type==='urbanService'?result.service.minutes:result.type==='sleep'?result.hours*60:
   actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:command)+(result.crossing?.minutes||0);
  if(duration>0){
   const moved=advanceWorldClock(next.worlds.clock,duration);
   next.worlds.clock=moved.clock;
   if(moved.elapsed){
-   const biology=advanceSurvival(char.survival,moved.elapsed,{sleeping:result.type==='sleep',hp:char.hp,maximumHp:maxClassicHp(char,c)});
+   const biology=advanceSurvival(char.survival,moved.elapsed,{sleeping:result.type==='sleep'||Boolean(result.service?.sleepHours),hp:char.hp,maximumHp:maxClassicHp(char,c)});
    char.survival=biology.survival;char.hp=biology.hp;
    const stageBefore=vampireStage(char.alchemy.field),pulse=advanceField(char.alchemy.field,char.equip,moved.elapsed);char.alchemy.field=pulse.field;
    if(char.survival.alive&&char.hp>0){char.hp=Math.min(maxClassicHp(char,c),char.hp+pulse.hp);char.mp=Math.min(maxClassicMp(char),char.mp+pulse.mp);char.hp=Math.max(0,char.hp-pulse.diseaseDamage-pulse.toxinDamage);if(char.hp===0){char.survival.alive=false;char.survival.causeOfDeath=pulse.toxinDamage?'intoxicação':'febre dos esporos';}}
    if(vampireStage(pulse.field)>stageBefore)record(char,'Vampirismo avançou ao estágio '+vampireStage(pulse.field)+'.');
    char.fatigue=Math.round(100-char.survival.rest);
    char.day=Math.floor(clockPosition(moved.clock)/1440)-Math.floor(clockPosition(newWorldClock())/1440)+1;
-   if(result.type==='sleep'&&char.survival.alive){
-    char.hp=Math.min(maxClassicHp(char,c),char.hp+Math.ceil(maxClassicHp(char,c)*.04*result.hours));
-    char.mp=Math.min(maxClassicMp(char),char.mp+Math.ceil(maxClassicMp(char)*.06*result.hours));
+   if((result.type==='sleep'||result.service?.sleepHours)&&char.survival.alive){
+    const hours=result.hours||result.service.sleepHours;
+    char.hp=Math.min(maxClassicHp(char,c),char.hp+Math.ceil(maxClassicHp(char,c)*.04*hours));
+    char.mp=Math.min(maxClassicMp(char),char.mp+Math.ceil(maxClassicMp(char)*.06*hours));
    }
    if(!char.survival.alive){char.flags={...char.flags,peren_morto:true};record(char,'Peren morreu de '+(char.survival.causeOfDeath||'causas desconhecidas')+'.');}
    for(const event of moved.events)if(!next.worlds.eventLog.includes(event.id)){
@@ -559,12 +570,19 @@ export function applyTransaction(env,command,c){
    next.worlds.eventLog=next.worlds.eventLog.slice(-40);
   }
  }
+ if(type==='urbanService'&&char.survival.alive&&char.hp>0){
+  const offer=result.service;
+  if(offer.hunger)char.survival.hunger=Math.min(100,char.survival.hunger+offer.hunger);
+  if(offer.hp)char.hp=Math.min(maxClassicHp(char,c),char.hp+offer.hp);
+  if(offer.mp)char.mp=Math.min(maxClassicMp(char),char.mp+offer.mp);
+  if(offer.skill)char.skills[offer.skill]=Math.min(500000,char.skills[offer.skill]+offer.points);
+ }
  if(type==='refuge'&&char.survival.alive&&char.hp>0){char.hp=Math.min(maxClassicHp(char,c),char.hp+result.hp);char.survival.rest=Math.min(100,char.survival.rest+result.rest);char.fatigue=Math.round(100-char.survival.rest);}
  result.cost={...result.cost,dailyActions:0,minutes:next.worlds.clock.dimension==='carcaca'?duration:0};
  result.date=erisianDate(next.worlds.clock).label;
  char.hp=Math.min(char.hp,maxClassicHp(char,c));char.mp=Math.min(char.mp,maxClassicMp(char));
  if(key)next.ledger[key]=result;
- next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:result.item||''}].slice(-80);
+ next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:type==='urbanService'?result.label:result.item||''}].slice(-80);
  return {next,result,applied:true};
 }
 /** Storage adapter. Commit verifies latest revision and atomically writes first. */
