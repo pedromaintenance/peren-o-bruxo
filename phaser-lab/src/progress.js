@@ -1,3 +1,4 @@
+import {dungeonForSeed,dungeonForRegion,dungeonStatus,dungeonCollection} from './dungeons.js';
 import {relicSpec,cursed,currentRelic,relicProfile,settleRelic,advanceRelics,craftRestriction,curseQuote,normalizeRelicFinds,relicDiscovery} from './relics.js';
 import {alchemyLoot} from './alchemy-sources.js';
 import {normalizeRelations,dailyOrder,matchingPreparations,orderReward,finishOrder} from './relations.js';
@@ -19,7 +20,7 @@ import {craftBonus} from './exploration-alchemy.js';
 import {hpBonus,mpBonus,spellHealingBonus,commerceBonus,TOXIN_SOURCE} from './alchemy-mastery.js';
 import {normalizeField,permanentHp,vampireStage,advanceField,applyFieldPreparation,processPreparation,REFINEMENT_LEVEL,PURIFICATION_LEVEL} from './field-alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
-import {REGION_BY_ID,regionFromSeed} from './regions.js';
+import {REGION_BY_ID,regionFromSeed,buildExpedition} from './regions.js';
 import {resourceAction,routeRenewRemaining} from './ecology.js';
 import {normalizeMarket,chooseMerchant,merchantDay,stockAvailable,demandAvailable,preparationValue} from './economy.js';
 import {EPOCH_EC,newWorldClock,normalizeWorldClock,advanceWorldClock,erisianDate,WORLD_HISTORY,initialWorldFlags,clockPosition,daysInEC} from './carcaca-time.js';
@@ -182,9 +183,9 @@ function checkEnvelope(raw,c){
  }
  out.worlds.eventLog=out.worlds.eventLog.slice(-40);
  const routes={};
- for(const [id,route] of Object.entries(safeRecord(world.routes)))if(REGION_BY_ID[id]&&typeof route?.seed==='string'&&route.seed.startsWith(id+'-')&&Number.isSafeInteger(route.createdAt)&&route.createdAt>=0)routes[id]={seed:route.seed,createdAt:route.createdAt};
+ for(const [id,route] of Object.entries(safeRecord(world.routes)))if(REGION_BY_ID[id]&&typeof route?.seed==='string'&&route.seed.startsWith(id+'-')&&!dungeonForSeed(route.seed)&&Number.isSafeInteger(route.createdAt)&&route.createdAt>=0)routes[id]={seed:route.seed,createdAt:route.createdAt};
  const active=out.worlds.activeSeed||'murin-001',id=regionFromSeed(active).id;
- if(!routes[id])routes[id]={seed:active,createdAt:clockPosition(out.worlds.clock)};
+ if(!routes[id]&&!dungeonForSeed(active))routes[id]={seed:active,createdAt:clockPosition(out.worlds.clock)};
  out.worlds.routes=routes;
  out.worlds.market=normalizeMarket(world.market,c);
  return out;
@@ -204,6 +205,7 @@ export function actionMinutes(type,command={}){
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
  if(type==='buy'||type==='sell')return 8+Math.max(0,(command.quantity||1)-1)*2;
  if(type==='craft')return Math.max(30,90+Math.floor((command.recipeLevel||0)*3));
+ if(type==='selectDungeon')return 30;
  if(type==='selectRegion')return 120+(REGION_BY_ID[command.regionId]?.danger||1)*60;
  if(type==='sleep')return (command.hours||8)*60;
  if(type==='passTime')return command.minutes;
@@ -289,13 +291,17 @@ export function applyTransaction(env,command,c){
  if(type==='victory'||type==='escape')key=command.battle?.key?'battle:'+String(command.battle.key):null;
  if(key&&old.ledger[key])return {next:env,result:old.ledger[key],applied:false};
  const next=jsonCopy(old),char=next.character;let result={type};
+ const activeDungeon=dungeonForSeed(next.worlds.activeSeed);
+ if(activeDungeon&&(type==='victory'||type==='escape')){const status=dungeonStatus(next,activeDungeon);if(status.won||command.battle?.key!==status.battleKey||command.battle?.enemyId!==activeDungeon.guardian)throw Error('Guardião ou tentativa de masmorra inválida.');}
+ if(!activeDungeon&&(type==='victory'||type==='escape')&&dungeonForSeed(String(command.battle?.key||'').split('::')[0]))throw Error('Entre na masmorra antes do combate.');
  if(!canAct(char.survival))throw Error('Peren morreu. Nenhuma ação é permitida sem uma mecânica de ressurreição.');
  if(type==='collect'){
-  const w=command.world,node=w?.nodes?.find(n=>n.id===command.nodeId);
+  const d=dungeonForSeed(command.seed),w=d?buildExpedition(command.seed):command.world,node=d?dungeonCollection(next,command.seed,command.nodeId,w):w?.nodes?.find(n=>n.id===command.nodeId);
   if(!node||String(w.seed)!==String(command.seed)||!Number.isInteger(node.count))throw Error('Coleta não corresponde ao mapa.');
   add(char,node.itemId,node.count,c);char.skills.coleta+=node.count*2;
   rememberSource(char,c,node.itemId,'collect',regionFromSeed(command.seed).id);
   result={type,item:node.itemId,quantity:node.count};
+  if(d){char.hp-=node.damage;result.dungeon=d.seed;result.note=node.note||'';result.damage=node.damage;result.disarmed=node.disarmed;record(char,node.note?'Achado arqueológico em '+d.name+': '+node.note:'Abriu depósito de '+d.name+(node.damage?' · armadilha: -'+node.damage+' PV':node.disarmed?' · armadilha neutralizada':''));}
   record(char,`Coletou ${node.count}× ${c.itensById[node.itemId].nome}.`);
  }else if(type==='victory'){
   const b=command.battle,mon=c.monstrosById[b?.enemyId];
@@ -522,12 +528,16 @@ export function applyTransaction(env,command,c){
    char.skills.comercio=quote.commercePoints;
    result={type,item:command.id,gold:quote.gold,quantity:quote.quantity,merchantId:quote.merchantId};
  }else if(type==='selectSeed'){
-  const seed=String(command.seed||'');if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed))throw Error('Seed inválida.');
+  const seed=String(command.seed||'');if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed)||dungeonForSeed(seed))throw Error('Seed inválida.');
   next.worlds.activeSeed=seed;next.worlds.routes[regionFromSeed(seed).id]={seed,createdAt:clockPosition(next.worlds.clock)};result={type,seed};
+ }else if(type==='selectDungeon'){
+  const d=dungeonForRegion(command.regionId),region=REGION_BY_ID[command.regionId];if(!d||!region||next.worlds.clock.dimension!=='carcaca')throw Error('Masmorra indisponível.');
+  const crossing=borderQuote(char,region,command.travelMode??'regular');if(char.city!==region.city)crossing.minutes+=120+region.danger*60;char.gold-=crossing.gold;
+  char.city=region.city;next.worlds.activeSeed=d.seed;result={type,seed:d.seed,regionId:d.regionId,label:d.name,crossing,cost:{gold:crossing.gold}};record(char,'Desceu a '+d.name+'.');
  }else if(type==='selectRegion'){
    const region=REGION_BY_ID[String(command.regionId||'')],seed=String(command.seed||'');
    if(!region||!c.cidadesById[region.city])throw Error('Região não cadastrada na Carcaça.');
-   if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed)||!seed.startsWith(region.id+'-'))throw Error('Seed incompatível com a região.');
+   if(!/^[a-zA-Z0-9_-]{3,60}$/.test(seed)||!seed.startsWith(region.id+'-')||dungeonForSeed(seed))throw Error('Seed incompatível com a região.');
    // Recompute political crossing inside the atomic transaction.
    const crossing=borderQuote(char,region,command.travelMode??'regular');
    char.gold-=crossing.gold;
@@ -588,7 +598,7 @@ export function applyTransaction(env,command,c){
   result={type,minutes:command.minutes};
  }else throw Error('Transação desconhecida: '+type);
  const duration=['urbanService','repairGear','upgradeGear','studySigil','enchantGear','rechargeGear','disenchantGear','releaseCurse'].includes(type)?result.service.minutes:result.type==='sleep'?result.hours*60:
-  actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:command)+(result.crossing?.minutes||0);
+  actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:type==='collect'&&dungeonForSeed(command.seed)?{...command,world:buildExpedition(command.seed)}:command)+(result.crossing?.minutes||0);
  if(duration>0){
   const beforeClock=clockPosition(next.worlds.clock),moved=advanceWorldClock(next.worlds.clock,duration);
   next.worlds.clock=moved.clock;
@@ -646,7 +656,7 @@ export function createProgressBridge(storage,c){
  function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
   storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
-  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(!dungeonForSeed(env.worlds.activeSeed)&&regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();

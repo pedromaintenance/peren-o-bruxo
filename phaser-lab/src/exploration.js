@@ -1,3 +1,4 @@
+import {dungeonStatus,dungeonTraits} from './dungeons.js';
 import {relicTravelTraits} from './relics.js';
 import {guardPolicy} from './political-gameplay.js';
 import Phaser from 'phaser';
@@ -45,7 +46,7 @@ export class ExplorationScene extends Phaser.Scene {
     const bridge=this.registry.get('progressBridge');
     this.collected=new Set(bridge?.collectedIds(this.world.seed)||[]);
     if(!this.registry.get('combatProfile'))this.registry.set('combatProfile',defaultProfile());
-    this.weather=worldWeather(this.world.seed);
+    this.weather=this.world.dungeon?'sereno':worldWeather(this.world.seed);
     this.activeEncounter=null;this.enemyClock=0;this.worldTimeMs=0;
     this.harvestCueSignature=undefined;
     this.registry.set('harvestCue',null);
@@ -94,7 +95,7 @@ export class ExplorationScene extends Phaser.Scene {
     const spawn=world.entry;this.player=this.physics.add.sprite((spawn.x+.5)*TILE,(spawn.y+.5)*TILE,'peren',0);
     this.player.setSize(20,14).setOffset(14,47).setCollideWorldBounds(true).setMaxVelocity(210);
     this.player.setDrag(500);this.direction='right';this.currentAnimation='';
-    this.alchemyTraits=relicTravelTraits(travelTraits(bridge?.state?.alchemy?.field),bridge?.state?.equip?.relic);this.lastSafe={x:this.player.x,y:this.player.y};
+    this.alchemyTraits=dungeonTraits(relicTravelTraits(travelTraits(bridge?.state?.alchemy?.field),bridge?.state?.equip?.relic),this.world);this.lastSafe={x:this.player.x,y:this.player.y};
     this.physics.add.collider(this.player,colliders,undefined,()=>!this.alchemyTraits.fly);
     this.physics.add.collider(this.player,blockers,undefined,()=>!this.alchemyTraits.fly&&!this.alchemyTraits.swim);
     this.alchemyMarkers=this.add.graphics().setDepth(9000);
@@ -166,7 +167,9 @@ export class ExplorationScene extends Phaser.Scene {
   playState(act){const key=`peren-${this.direction}-${act}`;if(this.currentAnimation!==key){this.currentAnimation=key;this.player.anims.play(key,true)}}
   createBeasts(colliders,blockers){
     const claims=this.registry.get('combatProfile')?.claims||{};
-    this.beasts=spawnRegionalCreatures(this.world).filter(monster=>!claims[encounterKey(this.world.seed,monster.instanceId)]).map(monster=>{
+    const status=this.world.dungeon?dungeonStatus(this.registry.get('progressBridge').read(),this.world.dungeon):null;
+    this.beasts=spawnRegionalCreatures(this.world).filter(monster=>status?!status.won:!claims[encounterKey(this.world.seed,monster.instanceId)]).map(monster=>{
+      if(status)monster.instanceId=status.instanceId;
       const spr=this.physics.add.sprite(monster.x,monster.y,monster.type,0);
       spr.setCollideWorldBounds(true).setSize(25,18).setOffset(20,38).setMaxVelocity(95);
       spr.setDepth(spr.y+28);
@@ -266,6 +269,7 @@ export class ExplorationScene extends Phaser.Scene {
     }else{
       const safe=safeRetreat(this.world,{x:this.player.x,y:this.player.y},beast,this.beasts.filter(b=>b!==beast));
       this.player.body.reset(safe.x,safe.y);
+      if(this.world.dungeon)beast.instanceId=dungeonStatus(this.registry.get('progressBridge').read(),this.world.dungeon).instanceId;
       beast.cooldown=14000;beast.state='retirada';beast.lastSeen=null;
       beast.sprite.body.reset(beast.sprite.x,beast.sprite.y);
       this.beginRetreatGrace();
@@ -311,17 +315,18 @@ export class ExplorationScene extends Phaser.Scene {
     if(this.isGathering)return;
     const n=nearestResource(this.world,this.player.x,this.player.y,this.collected);
     if(!n){this.registry.set('status','Aproxime-se de um recurso do terreno.');return}
+    if(n.guarded&&!dungeonStatus(this.registry.get('progressBridge').read(),this.world.dungeon).won){this.registry.set('status','O guardião protege o depósito.');return;}
     this.isGathering=true;this.player.setVelocity(0,0);this.playState('gather');
     this.player.once(Phaser.Animations.Events.ANIMATION_COMPLETE,()=>{
       if(this.collected.has(n.id)){this.isGathering=false;return}
       const bridge=this.registry.get('progressBridge');
-      if(bridge){try{bridge.execute({type:'collect',seed:this.world.seed,nodeId:n.id,world:this.world});
+      let receipt=null;if(bridge){try{receipt=bridge.execute({type:'collect',seed:this.world.seed,nodeId:n.id,world:this.world}).result;
          this.registry.set('combatProfile',bridge.combatProfile());this.game.events.emit('peren-progress-change',bridge.read());
        }catch(err){this.registry.set('status','Coleta não salva: '+err.message);this.game.events.emit('peren-progress-error',err.message);this.isGathering=false;return}}
       this.collected.add(n.id);
       const bag={...this.registry.get('collected')};bag[n.itemId]=(bag[n.itemId]||0)+n.count;
       this.registry.set('collected',bag);
-      this.registry.set('status',`+${n.count} ${n.name}`);
+      this.registry.set('status',`+${n.count} ${n.name}`+(receipt?.damage?' · Armadilha: -'+receipt.damage+' PV':receipt?.disarmed?' · Armadilha neutralizada':''));
       const s=this.resources.get(n.id);if(s){this.tweens.add({targets:s,y:s.y-20,alpha:0,duration:300,onComplete:()=>s.destroy()})}
       this.isGathering=false;
     });
@@ -364,7 +369,7 @@ export class ExplorationScene extends Phaser.Scene {
       }
     }
     const progress=this.registry.get('progressBridge')?.state,field=progress?.alchemy?.field,previous=this.alchemyTraits;
-    this.alchemyTraits=relicTravelTraits(travelTraits(field),progress?.equip?.relic);
+    this.alchemyTraits=dungeonTraits(relicTravelTraits(travelTraits(field),progress?.equip?.relic),this.world);
     const traits=this.alchemyTraits,px=this.player.x,py=this.player.y;
     if((previous?.swim&&!traits.swim||previous?.fly&&!traits.fly)&&!terrainAllowed(this.world,Math.floor(px/TILE),Math.floor(py/TILE),traits)){
       const safe=safeLanding(this.world,px,py,this.lastSafe);if(safe){this.player.body.reset(safe.x,safe.y);this.registry.set('status','O efeito de travessia terminou. Peren retornou ao último terreno seguro.');}
