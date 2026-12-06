@@ -20,8 +20,9 @@ try{for(const viewport of [{width:390,height:844},{width:1280,height:800}]){
  }
  const before=await page.evaluate(()=>window.__perenProgress.save);
  assert.equal(before.character.bag[ingredients[0]],3);assert.equal(before.character.bag[ingredients[2]],3);assert.equal(before.character.bag[ingredients[3]],4);
+ if(process.env.PEREN_RC1_OFFLINE==='1'){await page.waitForFunction(async()=>{if(!navigator.serviceWorker)return false;await navigator.serviceWorker.ready;return !!navigator.serviceWorker.controller;},null,{timeout:90000});assert.ok((await page.evaluate(()=>caches.keys())).some(k=>k.startsWith('peren-phaser-rc1-')));await context.setOffline(true);}
  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__perenProgress?.save);
  const after=await page.evaluate(classic=>({save:window.__perenProgress.save,classic:localStorage.getItem(classic)}),CLASSIC_KEY);
  assert.equal(after.save.revision,before.revision);assert.deepEqual(after.save.character.alchemy,before.character.alchemy);assert.equal(after.classic,'C10_CLASSIC_UNTOUCHED');assert.deepEqual(errors,[]);
- await context.close();console.log('Cycle10 multi ingredient and reload PASS '+viewport.width);
+ await context.setOffline(false);await context.close();console.log('Cycle10 multi ingredient and reload PASS '+viewport.width);
 }}finally{await browser.close();}

@@ -14,9 +14,11 @@ async function list(dir){
   return result;
 }
 const isolated=process.env.PEREN_M1HF_PAGES_PREVIEW==='1';
-const pagePath=isolated?'phaser-demo-m1hf':'phaser-demo';
+const rc1=process.env.PEREN_RC1_PACKAGE==='1';
+const pagePath=rc1?'peren-rc1':isolated?'phaser-demo-m1hf':'phaser-demo';
 let html=await readFile(join(dist,'index.html'),'utf8');
-if(!html.includes('DEMONSTRAÇÃO PHASER M1d'))throw Error('Missing preview banner');
+if(!rc1&&!html.includes('DEMONSTRAÇÃO PHASER M1d'))throw Error('Missing preview banner');
+if(rc1){html=html.replace('</title>',' · RC1</title>').replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');}
 if(isolated){
   // Explicit experimental-label banner inside the city hub; all assets stay relative.
   html=html.replace('Exportar backup Phaser','Baixar backup do teste M1h-F');
@@ -36,8 +38,8 @@ for(const size of [192,512]){
   await copyFile(join(root,'icons','icon-'+size+'.png'),join(dist,'icons','icon-'+size+'.png'));
 }
 const manifest={
-  id:'./',name:isolated?'Peren, o Bruxo — Teste M1h-F':'Peren, o Bruxo — Demonstração Phaser',
-  short_name:isolated?'Peren M1h-F':'Peren Phaser',
+  id:'./',name:rc1?'Peren, o Bruxo — Pré-alfa RC1':isolated?'Peren, o Bruxo — Teste M1h-F':'Peren, o Bruxo — Demonstração Phaser',
+  short_name:rc1?'Peren RC1':isolated?'Peren M1h-F':'Peren Phaser',
   description:isolated?'Prévia visual experimental do bestiário CC0 de Mürin. Save separado do Phaser estável.':'Exploração, combate e crafting da Floresta de Mürin. Save de testes isolado.',
   start_url:'./',scope:'./',display:'standalone',orientation:'any',
   background_color:'#0c151b',theme_color:'#172b29',
@@ -46,9 +48,9 @@ const manifest={
 await writeFile(join(dist,'manifest.webmanifest'),JSON.stringify(manifest,null,2)+'\n');
 await writeFile(join(dist,'.nojekyll'),'');
 html=html.replace(/<\/head>/i,'<link rel="manifest" href="./manifest.webmanifest"></head>');
-html=html.replace(/<\/body>/i,`<script>if('serviceWorker' in navigator && location.pathname.includes('/${pagePath}/')){addEventListener('load',()=>navigator.serviceWorker.register('./demo-sw.js',{scope:'./'}).catch(err=>console.warn('Cache offline indisponível:',err)))}</script></body>`);
+html=html.replace(/<\/body>/i,`<script>if('serviceWorker' in navigator && (location.pathname.includes('/${pagePath}/')${rc1?" || ['localhost','127.0.0.1'].includes(location.hostname)":''})){addEventListener('load',()=>navigator.serviceWorker.register('./demo-sw.js',{scope:'./'}).catch(err=>console.warn('Cache offline indisponível:',err)))}</script></body>`);
 await writeFile(join(dist,'index.html'),html);
-if(isolated){
+if(isolated||rc1){
   await copyFile(join(lab,'teste.html'),join(dist,'teste.html'));
   // The field test imports the EXACT pure adapter used by the Phaser game.
   await copyFile(join(lab,'src','gamepad.js'),join(dist,'field-gamepad-adapter.js'));
@@ -62,7 +64,7 @@ for(const n of ['itens','receitas','magias','monstros','cidades']){
 const precache=['./',...all.filter(p=>p!=='demo-sw.js'&&p!=='.nojekyll').map(p=>'./'+p)];
 const build=(process.env.GITHUB_SHA||'local').slice(0,12);
 // A service worker sharing an origin must NOT purge another application's caches.
-const cachePrefix=isolated?'peren-phaser-m1hf-preview-':'peren-phaser-demo-';
+const cachePrefix=rc1?'peren-phaser-rc1-':isolated?'peren-phaser-m1hf-preview-':'peren-phaser-demo-';
 const worker=[
  'const CACHE='+JSON.stringify(cachePrefix+build)+';',
  'const CACHE_PREFIX='+JSON.stringify(cachePrefix)+';',

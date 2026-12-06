@@ -3,7 +3,8 @@
 import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview,magicActionPreview} from './progress.js';
 
 import {SPELLS,spellDescription} from './magic.js';
-import {processingOptions,fieldSummary,REFINEMENT_LEVEL,PURIFICATION_LEVEL} from './field-alchemy.js';
+import {processingOptions,fieldSummary,REFINEMENT_LEVEL,PURIFICATION_LEVEL,applyFieldPreparation} from './field-alchemy.js';
+import {applyExplorationPreparation} from './prepared-use.js';
 
 export const INVENTORY_TABS=Object.freeze([
   {id:'all',label:'Todos',symbol:'▦'},
@@ -52,7 +53,7 @@ export function inventoryViewModel(state,catalogs,{category='all',query='',selec
   const preparations=(state.alchemy?.preparations||[]).map((prep,i)=>({
     id:prep.id,amount:1,category:'consumable',name:prep.name||'Preparo alquímico '+(i+1),
     description:prep.advanced===1?prep.effects.map(e=>e.nome||e.id).join(' · '):'Frasco produzido por Peren. A aplicação depende de regras já disponíveis na pré-alfa.',
-    type:'Preparado da bancada',value:null,level:null,attack:null,defense:null,
+    type:prep.advanced===1?'Preparado · '+({pocao:'Poção',veneno:'Veneno',tonico:'Tônico',balsamo:'Bálsamo',elixir:'Elixir'}[prep.family]||prep.family):'Preparado da bancada',value:null,level:null,attack:null,defense:null,
     symbol:'⚗',equipped:false,zone:null,isPreparation:true
   }));
   items.push(...preparations);
@@ -168,10 +169,11 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     processPanel.replaceChildren();
     const prep=bridge.state.alchemy?.preparations?.find(p=>p.id===selected?.id);
     if(['balsamo','elixir'].includes(prep?.family))useButton.hidden=true;
+    if(prep&&!useButton.hidden){const reason=fieldReason(prep);useButton.disabled=useButton.disabled||!!reason;useButton.title=reason||'';if(reason)processPanel.append(element(doc,'p','alchemy-muted',reason));}
     if(prep?.family==='balsamo')for(const [slot,label] of [['weapon','Arma'],['armor','Armadura']]){
-      if(!bridge.state.equip?.[slot]||!prep.effects.some(e=>e.id===(slot==='weapon'?'aumentar_forca':'aumentar_defesa')))continue;const b=element(doc,'button','ui-button','Aplicar em '+label);b.type='button';b.disabled=!canUsePreparation();b.addEventListener('click',()=>useSelectedPreparation(slot));processPanel.append(b);
+      if(!bridge.state.equip?.[slot]||!prep.effects.some(e=>e.id===(slot==='weapon'?'aumentar_forca':'aumentar_defesa')))continue;const b=element(doc,'button','ui-button','Aplicar em '+label);b.type='button';b.disabled=!canUsePreparation()||!!fieldReason(prep,slot);b.title=fieldReason(prep,slot);b.addEventListener('click',()=>useSelectedPreparation(slot));processPanel.append(b);
     }
-    if(prep?.family==='elixir'){const b=element(doc,'button','ui-button','Beber elixir — permanente');b.type='button';b.disabled=!canUsePreparation();b.addEventListener('click',()=>{if(doc.defaultView?.confirm('Confirmar alteração permanente experimental?'))useSelectedPreparation();});processPanel.append(b);}
+    if(prep?.family==='elixir'){const b=element(doc,'button','ui-button','Beber elixir — permanente');b.type='button';b.disabled=!canUsePreparation()||!!fieldReason(prep);b.title=fieldReason(prep);b.addEventListener('click',()=>{if(doc.defaultView?.confirm('Confirmar alteração permanente experimental?'))useSelectedPreparation();});processPanel.append(b);}
     if(inCity())for(const option of processingOptions(prep)){const threshold=option.type==='purifyPreparation'?PURIFICATION_LEVEL:REFINEMENT_LEVEL;const b=element(doc,'button','ui-button',option.label+' · Alquimia '+threshold+' · 1 água purificada');b.type='button';b.disabled=!canItemAction();b.addEventListener('click',()=>performItemAction({...option,id:prep.id}));processPanel.append(b);}
     const gear=selected&&!selected.isPreparation?equipmentPreview(bridge.state,catalogs,selected.id):null;
     const consumable=selected&&!selected.isPreparation?consumablePreview(bridge.state,catalogs,selected.id):null;
@@ -189,6 +191,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   function selectItem(id,focus=false){
     selectedId=id;useStatus.textContent='';render({focusItem:focus});
   }
+  function fieldReason(prep,slot){const s=bridge.state;try{const hp=maxClassicHp(s,catalogs),mp=maxClassicMp(s),restore=prep.family==='pocao'&&prep.effects.every(e=>['restaurar_saude','restaurar_magia'].includes(e.id));if(prep.advanced===1&&!restore)applyFieldPreparation(s,prep,slot,hp,mp);else{const result=applyExplorationPreparation(s,prep.id,hp,mp);if(result.error)return result.error;}return '';}catch(e){return e.message||String(e);}}
   function useSelectedPreparation(slot){
     const item=model?.selected;
     if(!item?.isPreparation){useStatus.textContent='Selecione um preparo alquímico na mochila.';return false;}
@@ -226,7 +229,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
     if(focused?.dataset?.unequipSlot)return performItemAction({type:'unequip',slot:focused.dataset.unequipSlot});
     const item=model?.selected;
     if(!item)return false;
-    if(item.isPreparation){const p=bridge.state.alchemy?.preparations?.find(p=>p.id===item.id);if(['elixir','balsamo'].includes(p?.family)){useStatus.textContent='Escolha a aplicação explícita.';return false;}return useSelectedPreparation();}
+    if(item.isPreparation){const p=bridge.state.alchemy?.preparations?.find(p=>p.id===item.id);if(p?.family==='balsamo'){const slot=p.effects[0]?.id==='aumentar_forca'?'weapon':'armor';if(!fieldReason(p,slot)&&doc.defaultView?.confirm('Aplicar bálsamo no equipamento compatível?'))return useSelectedPreparation(slot);return false;}if(p?.family==='elixir'){if(!fieldReason(p)&&doc.defaultView?.confirm('Confirmar alteração permanente experimental?'))return useSelectedPreparation();return false;}return useSelectedPreparation();}
     const gear=equipmentPreview(bridge.state,catalogs,item.id),consumable=consumablePreview(bridge.state,catalogs,item.id);
     const magic=magicActionPreview(bridge.state,catalogs,item.id,{inCity:inCity()});
     if(magic){if(magic.allowed)return performItemAction({type:magic.type,id:magic.id});useStatus.textContent=magic.reason;return false;}
