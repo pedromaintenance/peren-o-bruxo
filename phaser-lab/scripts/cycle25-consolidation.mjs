@@ -1,7 +1,7 @@
 // C25: deterministic economy stress test through the actual transaction engine.
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
-import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,marketQuote,purchasePrice,salePrice,validatePhaserBackup,skillLevel} from '../src/progress.js';
+import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,purchasePrice,salePrice,validatePhaserBackup,skillLevel} from '../src/progress.js';
 import {merchantStockIds,merchantAccepts} from '../src/economy.js';
 import {clockPosition} from '../src/carcaca-time.js';
 import {professionalOffers,professionalStatus} from '../src/professional-orders.js';
@@ -73,11 +73,10 @@ function simulate(name,city,work,trained=false){
 }
 const scenarios=[
  simulate('subsistencia-sem-renda','portomonte',()=>{}),
- simulate('alquimista-urbano','portomonte',({act,env})=>{
-  for(const id of ['ing-blue-mountain-flower','ing-butterfly-wing'])if(!env.character.bag[id])act({type:'buy',id},true);
-  // ctx.env must be read again after each transaction.
-  const t=act({type:'brewPair',ingredients:['ing-blue-mountain-flower','ing-butterfly-wing']},true);
-  if(t?.result.valid)act({type:'sellPreparation',id:t.result.preparation.id},true);
+ simulate('alquimista-urbano','portomonte',(ctx)=>{
+  for(const id of ['ing-blue-mountain-flower','ing-butterfly-wing'])if(!ctx.env.character.bag[id])ctx.act({type:'buy',id},true);
+  const t=ctx.act({type:'brewPair',ingredients:['ing-blue-mountain-flower','ing-butterfly-wing']},true);
+  if(t?.result.valid)ctx.act({type:'sellPreparation',id:t.result.preparation.id},true);
  }),
  simulate('ferreiro-encomendas','thargrid',(ctx)=>{
   for(const kind of ['repair','upgrade']){
