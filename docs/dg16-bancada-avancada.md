@@ -1,0 +1,16 @@
+# DG-16 — Bancada alquímica 2–4 ingredientes
+06/12/2026. Base DG15 682ca688cde66d0544527597c1b810bec0f40570; run 47686733381 aprovado.
+Fonte DG06 pinada e651f0aaa1e6881cc0123435e59de24717ae200d; curadoria idêntica (blob 57cf86f623ecabb4c30eb3a052384d627b615aa8, 111 ingredientes). O catálogo de interações só existe no ramo experimental; não copiar candidatos para os dados publicados. CI usa git show da fonte fixada.
+
+## Contrato e limites
+Novo módulo alchemy-bench-dg16.js sem import pelo jogo. resolveDG16 usa efeitos/formato de origens Phaser; pares delegam ao resolvedor existente após validação. 3–4 ingredientes ativam efeitos presentes em dois ou mais tipos distintos; intensidade de origem I–III preservada; não calcular potência, duração, qualidade ou bônus. Sinergias e incompatibilidades somente aprovadas, Impuro precede nome especial e preserva todos os efeitos. Poção da Fada e incompatibilidade Carisma/Diminuir Força vêm da curadoria, não de novas decisões. Preview revela apenas efeitos já conhecidos em pelo menos duas fontes. Descoberta pós-produção afeta exclusivamente as fontes que possuem o efeito.
+
+createDG16Bench encapsula uma cópia do envelope Phaser em schema QA_ONLY separado, com ledger de transações experimental. Nunca entregar o envelope interno como save jogável. Frascos QA ficam em lista externa ao inventário real, família nula e proveniência explícita, bloqueados no DG15 e no executor original. Capacidade total 400: não expulsar frascos; tentativa válida sem vaga rejeitada antes de consumir; tentativa inválida ainda consome ingredientes conforme DG06. Acima de 400, recusar snapshot em vez de truncar. O runtime anterior ainda tem slice(-400); esta correção só vale na bancada candidata. IDs de QA por transação, replay idempotente após serialização, rejeição de fingerprint divergente e colisões com inventário ou ledger de uso. Não resolver restaurações concorrentes de snapshots diferentes nem autenticar saves; ledger limitado ao sandbox.
+
+Cada tentativa debitada consome um de cada tipo selecionado, não ações diárias. Reutilizar actionMinutes('brewPair') e applyTransaction(passTime) para relógio, biologia e marcos históricos reais. 50 minutos é a regra existente para pares e o cenário QA do DG06; extrapolação a 3–4 fontes é apenas provisória. Pontos de perícia +7/+1 reaproveitados do par para teste. Não inventar segundo relógio ou cronologia. UI e código de persistência real ainda não ligados. Nenhuma alteração da versão pública.
+
+## Testes
+Equivalência dos 6105 pares canônicos com Phaser e DG06 (1365 válidos, 4740 falhos), 222 amostras determinísticas de 3–4 fontes com DG06, ordem e monotonicidade, exemplos sintéticos de sinergia/impureza, sigilo, descoberta, identidade, replay, rollback puro, limite 400, relógio e fisiologia, ausência de bancada e rejeição pelo executor. Comparar catálogo original byte a byte. Testes DG15 e DG06/DG07 mantidos; confirmar CI antes de promover. Não é auditoria exaustiva de triplas/quádruplas, nem playtest humano.
+
+## DG17
+Estudar índices de contribuição das duas fontes mais fortes e fontes adicionais, potência/duração e representação de intensidade sem confundir valores QA com balanceamento canônico. Homologar custo, classificação, interface de uso e capacidade antes de portar a transação real. Nenhum efeito avançado desbloqueado.
