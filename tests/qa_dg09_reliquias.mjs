@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {inspectLegacyRecipe,inspectCatalogUse,newState,transaction,viewInstance} from '../prototipos/reliquias-artefatos-dg09.mjs';
+const read=p=>JSON.parse(readFileSync(p,'utf8'));
+const matrix=read('data/contratos-reliquias-artefatos-v1.json'),items=read('data/itens.json'),recipes=read('data/receitas.json'),cities=read('data/cidades.json'),dg=read('data/contratos-identidade-equipamentos-v1.json'),writing=read('data/contratos-escrita-conhecimento-v1.json'),source=read('data/reliquias_dnd.json');
+const rows=matrix.records,by=new Map(items.map(x=>[x.id,x])),rb=new Map(recipes.filter(x=>x.estacao==='encantamento').map(x=>[x.resultado,x])),db=new Map(dg.records.map(x=>[x.id,x])),sb=new Map(source.map(x=>[x.id,x]));
+assert.equal(rows.length,253);assert.equal(rb.size,113);
+assert.deepEqual(new Set(rows.map(x=>x.id)),new Set(items.filter(x=>x.categoria==='reliquia').map(x=>x.id)));
+assert.equal(rows.filter(x=>x.receita).length,113);assert.equal(rows.filter(x=>!x.receita).length,140);
+assert.equal(rows.filter(x=>x.artefato_candidato).length,7);assert.equal(rows.filter(x=>x.artefato_candidato&&x.receita).length,3);
+assert.equal(rows.filter(x=>x.senciencia_candidata).length,4);
+assert.deepEqual(new Set(rows.filter(x=>x.conhecimento_reservado).map(x=>x.id)),new Set(writing.relics.map(x=>x.id)));
+let checks=0,eligible=0;const totals={},groups={};
+for(const row of rows){
+ const item=by.get(row.id),rec=rb.get(row.id);
+ assert.equal(row.nome,item.nome);assert.equal(row.pagina_fonte,sb.get(row.id).pagina_pdf);assert.equal(row.familia_editorial,db.get(row.id).papel_proposto);
+ groups[row.familia_editorial]=(groups[row.familia_editorial]||0)+1;
+ assert.ok(Object.values(row.contrato).every(x=>x===null||(Array.isArray(x)&&x.length===0)));
+ for(const op of ['craft','equip','activate','identify','bind','read'])assert.equal(inspectCatalogUse(row,op).ready,false);
+ if(!rec){assert.equal(row.receita,null);continue}
+ assert.deepEqual(row.receita,{id:rec.id,nivel:rec.nivel,ingredientes:rec.ingredientes,quantidade:rec.quantidade});
+ const bag=Object.fromEntries(rec.ingredientes.map(i=>[i.item,i.quantidade]));
+ for(const i of rec.ingredientes){assert.ok(i.quantidade>0);totals[i.item]=(totals[i.item]||0)+i.quantidade}
+ for(const city of cities){
+  const result=inspectLegacyRecipe(row,city,rec.nivel,bag);
+  const expected=city.estacoes.includes('encantamento');assert.equal(result.ready,expected);checks++;if(expected)eligible++;
+ }
+ const city=cities.find(x=>x.estacoes.includes('encantamento'));
+ assert.equal(inspectLegacyRecipe(row,city,rec.nivel-1,bag).code,'pericia_insuficiente');
+ assert.equal(inspectLegacyRecipe(row,city,100,{}).code,'insumos_insuficientes');
+ if(row.artefato_candidato)assert.equal(inspectCatalogUse(row,'craft').code,'artefato_requer_proveniencia');
+}
+assert.equal(checks,1017);assert.equal(eligible,452);
+assert.deepEqual(groups,matrix.summary.grupos);
+assert.deepEqual(totals,{'mat-cristal-de-alma-menor':113,'mat-cristal-de-alma-maior':11,'mat-po-de-gema':263,'mat-tinta-runica':113});
+const fixture=(id,extra={})=>({id,provenance:'qa-dg09-fixture',sources:['qa-origin'],charges:2,contexts:['exploration'],effect:'qa-observation',...extra});
+const env={schema:'peren.dg09.QA_ONLY',fixtures:[fixture('qa-ring',{slot:'ring',requiresEquip:true,requiresBond:true}),fixture('qa-artifact',{unique:true}),fixture('qa-sentient',{slot:'weapon',sentient:true,requiresBond:true}),fixture('qa-curse',{slot:'torso',cursed:true}),fixture('qa-book',{effect:'qa-reading'})],identificationAllowed:true,bondAllowed:true,bondLimit:1,sentientConsent:{}};
+let s=newState();
+const cmd=(type,id,txId,extra={})=>({type,id,txId,...extra});
+const run=(c,e=env)=>{const result=transaction(s,c,e);s=result.next;return result};
+const reject=(c,e=env)=>{const before=JSON.stringify(s);assert.throws(()=>transaction(s,c,e));assert.equal(JSON.stringify(s),before)};
+const acquire=(id,kind)=>run(cmd('acquire',id,'acq-'+id,{kind,source:'qa-origin'}));
+reject(cmd('acquire','fake','bad',{kind:'dmg-espada-de-kas',source:'qa-origin'}));
+reject(cmd('acquire','r','bad',{kind:'qa-ring',source:'unknown'}));
+acquire('r','qa-ring');acquire('r2','qa-ring');acquire('a','qa-artifact');acquire('w','qa-sentient');acquire('c','qa-curse');acquire('b','qa-book');
+assert.deepEqual(viewInstance(s,'r',env),{id:'r',identified:false});
+reject(cmd('activate','r','bad',{context:'exploration'}));
+reject(cmd('identify','r','bad'),{...env,identificationAllowed:false});
+run(cmd('identify','r','id-r'));run(cmd('identify','r2','id-r2'));
+reject(cmd('activate','r','bad',{context:'exploration'}));
+run(cmd('bind','r','bind-r'));reject(cmd('bind','r2','bind-r2'));
+reject(cmd('activate','r','bad',{context:'exploration'}));
+run(cmd('equip','r','equip-r'));reject(cmd('equip','r2','equip-r2'));
+reject(cmd('activate','r','bad',{context:'combat'}));
+const use=cmd('activate','r','use-r',{context:'exploration'});
+run(use);assert.equal(viewInstance(s,'r',env).charges,1);assert.equal(run(use).applied,false);
+reject(cmd('activate','r','use-r',{context:'combat'}));
+run(cmd('activate','r','use-r2',{context:'exploration'}));assert.equal(viewInstance(s,'r',env).charges,0);
+reject(cmd('activate','r','use-r3',{context:'exploration'}));assert.equal(s.observations.length,2);
+reject(cmd('discard','r','discard-r'));run(cmd('unequip','r','remove-r'));run(cmd('unbind','r','unbind-r'));
+run(cmd('identify','w','id-w'));reject(cmd('bind','w','bind-w'));
+const consent={...env,sentientConsent:{w:true}};
+run(cmd('bind','w','bind-w'),consent);reject(cmd('activate','w','use-w',{context:'exploration'}));
+run(cmd('activate','w','use-w',{context:'exploration'}),consent);
+run(cmd('identify','c','id-c'));run(cmd('equip','c','equip-c'));reject(cmd('unequip','c','remove-c'));reject(cmd('discard','c','discard-c'));
+run(cmd('identify','b','id-b'));run(cmd('activate','b','read-b',{context:'exploration'}));assert.equal(s.observations.at(-1).effect,'qa-reading');
+reject(cmd('acquire','a2','acq-a2',{kind:'qa-artifact',source:'qa-origin'}));
+run(cmd('discard','a','discard-a'));s=JSON.parse(JSON.stringify(s));
+reject(cmd('acquire','a2','acq-a2',{kind:'qa-artifact',source:'qa-origin'}));assert.deepEqual(s.uniqueHistory,['qa-artifact']);
+run(cmd('advance','clock','advance',{elapsed:12}));assert.equal(s.clock,12);assert.equal(viewInstance(s,'r',env).charges,0);
+assert.deepEqual(JSON.parse(JSON.stringify(s)),s);
+for(const f of ['data/itens.json','data/receitas.json','data/reliquias_dnd.json','data/magias.json','data/cidades.json','game.js','prealfa/VERSION.txt','data/contratos-escrita-conhecimento-v1.json'])assert.deepEqual(readFileSync(f),execFileSync('git',['show','e220a91e17ea5640108264e050bd703ae4c3216d:'+f],{maxBuffer:20*1024*1024}),f);
+execFileSync('git',['diff','--exit-code','e220a91e17ea5640108264e050bd703ae4c3216d','HEAD','--','phaser-lab/','prealfa/']);
+console.log('DG-09: 253 contratos; 113 receitas; 1017 cruzamentos; identidade, cargas, sigilo, vínculo, singularidade, maldição e regressão preservados');
