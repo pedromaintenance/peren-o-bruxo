@@ -1,0 +1,22 @@
+name: DG-10 — QA ecologia e cosmologia
+on:
+  push:
+    branches: ['experimento/dg-10-ecologia-cosmologia']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/qa_dg10_ecologia.mjs
+      - run: node tests/qa_dg09_reliquias.mjs
+      - run: node tests/qa_dg08_escrita.mjs
+      - run: node tests/qa_dg07_estados.mjs
