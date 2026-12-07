@@ -3,6 +3,7 @@
  * No economic formula or inventory mutation is duplicated in the UI.
  */
 import {craftable,skillLevel,effectiveSkillLevel} from './progress.js';
+import {MAX_ORDERS,auditProduction} from './production-planning.js';
 import {createAlchemyScreen} from './ui-alchemy.js';
 import {erisianDate} from './carcaca-time.js';
 
@@ -47,13 +48,58 @@ export function workshopViewModel(s,c,{station='all',search='',selectedId=null,l
 const put=(doc,id,value)=>{const el=doc.getElementById(id);if(el)el.textContent=tx(value);};
 const el=(doc,tag,cls,text)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=tx(text);return e;};
 
-export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>{}}){
+export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>{},canPlan=()=>true}){
   const root=doc.getElementById('craftUI'),list=doc.getElementById('craftList'),
     search=doc.getElementById('craftSearch'),stations=doc.getElementById('craftStations'),
     button=doc.getElementById('craftMake'),more=doc.getElementById('craftMore');
   if(!root||!list||!search||!stations||!button||!more)throw Error('Interface M1g-C incompleta');
   let station='all',selectedId=null,limit=48,model=null,lastFocus=null,busy=false,lastCommittedAt=-Infinity;
+  let queue=[],forecast=null;
+  const planner=doc.getElementById('productionPlanner'),planAdd=doc.getElementById('productionAdd'),planExecute=doc.getElementById('productionExecute'),planClear=doc.getElementById('productionClear'),planWithdraw=doc.getElementById('productionWithdraw');
   const alchemy=createAlchemyScreen({document:doc,bridge,catalogs,onChange});
+  const audit=auditProduction(catalogs);
+  function renderPlan(){
+    if(!planner||!bridge.previewProduction)return;
+    const list=doc.getElementById('productionOrders'),actions=doc.getElementById('productionActions');
+    list.replaceChildren();actions.replaceChildren();forecast=null;
+    const dynamic=alchemy.isDynamic();
+    planAdd.disabled=busy||!canPlan()||queue.length>=MAX_ORDERS||queue.some(o=>o.type!=='craft')||(!dynamic&&(!model?.selected||model.selected.station==='alquimia'));
+    planAdd.textContent=dynamic?'Adicionar mistura selecionada':'Adicionar receita selecionada';
+    planClear.disabled=!queue.length;planExecute.disabled=true;
+    put(doc,'productionAudit',audit.recipeCount+' receitas · '+audit.shared.length+' insumos compartilhados · '+audit.dependencies.length+' vínculos diretos produto → insumo.');
+    queue.forEach((o,i)=>{
+      const li=el(doc,'li','',o.type==='craft'?catalogs.receitasById[o.id].nome:'Mistura: '+o.ingredients.map(id=>catalogs.itensById[id].nome).join(' + '));
+      const remove=el(doc,'button','ui-button','Remover');remove.type='button';remove.dataset.removeOrder=String(i);
+      remove.addEventListener('click',()=>{queue.splice(i,1);renderPlan();});li.append(remove);list.append(li);
+    });
+    if(!queue.length){put(doc,'productionStatus','Adicione operações (até '+MAX_ORDERS+'). A mistura alquímica, se houver, fica por último.');return;}
+    try{
+      forecast=bridge.previewProduction(queue,planWithdraw.checked);
+      for(const a of forecast.actions)actions.append(el(doc,'li','',a.label+' · '+a.minutes+' min'+(a.kind==='craft'?' → '+a.quantity+' × '+catalogs.itensById[a.output].nome:'')));
+      put(doc,'productionStatus',forecast.ready?'Plano viável no estado atual · '+forecast.minutes+' min previstos. Cada ação exige execução explícita.':'Bloqueado na operação '+(forecast.blocked.index+1)+': '+forecast.blocked.reason+' Nenhuma ação executada.');
+      planExecute.disabled=!forecast.ready||busy||!canPlan();
+    }catch(e){put(doc,'productionStatus',String(e?.message||e));}
+  }
+  planAdd?.addEventListener('click',()=>{
+    if(!canPlan()||queue.length>=MAX_ORDERS||queue.some(o=>o.type!=='craft'))return;
+    const order=alchemy.isDynamic()?alchemy.productionOrder():model?.selected?.station!=='alquimia'&&model?.selected?{type:'craft',id:model.selected.id}:null;
+    if(!order){put(doc,'productionStatus','Selecione uma receita ou duas a quatro fontes distintas na bancada.');return;}
+    queue.push(order);renderPlan();
+  });
+  planClear?.addEventListener('click',()=>{queue=[];renderPlan();});
+  planWithdraw?.addEventListener('change',renderPlan);
+  planExecute?.addEventListener('click',()=>{
+    if(!forecast?.ready||busy||!isOpen()||!canPlan()||performance.now()-lastCommittedAt<450)return;
+    busy=true;planExecute.disabled=true;
+    try{
+      const result=bridge.executeProductionStep({orders:queue,allowWithdraw:planWithdraw.checked,token:forecast.token,context:'city'});
+      lastCommittedAt=performance.now();
+      if(result.productionAction.kind!=='withdraw')queue.shift();
+      put(doc,'productionReceipt',result.result.valid===false?'Experiência executada sem propriedade compartilhada; insumos consumidos.':'Executado: '+result.productionAction.label+' — progresso salvo.');
+      onChange(result);
+    }catch(e){put(doc,'productionReceipt','Não foi possível executar: '+String(e?.message||e));}
+    finally{busy=false;render();}
+  });
   const isOpen=()=>!root.hidden;
   function select(id,{focus=false}={}){
     selectedId=id;render();
@@ -140,6 +186,7 @@ export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>
     const block=doc.getElementById('craftBlockReason');
     if(block)block.dataset.ready=String(Boolean(r?.eligible));
     alchemy.show(station==='alquimia');
+    renderPlan();
     return model;
   }
   function make(){
@@ -174,7 +221,9 @@ export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>
     root.hidden=false;
     station=catalogs.cidadesById[bridge.state.city]?.estacoes?.includes('alquimia')?'alquimia':
       catalogs.cidadesById[bridge.state.city]?.estacoes?.[0]||'all';
-    selectedId=null;search.value='';limit=48;
+    selectedId=null;search.value='';limit=48;queue=[];forecast=null;
+    if(planWithdraw)planWithdraw.checked=false;
+    put(doc,'productionReceipt','');
     put(doc,'craftFeedback','Escolha uma receita para consultar os ingredientes.');
     doc.getElementById('craftFeedback').dataset.state='';
     render();doc.getElementById('craftClose').focus({preventScroll:true});
