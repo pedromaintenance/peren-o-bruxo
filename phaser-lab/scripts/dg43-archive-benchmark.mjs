@@ -1,0 +1,13 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {performance} from 'node:perf_hooks';
+import {packArchive,unpackArchive,ARCHIVE_SCHEMA,TRANSPORT_LIMIT,EXPANSION_LIMIT} from './dg43-portable-archive.mjs';
+const input=process.argv[2],out=process.argv[3]||'/tmp/dg43-archive-benchmark.json';
+assert.ok(input,'Synthetic input required');
+const raw=readFileSync(input,'utf8'),before=JSON.parse(raw);
+assert.ok(Object.keys(before.ledger).length===750&&Object.keys(before.preparationRegistry.records).length===250,'Expected DG42 synthetic journey');
+let t=performance.now();const archive=packArchive(raw),packMs=performance.now()-t;
+t=performance.now();const result=unpackArchive(archive),unpackMs=performance.now()-t;
+assert.equal(result,raw);assert.deepEqual(JSON.parse(result),before);
+const rawBytes=Buffer.byteLength(raw),archiveBytes=Buffer.byteLength(archive),report={schema:ARCHIVE_SCHEMA,synthetic:true,rawBytes,archiveBytes,reductionPercent:100*(1-archiveBytes/rawBytes),packMs,unpackMs,transportLimit:TRANSPORT_LIMIT,expansionLimit:EXPANSION_LIMIT,ledger:Object.keys(before.ledger).length,preparations:Object.keys(before.preparationRegistry.records).length,exactRoundTrip:true,liveMigration:false};
+writeFileSync(out,JSON.stringify(report,null,2)+'\n');console.log('DG43_ARCHIVE '+JSON.stringify(report));
