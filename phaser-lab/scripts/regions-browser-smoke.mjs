@@ -87,6 +87,7 @@ try{
    await page.waitForSelector('#inventoryUI:not([hidden])');
    assert.equal(await page.evaluate(()=>window.__perenLab.scene.isPaused('ExplorationScene')),true);
    await page.locator('#invClose').click();
+   await page.waitForFunction(()=>window.__perenLab.scene.isActive('ExplorationScene')&&!window.__perenLab.scene.isPaused('ExplorationScene'),null,{timeout:5000});
    assert.equal(await page.evaluate(()=>window.__perenLab.scene.isActive('ExplorationScene')),true);
   }
   await page.keyboard.press('Escape');
