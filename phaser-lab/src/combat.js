@@ -24,7 +24,7 @@ export function newBattle(beast,profile,key){
  const m=BATTLE_MONSTERS[beast.type];if(!m)throw Error('Monster not supported: '+beast.type);
  if(!key||typeof key!=='string')throw Error('Battle requires a stable encounter key');
  return {key,enemyId:beast.type,enemyName:beast.name,maxHp:m.hp,hp:m.hp,attack:m.attack,defense:m.defense,
-   playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparations:(profile.preparations||[]).map(p=>({...p,effects:p.effects.map(e=>({...e})),ingredients:[...(p.ingredients||[])]})),playerAttack:profile.attack||null,playerDefense:profile.defense||null,learned:Array.isArray(profile.learned)?[...profile.learned]:null,
+   playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparationTimeline:profile.preparationTimeline??0,preparationStart:JSON.parse(JSON.stringify(profile.preparations||[])),preparedSpent:[],preparations:JSON.parse(JSON.stringify(profile.preparations||[])),playerAttack:profile.attack||null,playerDefense:profile.defense||null,learned:Array.isArray(profile.learned)?[...profile.learned]:null,
    round:1,defending:false,frozen:0,burning:0,charged:false,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
 }
 const sample=rng=>clamp(Number(rng()),0,0.999999);
@@ -53,6 +53,7 @@ export function stepBattle(battle,action,rng=Math.random){
    const resolved=applyBattlePreparation(b,action.slice('prepared:'.length));
    if(resolved.error)return{state:battle,events:[],error:resolved.error};
    Object.assign(b,resolved.state);
+   b.preparedSpent=[...(battle.preparedSpent||[]),action.slice('prepared:'.length)];
    b.log.unshift('Peren usa um preparado alquímico.');effect='prepared';
  }else if(action==='flee'){
    b.status='fled';b.log.unshift('Peren se afasta antes de ser encurralado.');events.push({kind:'flee'});
