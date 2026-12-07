@@ -1,13 +1,13 @@
 /**
- * M1h-F experimental Pages build: opt-in recovery of an unreadable preview save.
- * Classic and stable Phaser storage keys must never be accessed here.
+ * Opt-in recovery of an unreadable active Phaser save.
+ * Only exact supported keys are accepted; classic and other modes stay untouched.
  */
 const MAX_IMPORT_BYTES=2_000_000;
 const supportedKeys=new Set(['peren_phaser_save_m1hf_preview_v1',...['peren_phaser_save_worlds_prealpha_v2','peren_phaser_save_m1hf_worlds_prealpha_v2'].flatMap(k=>[k,k+'-calibrated-playtest'])]);
 const short=value=>String(value??'').replace(/[\r\n\t]+/g,' ').slice(0,240);
 export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,confirmed,downloaded,validate}){
  if(!supportedKeys.has(key))
-  throw Error('Chave de prévia não reconhecida; recuperação bloqueada.');
+  throw Error('Chave de save não reconhecida; recuperação bloqueada.');
  if(typeof expectedRaw!=='string')throw Error('Save original indisponível; recuperação bloqueada.');
  if(!downloaded)throw Error('Baixe antes uma cópia do save danificado.');
  if(!confirmed)throw Error('Recuperação cancelada sem modificar dados.');
@@ -56,7 +56,7 @@ export function showPreviewSaveRecovery({document,storage,key,catalogs,error,val
  '<div id="m1hfRecoveryCard">',
  '<small>PEREN · CARCAÇA · RECUPERAÇÃO</small>',
  '<h1 id="m1hfRecoveryTitle">Recuperar progresso Phaser</h1>',
- '<p>Não foi possível abrir o save do modo atual. O jogo foi interrompido <strong>antes de modificar qualquer dado</strong>. O progresso clássico e a demo Phaser anterior estão separados.</p>',
+ '<p>Não foi possível abrir o save do modo atual. O jogo foi interrompido <strong>antes de modificar qualquer dado</strong>. O progresso clássico e os outros modos estão separados.</p>',
  '<p id="m1hfRecoveryError"></p>',
  '<p><strong>1. Preserve o arquivo atual.</strong> Mesmo danificado, ele pode ajudar na recuperação.</p>',
  '<button id="m1hfRecoveryDownload" type="button">Baixar save danificado (.txt)</button>',
