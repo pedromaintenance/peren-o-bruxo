@@ -90,7 +90,7 @@ export function productionForecast(env,c,orders,allowWithdraw,apply){
    if(!recipe){
     need(cursor.character.survival.alive&&cursor.character.hp>0,'Peren não pode produzir.');
     need(cursor.character.alchemy.preparations.length<400,'Capacidade de preparados atingida.');
-    if(o.focusEffect!==null)need(o.ingredients.every(id=>(cursor.character.alchemy.known[id]||[]).includes(o.focusEffect)),'Foco ainda não identificado em todas as fontes.');
+    if(o.focusEffect!==null)need(o.ingredients.filter(id=>(cursor.character.alchemy.known[id]||[]).includes(o.focusEffect)).length>=2,'Foco ainda não identificado em duas fontes.');
     actions.push({kind:'brew',orderIndex:index,label,command:o,minutes:50,revision:cursor.revision});
     completed++;
     break;
