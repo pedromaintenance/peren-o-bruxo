@@ -44,3 +44,4 @@ assert.ok(restored.preparationRegistry.nextSerial>=reg.nextSerial);
 assert.equal(b.execute(first).applied,false);
 const report={schema:'peren.dg42.stress.v1',synthetic:true,cycles:250,measurements,replayedOldReceipt:true,restoredWithoutLoss:true,scope:'Repeated canonical regeneration, local deposit/withdraw, normal meals and sleep; timings runner-specific, not a forecast of every save.'};
 writeFileSync(process.argv[2]||'/tmp/dg42-stress.json',JSON.stringify(report,null,2)+'\n');
+if(process.argv[3])writeFileSync(process.argv[3],b.exportCompact()); // synthetic snapshot only
