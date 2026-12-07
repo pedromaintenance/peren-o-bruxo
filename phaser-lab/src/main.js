@@ -50,9 +50,8 @@ const activeSaveKey=regionalPilot?PHASER_KEY+'-calibrated-playtest':PHASER_KEY;
 let bridge;
 try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot})}
 catch(error){
- // Only the isolated M1h-F preview offers recovery: no automatic reset or
- // access to other games' keys. The Phaser renderer has not started yet.
- if(!M1HF_PREVIEW)throw error;
+ // Recover only the active supported Phaser key, with explicit consent.
+ // The Phaser renderer has not started yet.
  showPreviewSaveRecovery({document,storage:localStorage,key:activeSaveKey,catalogs,error,validate:validatePhaserBackup});
  return;
 }
@@ -114,7 +113,7 @@ const inventory=createInventoryScreen({
 
 // M1a isolated sandbox. Does not read or overwrite Peren's classic save.
 const $=id=>document.getElementById(id);
-const journal=M1HF_PREVIEW?createJournalScreen({document,bridge,catalogs}):null;
+const journal=createJournalScreen({document,bridge,catalogs});
 if(journal){
  $('showJournal').hidden=false;
  $('showJournal').addEventListener('click',()=>journal.open());

@@ -23,6 +23,7 @@ export const GUIDE_SECTIONS=Object.freeze([
    ['Comércio e inventário','Compre e venda itens nos mercados regionais. Na bolsa, escolha equipamentos e consumíveis. Mercadores têm especialidades, estoques e demanda diária.'],
    ['Onde vender meu saque?','Na tela de venda, consulte o diretório para saber quais cidades possuem compradores para mercadorias sem demanda local. A disponibilidade pode mudar durante a viagem.'],
    ['Aprender um ofício','Consulte serviços urbanos para treinamento e encomendas. Estações, materiais e proficiência determinam quais receitas podem ser fabricadas.'],
+   ['Diário','Consulte registros recentes, crônicas, ofícios, comércio e facções. O diário é somente leitura e pode ser exportado localmente.'],
    ['Rotas e risco','Escolha um destino na cidade, observe o perigo regional e leve comida e poções. Retorne antes de ficar sem recursos.'],
    ['Calendário da Carcaça','O ano é 922 EC no início. Cinco estações erisianas de 73 dias e semanas de cinco dias. Tempo avança enquanto explora ou faz ações.'],
     ['Fome e sono','Comer rações repõe saciedade; dormir 1 a 12 horas repõe descanso. Sem limite de ações diárias: tudo consome tempo.'],

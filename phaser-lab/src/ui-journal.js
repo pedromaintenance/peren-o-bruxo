@@ -59,6 +59,9 @@ const TYPES=Object.freeze({
  learnSpell:{category:'other',name:'Magia aprendida',icon:'✦'},
  castField:{category:'other',name:'Conjuração',icon:'✦'},
  brewPair:{category:'craft',name:'Preparado alquímico',icon:'⚗'},
+ refinePreparation:{category:'craft',name:'Refinamento alquímico',icon:'⚗'},
+ purifyPreparation:{category:'craft',name:'Purificação alquímica',icon:'⚗'},
+ usePreparation:{category:'other',name:'Preparado utilizado',icon:'⚗'},
  selectSeed:{category:'other',name:'Nova rota',icon:'✦'}
 });
 const str=v=>String(v??'');
@@ -171,7 +174,7 @@ export function createJournalScreen({document:doc,bridge,catalogs}){
   list.replaceChildren();
   if(!model.entries.length){
    list.append(make(doc,'p','journal-empty',
-    search.value.trim()?'Nenhum registro corresponde à busca.':'Ainda não há registros nesta categoria. Explore Mürin e retorne para consultar a jornada.'));
+    search.value.trim()?'Nenhum registro corresponde à busca.':'Ainda não há registros nesta categoria. Explore e retorne à cidade para consultar a jornada.'));
    return;
   }
   for(const entry of model.entries){
@@ -210,7 +213,7 @@ export function createJournalScreen({document:doc,bridge,catalogs}){
    const source=bridge.read(),markdown=journalMarkdown(source,catalogs);
    const url=URL.createObjectURL(new Blob([markdown],{type:'text/markdown;charset=utf-8'}));
    const anchor=make(doc,'a');anchor.href=url;
-   anchor.download='peren-m1hf-diario-dia-'+safeInt(source.character?.day)+'.md';
+   anchor.download='peren-'+(bridge.regionalPilot?'calibrado':'original')+'-diario-dia-'+safeInt(source.character?.day)+'.md';
    doc.body.append(anchor);anchor.click();anchor.remove();
    setTimeout(()=>URL.revokeObjectURL(url),1800);
    status.textContent='Diário salvo neste aparelho. Nada foi enviado automaticamente.';
