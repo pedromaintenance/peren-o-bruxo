@@ -193,9 +193,9 @@ function checkEnvelope(raw,c){
  out.worlds.market=normalizeMarket(world.market,c);
  return out;
 }
-export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
+export function toCombatProfile(env,c,{regionalPilot=false}={}){const s=env.character,stats=weaponStats(s,c),claims={};
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
- return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
+ return {version:1,...(regionalPilot?{regionalDanger:regionFromSeed(env.worlds.activeSeed).danger}:{}),level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
   playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,weaponId:s.equip?.weapon||null,relic:relicProfile(s),relicFind:relicDiscovery(s,regionFromSeed(env.worlds.activeSeed).id,'mob-espectro'),gearIds:{weapon:activeGear(s,'weapon')?.id||null,armor:activeGear(s,'armor')?.id||null},inscriptions:{weapon:battleInscription(activeGear(s,'weapon')),armor:battleInscription(activeGear(s,'armor'))},field:jsonCopy(s.alchemy.field||{}),vampireDay:vampireStage(s.alchemy.field)===3&&env.worlds.clock.dimension==='carcaca'&&env.worlds.clock.minute>=360&&env.worlds.clock.minute<1080,
   potions:s.bag['ger-pocao-restauradora']||0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
 }
@@ -286,7 +286,7 @@ const ledgerKey=(category,seed,id)=>`${category}:${encounterKey(seed,id)}`;
 // Strict live-game boundary: resolve encounter identity from the active map and
 // replay legal actions. The supplied terminal snapshot is never authoritative.
 // Offline client/save editing is outside this boundary.
-export function verifyEncounterReceipt(env,c,command){
+export function verifyEncounterReceipt(env,c,command,{regionalPilot=false}={}){
  const old=checkEnvelope(env,c),seed=old.worlds.activeSeed,b=command.battle;
  const actions=command.actions;
  if(!b||typeof b.key!=='string'||!Array.isArray(actions)||!actions.length||actions.length>1000||actions.some(a=>typeof a!=='string'||a.length>160))throw Error('Recibo de combate sem sequência válida.');
@@ -296,7 +296,7 @@ export function verifyEncounterReceipt(env,c,command){
   const status=dungeonStatus(old,d);if(!status.won&&b.key===status.battleKey)beast=spawnRegionalCreatures(world)[0];
  }else beast=spawnRegionalCreatures(world).find(x=>encounterKey(seed,x.instanceId)===b.key);
  if(!beast||beast.type!==b.enemyId)throw Error('Encontro não corresponde à rota ativa.');
- let replay=newBattle(beast,toCombatProfile(old,c),b.key);
+ let replay=newBattle(beast,toCombatProfile(old,c,{regionalPilot}),b.key);
  const rng=battleRng(b.key+':round');
  for(const action of actions){
   const step=stepBattle(replay,action,rng);
@@ -306,7 +306,7 @@ export function verifyEncounterReceipt(env,c,command){
  if(replay.status!==b.status||(command.type==='victory'?replay.status!=='won':!['fled','lost'].includes(replay.status)))throw Error('Desfecho de combate divergente.');
  return {...command,battle:replay};
 }
-export function applyTransaction(env,command,c,{verifyBattles=false}={}){
+export function applyTransaction(env,command,c,{verifyBattles=false,regionalPilot=false}={}){
  const old=checkEnvelope(env,c),s=old.character;
  const type=command?.type;
  let key=null;
@@ -319,7 +319,7 @@ export function applyTransaction(env,command,c,{verifyBattles=false}={}){
  }
  if(type==='victory'||type==='escape')key=command.battle?.key?'battle:'+String(command.battle.key):null;
  if(key&&old.ledger[key])return {next:env,result:old.ledger[key],applied:false};
- if(verifyBattles&&(type==='victory'||type==='escape'))command=verifyEncounterReceipt(old,c,command);
+ if(verifyBattles&&(type==='victory'||type==='escape'))command=verifyEncounterReceipt(old,c,command,{regionalPilot});
  const next=jsonCopy(old),char=next.character;let result={type},collectionWorld=null;
  const activeDungeon=dungeonForSeed(next.worlds.activeSeed);
  if(activeDungeon&&(type==='victory'||type==='escape')){const status=dungeonStatus(next,activeDungeon);if(status.won||command.battle?.key!==status.battleKey||command.battle?.enemyId!==activeDungeon.guardian)throw Error('Guardião ou tentativa de masmorra inválida.');}
