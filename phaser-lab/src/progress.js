@@ -6,6 +6,7 @@
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily,resolveAlchemyMix,discoverMix,mixtureFamily,validateAdvancedPreparation} from './alchemy.js';
 import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use.js';
+import {buildPotency} from './alchemy-potency.js';
 import {validatePreparationList,initializeRegistry,validateRegistry,mintPreparationId,registerPreparation,settlePreparation} from './preparation-identity.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
 import {resourceAction,routeRenewRemaining} from './ecology.js';
@@ -330,7 +331,7 @@ export function applyTransaction(env,command,c){
     const focus=typeof command.focusEffect==='string'?mix.effects.find(e=>e.id===command.focusEffect):null;
     const family=advanced?mixtureFamily(mix):focus?.familia||mix.effects[0].familia;
     const prep={id:mintPreparationId(registry,next.revision),family,
-      ingredients:mix.ingredientIds,effects:mix.effects,createdDay:char.day,...(advanced?{provenance:'dg27-preview-v1',classification:mix.classification}:{provenance:'dg28-pair-v1'})};
+      ingredients:mix.ingredientIds,effects:mix.effects,createdDay:char.day,...(advanced?{provenance:'dg29-mix-v1',classification:mix.classification}:{provenance:'dg29-pair-v1'}),potency:buildPotency(mix.effects)};
     registerPreparation(registry,prep);
     char.alchemy.preparations=[...char.alchemy.preparations,prep];
     char.crafted++;
