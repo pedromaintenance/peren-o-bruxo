@@ -3,6 +3,7 @@
  * attack projection only; no new ability-score system or carrying rules.
  */
 import {marginalPowerEighths,validatePotency,POTENCY_PROVENANCES} from './alchemy-potency.js';
+import {permanentRows} from './alchemy-evolution.js';
 import {clockPosition} from './carcaca-time.js';
 export const MODIFIER_MODEL='modifier-preview-v1',MODIFIER_DURATION=60;
 export const RULES=Object.freeze({
@@ -44,6 +45,7 @@ export function modifierSchedules(env){
   if(record.settlement?.domain!=='exploration'||!record.source?.effects?.some(e=>Object.hasOwn(RULES,e.id)))continue;
   need(rows.some(r=>r.source===id),'Recibo de modificador ausente.');
  }
+ for(const permanent of permanentRows(env))need(!rows.some(r=>r.stat===permanent.stat&&r.end>permanent.start),'Conflito entre alteração permanente e modificador temporário.');
  return rows;
 }
 export function activeModifiers(env){
@@ -54,7 +56,7 @@ export function beginModifier(env,p){
  const plan=modifierPlan(p);if(!plan)return null;
  need(env.worlds.clock.dimension==='carcaca','Modificador exige passagem de tempo na Carcaça.');
  need(env.character.survival.alive&&env.character.hp>0,'Modificador não revive Peren.');
- const active=activeModifiers(env);
+ const active=[...activeModifiers(env),...permanentRows(env)];
  need(!plan.some(e=>active.some(r=>r.stat===e.stat)),'Modificador desta característica já está ativo.');
  const start=clockPosition(env.worlds.clock)+2;
  return {model:MODIFIER_MODEL,start,end:start+MODIFIER_DURATION};
@@ -70,5 +72,5 @@ export function setModifierProjection(char,rows,at){
  return char;
 }
 export const modifierBonus=(char,stat)=>char[MODIFIERS]?.[stat]||0;
-export function projectedCharacter(env){return setModifierProjection({...env.character},modifierSchedules(env),clockPosition(env.worlds.clock));}
+export function projectedCharacter(env){return setModifierProjection({...env.character},[...modifierSchedules(env),...permanentRows(env)],clockPosition(env.worlds.clock));}
 export function clearModifierProjection(char){delete char[MODIFIERS];}
