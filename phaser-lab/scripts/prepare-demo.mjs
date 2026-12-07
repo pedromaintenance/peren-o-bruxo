@@ -16,6 +16,7 @@ async function list(dir){
 const isolated=process.env.PEREN_M1HF_PAGES_PREVIEW==='1';
 const rc1=process.env.PEREN_RC1_PACKAGE==='1';
 const c30=rc1&&process.env.PEREN_PLAYTEST_C30==='1';
+const playtestCycle=rc1&&/^C\d+$/.test(process.env.PEREN_PLAYTEST_CYCLE||'')?process.env.PEREN_PLAYTEST_CYCLE:c30?'C30':null;
 const pagePath=rc1?'peren-rc1':isolated?'phaser-demo-m1hf':'phaser-demo';
 let html=await readFile(join(dist,'index.html'),'utf8');
 if(!rc1&&!html.includes('DEMONSTRAÇÃO PHASER M1d'))throw Error('Missing preview banner');
@@ -39,8 +40,8 @@ for(const size of [192,512]){
   await copyFile(join(root,'icons','icon-'+size+'.png'),join(dist,'icons','icon-'+size+'.png'));
 }
 const manifest={
-  id:'./',name:c30?'Peren, o Bruxo — Pré-alfa C30':rc1?'Peren, o Bruxo — Pré-alfa RC1':isolated?'Peren, o Bruxo — Teste M1h-F':'Peren, o Bruxo — Demonstração Phaser',
-  short_name:c30?'Peren C30':rc1?'Peren RC1':isolated?'Peren M1h-F':'Peren Phaser',
+  id:'./',name:playtestCycle?'Peren, o Bruxo — Pré-alfa '+playtestCycle:rc1?'Peren, o Bruxo — Pré-alfa RC1':isolated?'Peren, o Bruxo — Teste M1h-F':'Peren, o Bruxo — Demonstração Phaser',
+  short_name:playtestCycle?'Peren '+playtestCycle:rc1?'Peren RC1':isolated?'Peren M1h-F':'Peren Phaser',
   description:isolated?'Prévia visual experimental do bestiário CC0 de Mürin. Save separado do Phaser estável.':'Exploração, combate e crafting da Floresta de Mürin. Save de testes isolado.',
   start_url:'./',scope:'./',display:'standalone',orientation:'any',
   background_color:'#0c151b',theme_color:'#172b29',
@@ -57,7 +58,7 @@ if(isolated||rc1){
   await copyFile(join(lab,'src','gamepad.js'),join(dist,'field-gamepad-adapter.js'));
   await copyFile(join(lab,'field-gamepad.js'),join(dist,'field-gamepad.js'));
 }
-if(c30)await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));
+if(playtestCycle)await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));
 const all=await list(dist);
 if(!all.some(p=>p.startsWith('assets/')&&p.endsWith('.js')))throw Error('Missing compiled JS bundle');
 for(const n of ['itens','receitas','magias','monstros','cidades']){
