@@ -571,7 +571,7 @@ function updateBattleHint(action,state=app.registry.get('battleState')){
  const target=$('battleCommandHint');
  battleHintAction=action;
  if(action==='prepared'){
-  target.textContent=prepSelect.value?'Use o preparado selecionado. Esta versão aplica somente restauração imediata de PV/PM.':'Crie um preparado na bancada alquímica e selecione-o para testar em combate.';
+  target.textContent=prepSelect.value?'Use o preparado selecionado. Arremesso hostil pode errar ou ser resistido; consome o frasco em qualquer resultado.':'Crie um preparado na bancada alquímica e selecione-o para testar em combate.';
   target.dataset.status=prepSelect.value?'ready':'unavailable';
   return;
  }
@@ -601,7 +601,8 @@ async function battleAction(action){
     }
     if(action==='prepared'){
       if(!prepSelect.value){$('battleJournal').textContent='Nenhum preparado selecionado.';return;}
-      action='prepared:'+prepSelect.value;
+      const route=app.registry.get('battleState')?.preparations?.find(p=>p.id===prepSelect.value)?.route;
+      action=(route==='hostile'?'hostile:':'prepared:')+prepSelect.value;
     }
     await scene.takeTurn(action);
   }catch(err){
@@ -693,7 +694,7 @@ function renderBattleState(state){
     prepSelect.appendChild(opt);
   }
   prepSelect.value=eligible.some(p=>p.id===selected)?selected:eligible[0]?.id||'';
-  $('battleJournal').textContent=ui.log;
+  $('battleJournal').textContent=ui.log+(state.hostileActive?.length?' · '+state.hostileActive.map(r=>r.label+' ('+r.remaining+' rod.)').join(' · '):'');
   $('battleStatusLabel').textContent=ui.busy?'Ação em andamento…':ui.finished?'Combate encerrado':'Sua vez';
   fillGauge(document,'battleEnemyFill',ui.enemyHp,ui.enemyMaxHp);
   fillGauge(document,'battleHpFill',ui.hp,ui.maxHp);
