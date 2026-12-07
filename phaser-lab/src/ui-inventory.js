@@ -165,9 +165,9 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       balmButton.hidden=!(target&&balmPlan(p));balmButton.disabled=!onItemAction||!canItemAction();
       if(!balmButton.hidden)balmButton.textContent='APLICAR BÁLSAMO EM '+catalogs.itensById[target.model].nome.toUpperCase();
     }
-    if(evolutionButton){const p=bridge.state.alchemy.preparations.find(p=>p.id===selected?.id),plan=evolutionPlan(p);
-      evolutionButton.hidden=!plan;evolutionButton.disabled=!onItemAction||!canItemAction();
-      if(plan)evolutionButton.textContent=plan.kind==='elixir'?'ALTERAÇÃO PERMANENTE DE FORÇA (EXPERIMENTAL)':'INICIAR TRANSFORMAÇÃO VAMPÍRICA (EXPERIMENTAL)';
+    if(evolutionButton){const p=bridge.state.alchemy.preparations.find(p=>p.id===selected?.id),plan=evolutionPlan(p),known=plan&&p.effects.every(e=>e.origens.every(o=>bridge.state.alchemy.known[o.ingrediente]?.includes(e.id)));
+      evolutionButton.hidden=!known;evolutionButton.disabled=!onItemAction||!canItemAction();
+      if(known)evolutionButton.textContent=plan.kind==='elixir'?'ALTERAÇÃO PERMANENTE DE FORÇA (EXPERIMENTAL)':'INICIAR TRANSFORMAÇÃO VAMPÍRICA (EXPERIMENTAL)';
     }
     useButton.hidden=!selected?.isPreparation;
     useButton.disabled=!selected?.isPreparation||!onUsePreparation||!canUsePreparation();
