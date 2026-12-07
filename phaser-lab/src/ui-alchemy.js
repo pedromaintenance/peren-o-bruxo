@@ -101,6 +101,27 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       card.append(node(doc,'strong','',(p.classification?.name?p.classification.name+' · ':'')+p.effects.map(e=>e.nome).join(' · ')),
         node(doc,'small','',p.ingredients.map(id=>data.itens[id]?.nome||id).join(' + ')));
       const potency=potencyLabel(p)||regenerationLabel(p)||modifierLabel(p);if(potency)card.append(node(doc,'small','',potency));
+      if(p.provenance==='dg37-rectified-v1')card.append(node(doc,'small','','Retificado · origem '+p.rectification.parent));
+      if(p.provenance==='dg29-mix-v1'&&p.classification?.kind==='impuro'&&bridge.previewRectification){
+        const known=p.effects.every(e=>e.origens.every(o=>s.alchemy.known[o.ingrediente]?.includes(e.id)));
+        if(known){
+          const keep=node(doc,'select',''),remove=node(doc,'select','');
+          keep.setAttribute('aria-label','Propriedade a preservar');keep.dataset.rectifyPreserve=p.id;
+          remove.setAttribute('aria-label','Propriedade a separar');remove.dataset.rectifyRemove=p.id;
+          for(const [select,label] of [[keep,'Preservar como principal'],[remove,'Separar propriedade']]){
+            const blank=node(doc,'option','',label);blank.value='';select.append(blank);
+            for(const e of p.effects){const opt=node(doc,'option','',e.nome);opt.value=e.id;select.append(opt);}
+          }
+          const b=node(doc,'button','ui-button','Retificar (20 ouro · 30 min)');b.type='button';b.dataset.rectify=p.id;
+          b.addEventListener('click',()=>{
+            try{const q=bridge.previewRectification(p.id,keep.value,remove.value);
+              if(!doc.defaultView.confirm('Separar '+q.residue.nome+' e conservar '+q.effects.map(e=>e.nome).join(', ')+'? Custo: 20 ouro e 30 minutos. O frasco original será substituído; resíduo apenas registrado.'))return;
+              execute({type:'rectifyPreparation',id:p.id,preserve:q.preserve,remove:q.remove,context:'exploration',confirmed:true,confirmation:q.confirmation});
+            }catch(err){feedback(String(err?.message||err),'error');}
+          });
+          card.append(keep,remove,b);
+        }
+      }
       box.append(card);
     }
     set(doc,'alchemyFailureCount',s.alchemy?.failed||0);
@@ -139,6 +160,8 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
         set(doc,'alchemyLastResult','Resultado: '+(lastResult.preparation.classification?.name?lastResult.preparation.classification.name+' · ':'')+lastResult.preparation.effects.map(e=>e.nome).join(' · '));
       else if(['brewPair','brewMix'].includes(lastResult.type))
         set(doc,'alchemyLastResult','Mistura fracassada: nenhum efeito coincidente.');
+      else if(lastResult.type==='rectifyPreparation')
+        set(doc,'alchemyLastResult','Retificação: '+lastResult.preparation.effects.map(e=>e.nome).join(' · ')+' · separado: '+lastResult.rectification.residue.nome);
       else if(lastResult.type==='studyIngredient')
         set(doc,'alchemyLastResult','Estudo: '+lastResult.effect.nome+' descoberto.');
     }else set(doc,'alchemyLastResult','Experimente sem conhecer as propriedades ou estude ingredientes para revelar seus efeitos.');
@@ -170,6 +193,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       feedback(tx.result.valid===false?
         'Experimento fracassou. Ingredientes e tempo consumidos; nenhuma propriedade ativada.':
         command.type==='studyIngredient'?'Estudo concluído: '+tx.result.effect.nome+'.':
+        command.type==='rectifyPreparation'?'Retificação concluída. Origem e resíduo registrados.':
         'Preparação registrada. Os efeitos compartilhados foram descobertos.','success');
       onChange(tx);render();
       return true;
