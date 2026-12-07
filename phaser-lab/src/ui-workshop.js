@@ -153,7 +153,7 @@ export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>
     if(key.up||key.down){const next=controls[index<0?0:Math.max(0,Math.min(controls.length-1,index+(key.down?1:-1)))];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});}
     else if((key.left||key.right)&&current?.tagName==='SELECT'){
       const options=[...current.options],dir=key.right?1:-1;let i=current.selectedIndex+dir;
-      while(i>=0&&i<options.length&&options[i].disabled)i+=dir;
+      while(i>=0&&i<options.length&&(options[i].disabled||(current.id==='alchemyB'&&options[i].value&&options[i].value===doc.getElementById('alchemyA')?.value)))i+=dir;
       if(i>=0&&i<options.length){current.selectedIndex=i;current.dispatchEvent(new Event('change',{bubbles:true}));if(current.isConnected)current.focus({preventScroll:true});}
     }else if(key.a){if(current?.tagName==='BUTTON')current.click();else if(!current)controls[0].focus({preventScroll:true});}
     return true;
