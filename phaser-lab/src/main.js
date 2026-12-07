@@ -230,7 +230,10 @@ function updateNeeds(){
  for(const [id,value] of [['hudHungerFill',bio.hunger],['hudRestFill',bio.rest]])$(id).style.width=value+'%';
  $('hudDay').textContent=clock.label;
  const regen=bridge.regeneration,notice=$('hudRegeneration');
- const mods=bridge.modifiers;
+ const mods=bridge.modifiers,permanent=bridge.evolution.filter(r=>r.kind==='elixir'),vampire=bridge.vampire;
+ const evolutionNotice=$('hudEvolution');
+ evolutionNotice.hidden=!permanent.length&&vampire.nature==='natural';
+ evolutionNotice.textContent=[...permanent.map(r=>'Força permanente: +'+r.amount+' ataque'),...(vampire.nature==='natural'?[]:[vampire.stage===3?'Natureza: vampiro (experimental)':'Transformação vampírica '+vampire.stage+'/3 · '+vampire.remaining+' min'+(vampire.frozen?' (suspensa)':'')])].join(' | ');
  notice.hidden=!regen.length&&!mods.length;
  notice.textContent=[...regen.map(r=>(r.id==='regenerar_saude'?'Regenerar Saúde':'Regenerar Magia')+' · '+r.remaining+' min'+(r.frozen?' (suspensa)':'')),...mods.map(r=>r.label+(r.binary?'':' +'+r.amount+(r.percent?'%':''))+' · '+r.remaining+' min'+(r.frozen?' (suspenso)':''))].join(' | ');
  const light=lightForClock(bridge.clock),era=regionEpochState(regionFromSeed(app.registry.get('seed')).id,bridge.clock,bridge.historicalFlags);
