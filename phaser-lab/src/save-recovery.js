@@ -3,7 +3,7 @@
  * Only exact supported keys are accepted; classic and other modes stay untouched.
  */
 const MAX_IMPORT_BYTES=2_000_000;
-const supportedKeys=new Set(['peren_phaser_save_m1hf_preview_v1',...['peren_phaser_save_worlds_prealpha_v2','peren_phaser_save_m1hf_worlds_prealpha_v2'].flatMap(k=>[k,k+'-calibrated-playtest'])]);
+const supportedKeys=new Set(['peren_phaser_save_m1hf_preview_v1',...['peren_phaser_save_worlds_prealpha_v2','peren_phaser_save_m1hf_worlds_prealpha_v2','peren_phaser_save_reforged_v1'].flatMap(k=>[k,k+'-calibrated-playtest'])]);
 const short=value=>String(value??'').replace(/[\r\n\t]+/g,' ').slice(0,240);
 export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,confirmed,downloaded,validate}){
  if(!supportedKeys.has(key))
