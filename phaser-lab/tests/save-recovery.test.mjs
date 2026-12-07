@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {clockPosition} from '../src/carcaca-time.js';
 import {recoverPreviewSave} from '../src/save-recovery.js';
 import {buildCatalogs,createProgressBridge,validatePhaserBackup,PHASER_SCHEMA} from '../src/progress.js';
 const data={};for(const key of ['itens','receitas','magias','monstros','cidades'])
@@ -33,13 +34,16 @@ test('invalid and oversized v2 backups preserve existing damaged save',()=>{
 });
 test('valid backup restores exactly the preview key and increments revision',()=>{
  const source=new FakeStore(),bridge=createProgressBridge(source,catalogs);
- bridge.execute({type:'endDay'});const backupText=bridge.export();
+ const before=bridge.read();
+ bridge.execute({type:'endDay'});const after=bridge.read(),backupText=bridge.export();
+ assert.equal(clockPosition(after.worlds.clock)-clockPosition(before.worlds.clock),480);
  const raw='[broken';
  const storage=new FakeStore({[KEY]:raw,peren_carcaca_save_v1:'CLASSIC',peren_phaser_save_m1d_v1:'STABLE'});
  const result=recoverPreviewSave({storage,key:KEY,expectedRaw:raw,action:'restore',backupText,downloaded:true,confirmed:true,validate});
  const saved=JSON.parse(storage.getItem(KEY));
  assert.equal(result.action,'restore');assert.equal(saved.schema,PHASER_SCHEMA);
- assert.equal(saved.character.day,2);assert.equal(result.revision,2);
+ assert.equal(saved.character.day,after.character.day);assert.equal(after.character.day,before.character.day);
+ assert.deepEqual(saved.worlds.clock,after.worlds.clock);assert.equal(result.revision,after.revision+1);
  assert.equal(storage.getItem('peren_carcaca_save_v1'),'CLASSIC');
  assert.equal(storage.getItem('peren_phaser_save_m1d_v1'),'STABLE');
 });
