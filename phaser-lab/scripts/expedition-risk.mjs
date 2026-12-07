@@ -1,7 +1,7 @@
 // QA policy, not a change to the live exploration clock.
 import {neighbors,TILE} from '../src/world.js';
 import {canDetect,worldWeather} from '../src/encounters.js';
-import {encounterKey,newBattle,stepBattle,battleRng} from '../src/combat.js';
+import {encounterKey,newBattle,stepBattle,battleRng,poisonFactor} from '../src/combat.js';
 import {toCombatProfile} from '../src/progress.js';
 import {gearServiceQuote} from '../src/equipment-condition.js';
 import {clockPosition} from '../src/carcaca-time.js';
@@ -36,17 +36,18 @@ export function waitForRouteQA(ctx,regionId,food){
   else ctx.act({type:'passTime',minutes:Math.min(60,left)});
  }
 }
-export function fightQA(ctx,c,world,beast,{tactic='physical',retreat=true,regionalPilot=false}={}){
+export function fightQA(ctx,c,world,beast,{tactic='physical',retreat=true,regionalPilot=false,usePoison=false}={}){
  const key=encounterKey(world.seed,beast.instanceId),rng=battleRng(key+':round'),actions=[];
  let b=newBattle(beast,toCombatProfile(ctx.env,c,{regionalPilot}),key);const potions=b.potions;
  for(let turn=0;turn<100&&b.status==='active';turn++){
-  const action=b.playerHp<b.playerMaxHp*.4&&b.potions>0?'potion':retreat&&b.playerHp<b.playerMaxHp*.2?'flee':tactic==='tactical'&&b.charged?'defend':tactic==='tactical'&&b.playerMp>=3&&b.learned.includes('mag-raio-de-gelo')?'spell:mag-raio-de-gelo':'attack';
+  const poison=usePoison&&!b.alchemyCoating&&poisonFactor(b.enemyId)>0&&b.preparations.find(p=>p.family==='veneno'&&p.effects.every(e=>e.id==='dano_saude'));
+  const action=b.playerHp<b.playerMaxHp*.4&&b.potions>0?'potion':retreat&&b.playerHp<b.playerMaxHp*.2?'flee':poison?'prepared:'+poison.id:tactic==='tactical'&&b.charged?'defend':tactic==='tactical'&&b.playerMp>=3&&b.learned.includes('mag-raio-de-gelo')?'spell:mag-raio-de-gelo':'attack';
   actions.push(action);
   const next=stepBattle(b,action,rng);if(next.error)throw Error(next.error);b=next.state;ctx.battles.turns++;
  }
  if(b.status==='active'){actions.push('flee');b=stepBattle(b,'flee',rng).state;}
  const t=ctx.act({type:b.status==='won'?'victory':'escape',battle:b,actions});
- if(t.applied){ctx.battles[b.status]++;ctx.battles.potions+=potions-b.potions;}
+ if(t.applied){ctx.battles[b.status]++;ctx.battles.potions+=potions-b.potions;if(usePoison)ctx.battles.prepared=(ctx.battles.prepared||0)+actions.filter(x=>x.startsWith('prepared:')).length;}
  return {status:b.status,items:t.result.items||{}};
 }
 export function maintainQA(ctx,c){
