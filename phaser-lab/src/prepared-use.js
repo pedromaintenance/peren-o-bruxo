@@ -4,6 +4,7 @@
  * Somente restaurar_saude e restaurar_magia têm execução provisória.
  * Nenhum efeito de um lote pode ser descartado silenciosamente.
  */
+import {samePreparation} from './preparation-identity.js';
 export const PREALPHA_RESTORATION=Object.freeze({
  restaurar_saude:{field:'playerHp',maximum:'playerMaxHp',amount:24},
  restaurar_magia:{field:'playerMp',maximum:'playerMaxMp',amount:12}
@@ -85,4 +86,22 @@ export function reconcileBattlePreparations(original,remaining){
  }
  // IDs only: the properties/canonical effects come from the pre-battle source.
  return original.filter(prep=>seen.has(prep.id));
+}
+
+/** Current Phaser settlement checks the initial stock, exact consumption log
+ * and preserved metadata. The old two-list helper remains for legacy callers.
+ */
+export function reconcileTrackedBattle(original,battle,timeline){
+ const remaining=reconcileBattlePreparations(original,battle.preparations||[]);
+ if(!original.length&&battle.preparationStart===undefined&&battle.preparedSpent===undefined)return {remaining,spent:[]};
+ if(!Array.isArray(battle.preparationStart)||!Array.isArray(battle.preparedSpent)||
+    !samePreparation(battle.preparationStart,original)||battle.preparationTimeline!==timeline)
+   throw Error('Snapshot de preparados do combate divergente.');
+ const spent=original.filter(p=>!remaining.some(r=>r.id===p.id)).map(p=>p.id);
+ if(new Set(battle.preparedSpent).size!==battle.preparedSpent.length||
+    !samePreparation([...spent].sort(),[...battle.preparedSpent].sort())||
+    spent.some(id=>!inspectBattlePreparation(original.find(p=>p.id===id)).ok))
+   throw Error('Consumo de preparados do combate divergente.');
+ for(const p of battle.preparations||[])if(!samePreparation(p,original.find(x=>x.id===p.id)))throw Error('Composição de preparado no combate divergente.');
+ return {remaining,spent};
 }
