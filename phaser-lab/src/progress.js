@@ -262,7 +262,7 @@ export function applyTransaction(env,command,c){
  next.preparationRegistry=registry;
  const modifiers=modifierSchedules(old);
  setModifierProjection(char,modifiers,clockPosition(next.worlds.clock));
- let battleSpent=[];
+ let battleSpent=[],battleHostile=[];
  if(!canAct(char.survival))throw Error('Peren morreu. Nenhuma ação é permitida sem uma mecânica de ressurreição.');
  if(type==='collect'){
   const w=command.world,node=w?.nodes?.find(n=>n.id===command.nodeId);
@@ -278,7 +278,7 @@ export function applyTransaction(env,command,c){
   // XP and loot from same canonical monster; never from UI-supplied values.
   char.hp=integer(b.playerHp,0,maxClassicHp(char,c));char.mp=integer(b.playerMp,0,maxClassicMp(char));
   const settled=reconcileTrackedBattle(char.alchemy.preparations,b,next.preparationTimeline??0);
-  char.alchemy.preparations=settled.remaining;battleSpent=settled.spent;
+  char.alchemy.preparations=settled.remaining;battleSpent=settled.spent;battleHostile=settled.hostile||[];
   if(battleSpent.length&&!key)throw Error('Liquidação de combate sem identidade.');
   for(const id of battleSpent)settlePreparation(registry,id,'battle',key);
   const consumed=integer(b.potions,0,MAX_COUNT),before=char.bag['ger-pocao-restauradora']||0;
@@ -291,7 +291,7 @@ export function applyTransaction(env,command,c){
  }else if(type==='escape'){
   const b=command.battle;if(!['fled','lost'].includes(b?.status))throw Error('Retirada inválida.');
   const settled=reconcileTrackedBattle(char.alchemy.preparations,b,next.preparationTimeline??0);
-  char.alchemy.preparations=settled.remaining;battleSpent=settled.spent;
+  char.alchemy.preparations=settled.remaining;battleSpent=settled.spent;battleHostile=settled.hostile||[];
   if(battleSpent.length&&!key)throw Error('Liquidação de combate sem identidade.');
   for(const id of battleSpent)settlePreparation(registry,id,'battle',key);
   char.hp=b.status==='lost'?Math.max(24,Math.floor(maxClassicHp(char,c)*.5)):integer(b.playerHp,1,maxClassicHp(char,c));
@@ -489,7 +489,7 @@ export function applyTransaction(env,command,c){
  }
  result.cost={...result.cost,dailyActions:0,minutes:next.worlds.clock.dimension==='carcaca'?duration:0};
  result.date=erisianDate(next.worlds.clock).label;
- if(type==='victory'||type==='escape')result.preparedSpent=battleSpent;
+ if(type==='victory'||type==='escape'){result.preparedSpent=battleSpent;if(battleHostile.length)result.hostileReceipts=battleHostile;}
  if(key)next.ledger[key]=result;
  validateRegistry(registry,char.alchemy.preparations,next.ledger,c);
  regenerationSchedules(next);modifierSchedules(next);
