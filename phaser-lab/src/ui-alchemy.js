@@ -83,7 +83,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       b.setAttribute('aria-pressed',String(effectId===e.id));
       const status=node(doc,'small','',e.ready?'✦ Preparável':'◌ Sem par conhecido disponível');
       b.append(status);
-      b.addEventListener('click',()=>{effectId=e.id;mode='known';idA='';idB='';render()});
+      b.addEventListener('click',()=>{effectId=e.id;mode='known';idA='';idB='';idC='';idD='';render()});
       elements.alchemyEffectList.append(b);
     }
     return current;
@@ -107,7 +107,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     const directory=effectDirectory(data,s.alchemy?.known,s.bag,Infinity);
     const current=paintDirectory(directory);
     const selected=current?.effects.find(e=>e.id===effectId)||null;
-    if(effectId&&!selected){effectId=null;idA='';idB='';}
+    if(effectId&&!selected){effectId=null;idA='';idB='';idC='';idD='';}
     const modeKnown=mode==='known';
     elements.alchemyKnownMode.setAttribute('aria-pressed',String(modeKnown));
     elements.alchemyFreeMode.setAttribute('aria-pressed',String(!modeKnown));
@@ -162,7 +162,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     busy=true;try{
       const tx=bridge.execute(command);
       lastResult=tx.result;
-      idA='';idB='';
+      idA='';idB='';idC='';idD='';
       feedback(tx.result.valid===false?
         'Experimento fracassou. Ingredientes e tempo consumidos; nenhuma propriedade ativada.':
         command.type==='studyIngredient'?'Estudo concluído: '+tx.result.effect.nome+'.':
@@ -184,8 +184,8 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   });
   elements.alchemyC.addEventListener('change',()=>{idC=elements.alchemyC.value;render();});
   elements.alchemyD.addEventListener('change',()=>{idD=elements.alchemyD.value;render();});
-  elements.alchemyKnownMode.addEventListener('click',()=>{mode='known';idA='';idB='';render();});
-  elements.alchemyFreeMode.addEventListener('click',()=>{mode='free';idA='';idB='';render();});
+  elements.alchemyKnownMode.addEventListener('click',()=>{mode='known';idA='';idB='';idC='';idD='';render();});
+  elements.alchemyFreeMode.addEventListener('click',()=>{mode='free';idA='';idB='';idC='';idD='';render();});
   elements.alchemyStudy.addEventListener('click',()=>{if(idA)execute({type:'studyIngredient',id:idA})});
   elements.alchemyBrew.addEventListener('click',()=>{if(idA&&idB&&idA!==idB){
     const ingredients=[idA,idB,idC,idD].filter(Boolean);
