@@ -1,5 +1,6 @@
 /** Animated JRPG battle stage. State changes are delegated to combat.js (pure). */
 import Phaser from 'phaser';
+import {inspectHostilePreparation,activeHostile} from './hostile-preparations.js';
 import {newBattle,stepBattle,settleBattle,settleEscape,defaultProfile,battleRng} from './combat.js';
 import {regionFromSeed} from './regions.js';
 import {REGIONAL_BESTIARY} from './bestiary.js';
@@ -106,7 +107,7 @@ export class BattleScene extends Phaser.Scene {
     this.activeCaster=null;this.activeCasterSheet=null;
     if(this.peren?.active)this.peren.setVisible(true).play('peren-battler-idle-loop',true);
   }
-    publicState(){if(!this.state)return null;const b=this.state,p=this.registry.get('combatProfile')||defaultProfile();return {status:b.status,round:b.round,enemyId:b.enemyId,monster:b.enemyName,enemyHp:b.hp,enemyMaxHp:b.maxHp,hp:b.playerHp,maxHp:b.playerMaxHp,mp:b.playerMp,maxMp:b.playerMaxMp,potions:b.potions,preparations:(b.preparations||[]).map((p,i)=>({id:p.id,label:'Preparo '+(i+1)})),log:b.log.slice(0,3),busy:this.busy,level:p.level,gold:p.gold,xp:p.xp,bag:p.bag,key:b.key,reward:this.reward||null};}
+    publicState(){if(!this.state)return null;const b=this.state,p=this.registry.get('combatProfile')||defaultProfile();return {status:b.status,round:b.round,enemyId:b.enemyId,monster:b.enemyName,enemyHp:b.hp,enemyMaxHp:b.maxHp,hp:b.playerHp,maxHp:b.playerMaxHp,mp:b.playerMp,maxMp:b.playerMaxMp,potions:b.potions,preparations:(b.preparations||[]).map((p,i)=>({id:p.id,label:'Preparo '+(i+1)+(inspectHostilePreparation(p).ok?' · Arremessar':''),route:inspectHostilePreparation(p).ok?'hostile':'prepared'})),hostileActive:activeHostile(b).map(r=>({label:r.kind==='weakness'?'Fraqueza '+r.type:r.kind==='attack'?'Ataque reduzido':'Paralisia',remaining:r.untilRound-b.round})),log:b.log.slice(0,3),busy:this.busy,level:p.level,gold:p.gold,xp:p.xp,bag:p.bag,key:b.key,reward:this.reward||null};}
   updateBar(){if(!this.hpBar||!this.foe)return;const f=this.state;
     this.hpBar.clear();const x=this.foe.x-56,y=this.foe.y-this.foe.displayHeight-25;
     this.hpBar.fillStyle(0x090f13,.93);this.hpBar.fillRoundedRect(x,y,112,11,3);
@@ -136,6 +137,9 @@ export class BattleScene extends Phaser.Scene {
       await this.wait(680);
       fx.destroy();
       this.restoreIdle();
+    }else if(action.startsWith('hostile:')){
+      const rune=this.add.circle(this.foe.x,this.foe.y-this.foe.displayHeight*.46,16,0x91b85d,.55).setDepth(22);
+      this.tweens.add({targets:rune,scale:2.4,alpha:0,duration:380,onComplete:()=>rune.destroy()});await this.wait(380);
     }else if(action==='defend'||action==='potion'||action.startsWith('prepared:')){
       const color=(action==='potion'||action.startsWith('prepared:'))?0x79d98a:0x87c3ee;
       const rune=this.add.circle(this.peren.x,this.peren.y-this.peren.displayHeight*.46,18,color,.46).setDepth(22);
