@@ -16,11 +16,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Escopo estritamente aditivo
+      - name: Escopo limitado à correção de recuperação e QA
         shell: bash
         run: |
           BASE=f348fb7efd69d4976ff42f3ab489c1cfbda8f104
-          diff -u <(printf '%s\n' .github/workflows/dg26-playtest.yml docs/dg26-consolidacao-playtest.md phaser-lab/tests/dg26-current-contracts.test.mjs | sort) <(git diff --name-only "$BASE" HEAD | sort)
+          diff -u <(printf '%s\n' .github/workflows/dg26-playtest.yml docs/dg26-consolidacao-playtest.md phaser-lab/tests/dg26-current-contracts.test.mjs phaser-lab/src/save-recovery.js | sort) <(git diff --name-only "$BASE" HEAD | sort)
       - name: Reproduzir suite integral sem suprimir falhas
         working-directory: phaser-lab
         shell: bash
