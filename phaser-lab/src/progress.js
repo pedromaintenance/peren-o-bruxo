@@ -9,6 +9,7 @@ import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use
 import {mobilityProjection} from './exploration-mobility.js';
 import {copyResistances} from './typed-damage.js';
 import {initializeArmor,validateArmor,balmTarget,beginBalm,moveArmor,reconcileArmorStock,armorView,projectArmor,armorBonus,clearArmorProjection} from './armor-treatments.js';
+import {assertBackupText,compactBackup,storagePayload,backupBudget} from './save-budget.js';
 import {productionForecast,confirmedProductionStep} from './production-planning.js';
 import {WAREHOUSE_MINUTES,warehouseBalances,previewWarehouse,warehouseReplay,warehouseView,loadReport} from './material-logistics.js';
 import {RECTIFICATION_MODEL,RECTIFIED_PROVENANCE,RECTIFICATION_MINUTES,previewRectification,validateRectificationHistory} from './alchemy-rectification.js';
@@ -132,7 +133,7 @@ function newEnvelope(raw,c,origin='new'){
 }
 export function stageFromClassic(raw,c){return newEnvelope(raw,c,'classic-import');}
 /** Validate imported v2 backup in-memory, without writing localStorage. */
-export function validatePhaserBackup(text,catalogs){return checkEnvelope(JSON.parse(text),catalogs)}
+export function validatePhaserBackup(text,catalogs){return checkEnvelope(JSON.parse(assertBackupText(text)),catalogs)}
 function checkEnvelope(raw,c){
  if(!raw||raw.schema!==PHASER_SCHEMA||!Number.isSafeInteger(raw.revision)||raw.revision<0)throw Error('Arquivo Phaser incompatível.');
  if(!raw.ledger||typeof raw.ledger!=='object'||Array.isArray(raw.ledger))throw Error('Registro de transações inválido.');
@@ -563,7 +564,7 @@ export function createProgressBridge(storage,c){
   // Dados e regras podem ser reaproveitados, mas o save é exclusivamente Phaser.
   env=newEnvelope(newClassicState(),c,M1HF_PREVIEW?'m1hf-preview':'new-game');
  }
- let mobilityEnv,mobilityCache;
+ let mobilityEnv,mobilityCache,budgetEnv,budgetCache;
  const mobility=()=>{if(mobilityEnv!==env){mobilityCache=mobilityProjection(projectedCharacter(env));mobilityEnv=env;}return mobilityCache;};
  const read=()=>jsonCopy(env);
  // Compare the exact previously observed bytes, not merely the revision.
@@ -571,7 +572,7 @@ export function createProgressBridge(storage,c){
  const sync=()=>{const latest=storage.getItem(PHASER_KEY);
   if(latest!==confirmedRaw)throw Error('Progresso mudou em outra aba ou foi modificado. Recarregue antes de salvar.');};
  const commit=next=>{
-  const raw=JSON.stringify(next);
+  const raw=storagePayload(next);
   // Recheck immediately before writing; localStorage is not a transactional CAS.
   sync();storage.setItem(PHASER_KEY,raw);confirmedRaw=raw;env=next;
  };
@@ -582,8 +583,9 @@ export function createProgressBridge(storage,c){
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   previewProduction:(orders,allowWithdraw=false)=>productionForecast(env,c,orders,allowWithdraw,applyTransaction),
   executeProductionStep:request=>{sync();const step=confirmedProductionStep(env,c,request,applyTransaction);return {...execute(step.command),productionAction:step.action};},
-  execute,export:()=>JSON.stringify(env,null,2),
-  restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
+  execute,export:()=>JSON.stringify(env,null,2),exportCompact:()=>compactBackup(env),
+  get saveBudget(){if(budgetEnv!==env){budgetCache=backupBudget(env);budgetEnv=env;}return {...budgetCache};},
+  restore:text=>{const validated=checkEnvelope(JSON.parse(assertBackupText(text)),c);sync();
    // Treat import as a new revision, so old writes cannot silently overwrite this state.
    const previous=env.preparationRegistry??initializeRegistry(env.character.alchemy.preparations,env.ledger);
    const incoming=validated.preparationRegistry??initializeRegistry(validated.character.alchemy.preparations,validated.ledger);
