@@ -219,5 +219,10 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     const ingredients=[idA,idB,idC,idD].filter(Boolean);
     execute({type:ingredients.length>2?'brewMix':'brewPair',ingredients,focusEffect:mode==='known'?effectId:null});
   }});
-  return {show,render,isVisible,isDynamic};
+  function productionOrder(){
+    const ingredients=[idA,idB,idC,idD].filter(Boolean);
+    if(!isDynamic()||!idA||!idB||new Set(ingredients).size!==ingredients.length)return null;
+    return {type:ingredients.length>2?'brewMix':'brewPair',ingredients,focusEffect:mode==='known'?effectId:null};
+  }
+  return {show,render,isVisible,isDynamic,productionOrder};
 }
