@@ -2,6 +2,8 @@ import {dungeonStatus,dungeonTraits,visibleDungeonWorld,canRevealSecret} from '.
 import {relicTravelTraits} from './relics.js';
 import {guardPolicy} from './political-gameplay.js';
 import Phaser from 'phaser';
+import {REFORGED,installReforgedTrees,murinLandscape,reforgedTree} from './reforged-art.js';
+import {NINJA_ATLAS} from './reforged-atlas.js';
 import {nearestResource,validExit,TILE,WIDTH,HEIGHT} from './world.js';
 import {buildExpedition,spawnRegionalCreatures} from './regions.js';
 import {installRegionTextures,installEcologyTextures,regionGroundKey,regionObstacleKey} from './region-art.js';
@@ -30,6 +32,7 @@ const directionsList=Object.keys(directions);
 export class ExplorationScene extends Phaser.Scene {
   constructor(){super({key:'ExplorationScene'});this.mode='idle';this.isGathering=false;this.collected=new Set();}
   preload(){
+    if(REFORGED)this.load.image('reforged-ninja',NINJA_ATLAS);
     this.load.spritesheet('peren',PEREN+'peren-atlas.png',{frameWidth:48,frameHeight:64});
     this.load.spritesheet('forest-ground',MURIN+'ground-tiles.png',{frameWidth:32,frameHeight:32});
     ['tree-0','tree-1','tree-2','herb','mushroom','stone','rune','exit','bush'].forEach(n=>this.load.image(n,MURIN+n+'.png'));
@@ -61,8 +64,11 @@ export class ExplorationScene extends Phaser.Scene {
     installRegionTextures(this,world.region);installEcologyTextures(this);installBestiaryArt(this);
     this.cameras.main.setBounds(0,0,WIDTH*TILE,HEIGHT*TILE);
     this.physics.world.setBounds(0,0,WIDTH*TILE,HEIGHT*TILE);
+    const reforged=REFORGED&&world.regionId==='murin'&&!world.dungeon&&this.textures.exists('reforged-ninja');
+    this.registry.set('reforgedMurin',reforged);
+    if(reforged){installReforgedTrees(this);murinLandscape(this,world);}
     const terrain=this.add.group();
-    for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
+    if(!reforged)for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
       const tile=world.ground[y][x],murin=world.regionId==='murin';
       terrain.add(this.add.image(x*TILE,y*TILE,murin?'forest-ground':regionGroundKey(world.region,tile),murin?tile:undefined).setOrigin(0).setDepth(-10));
     }
@@ -74,7 +80,8 @@ export class ExplorationScene extends Phaser.Scene {
       const x=(obj.x+.5)*TILE,y=(obj.y+.5)*TILE;
       const tree=obj.kind==='tree';
       const art=world.regionId==='murin'?(tree?`tree-${obj.variant}`:'stone'):regionObstacleKey(world.region,obj.kind);
-      this.add.image(x,y,art)
+      if(reforged&&tree)reforgedTree(this,x,y,obj.variant);
+      else this.add.image(x,y,art)
         .setOrigin(.5,tree?.91:.88).setDepth(y+(tree?6:0));
       const trunk=colliders.create(x,y+(tree?-2:-5),'stone');
       trunk.setDisplaySize(tree?14:22,tree?14:14).setVisible(false);
@@ -101,7 +108,7 @@ export class ExplorationScene extends Phaser.Scene {
     this.alchemyMarkers=this.add.graphics().setDepth(9000);
     this.createBeasts(colliders,blockers);
     this.cameras.main.startFollow(this.player,true,.10,.10);
-    this.cameras.main.setZoom(1.4);
+    this.cameras.main.setZoom(reforged?1.65:1.4);
     this.key=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,SPACE,ESC,C');
     // A joystick is drawn in fixed HTML, outside the zoomed camera.
     this.joy={x:0,y:0,active:false};this.gamepadInput={move:{x:0,y:0},sprint:false,sneak:false};

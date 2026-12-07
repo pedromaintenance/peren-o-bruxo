@@ -50,7 +50,7 @@ const manifest={
 await writeFile(join(dist,'manifest.webmanifest'),JSON.stringify(manifest,null,2)+'\n');
 await writeFile(join(dist,'.nojekyll'),'');
 html=html.replace(/<\/head>/i,'<link rel="manifest" href="./manifest.webmanifest"></head>');
-html=html.replace(/<\/body>/i,`<script>if('serviceWorker' in navigator && (location.pathname.includes('/${pagePath}/')${rc1?" || location.pathname.includes('/prealfa/') || ['localhost','127.0.0.1'].includes(location.hostname)":''})){addEventListener('load',()=>navigator.serviceWorker.register('./demo-sw.js',{scope:'./'}).catch(err=>console.warn('Cache offline indisponível:',err)))}</script></body>`);
+html=html.replace(/<\/body>/i,`<script>if('serviceWorker' in navigator && (location.pathname.includes('/${pagePath}/')${rc1?" || location.pathname.includes('/prealfa/') || location.pathname.includes('/reforged/') || ['localhost','127.0.0.1'].includes(location.hostname)":''})){addEventListener('load',()=>navigator.serviceWorker.register('./demo-sw.js',{scope:'./'}).catch(err=>console.warn('Cache offline indisponível:',err)))}</script></body>`);
 await writeFile(join(dist,'index.html'),html);
 if(isolated||rc1){
   await copyFile(join(lab,'teste.html'),join(dist,'teste.html'));
@@ -58,8 +58,8 @@ if(isolated||rc1){
   await copyFile(join(lab,'src','gamepad.js'),join(dist,'field-gamepad-adapter.js'));
   await copyFile(join(lab,'field-gamepad.js'),join(dist,'field-gamepad.js'));
 }
-if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(['C42','C43','C46','C47','C48'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));if(['C43','C46','C47','C48'].includes(playtestCycle)){await copyFile(join(lab,'RELEASE-C43.md'),join(dist,'RELEASE-C43.md'));await mkdir(join(dist,'release'),{recursive:true});await copyFile(join(lab,'release','rollback-demo-sw.js'),join(dist,'release','rollback-demo-sw.js'));}}
-if(['C46','C47','C48'].includes(playtestCycle))await copyFile(join(lab,'PLAYTEST-C46.md'),join(dist,'PLAYTEST-C46.md'));
+if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(['C42','C43','C46','C47','C48','C50'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));if(['C43','C46','C47','C48','C50'].includes(playtestCycle)){await copyFile(join(lab,'RELEASE-C43.md'),join(dist,'RELEASE-C43.md'));await mkdir(join(dist,'release'),{recursive:true});await copyFile(join(lab,'release','rollback-demo-sw.js'),join(dist,'release','rollback-demo-sw.js'));}}
+if(['C46','C47','C48','C50'].includes(playtestCycle))await copyFile(join(lab,'PLAYTEST-C46.md'),join(dist,'PLAYTEST-C46.md'));
 const all=await list(dist);
 if(!all.some(p=>p.startsWith('assets/')&&p.endsWith('.js')))throw Error('Missing compiled JS bundle');
 for(const n of ['itens','receitas','magias','monstros','cidades']){
