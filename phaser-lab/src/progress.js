@@ -15,14 +15,14 @@ import {ingredientValue,isLocalIngredient,normalizeDiscoveries,rememberSource} f
  * Nenhum save clássico é lido ou migrado. Saves Phaser usam chave própria.
  * All mutations return new immutable snapshots and commit through a single gate.
  */
-import {BATTLE_MONSTERS,encounterKey} from './combat.js';
+import {BATTLE_MONSTERS,encounterKey,newBattle,stepBattle,battleRng} from './combat.js';
 import {SPELLS,MAGIC_BY_ID,healingAmount,STUDY_COST,STUDY_POINTS,STUDY_MINUTES,LEARN_MINUTES} from './magic.js';
 import {resolveAlchemyMix,classifyMix,discoverMix,nextStudyEffect} from './alchemy.js';
 import {craftBonus} from './exploration-alchemy.js';
 import {hpBonus,mpBonus,spellHealingBonus,commerceBonus,TOXIN_SOURCE} from './alchemy-mastery.js';
 import {normalizeField,permanentHp,vampireStage,advanceField,applyFieldPreparation,processPreparation,REFINEMENT_LEVEL,PURIFICATION_LEVEL} from './field-alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
-import {REGION_BY_ID,regionFromSeed,buildExpedition} from './regions.js';
+import {REGION_BY_ID,regionFromSeed,buildExpedition,spawnRegionalCreatures} from './regions.js';
 import {resourceAction,routeRenewRemaining} from './ecology.js';
 import {normalizeMarket,chooseMerchant,merchantDay,stockAvailable,demandAvailable,preparationValue} from './economy.js';
 import {EPOCH_EC,newWorldClock,normalizeWorldClock,advanceWorldClock,erisianDate,WORLD_HISTORY,initialWorldFlags,clockPosition,daysInEC} from './carcaca-time.js';
@@ -283,7 +283,30 @@ export function effectiveCraftSkill(s,skill){return Math.min(100,skillLevel(s.sk
 export function craftable(s,recipe,c){const city=c.cidadesById[s.city];return Boolean(recipe&&!craftRestriction(recipe.resultado)&&city?.estacoes?.includes(recipe.estacao)&&effectiveCraftSkill(s,recipe.pericia)>=recipe.nivel&&recipe.ingredientes.every(x=>(s.bag[x.item]||0)>=x.quantidade));}
 const ledgerKey=(category,seed,id)=>`${category}:${encounterKey(seed,id)}`;
 /** Returns {next,result,applied}; does not mutate the previous envelope. */
-export function applyTransaction(env,command,c){
+// Strict live-game boundary: resolve encounter identity from the active map and
+// replay legal actions. The supplied terminal snapshot is never authoritative.
+// Offline client/save editing is outside this boundary.
+export function verifyEncounterReceipt(env,c,command){
+ const old=checkEnvelope(env,c),seed=old.worlds.activeSeed,b=command.battle;
+ const actions=command.actions;
+ if(!b||typeof b.key!=='string'||!Array.isArray(actions)||!actions.length||actions.length>1000||actions.some(a=>typeof a!=='string'||a.length>160))throw Error('Recibo de combate sem sequência válida.');
+ const world=buildExpedition(seed),d=dungeonForSeed(seed);
+ let beast;
+ if(d){
+  const status=dungeonStatus(old,d);if(!status.won&&b.key===status.battleKey)beast=spawnRegionalCreatures(world)[0];
+ }else beast=spawnRegionalCreatures(world).find(x=>encounterKey(seed,x.instanceId)===b.key);
+ if(!beast||beast.type!==b.enemyId)throw Error('Encontro não corresponde à rota ativa.');
+ let replay=newBattle(beast,toCombatProfile(old,c),b.key);
+ const rng=battleRng(b.key+':round');
+ for(const action of actions){
+  const step=stepBattle(replay,action,rng);
+  if(step.error)throw Error('Sequência de combate inválida: '+step.error);
+  replay=step.state;
+ }
+ if(replay.status!==b.status||(command.type==='victory'?replay.status!=='won':!['fled','lost'].includes(replay.status)))throw Error('Desfecho de combate divergente.');
+ return {...command,battle:replay};
+}
+export function applyTransaction(env,command,c,{verifyBattles=false}={}){
  const old=checkEnvelope(env,c),s=old.character;
  const type=command?.type;
  let key=null;
@@ -296,6 +319,7 @@ export function applyTransaction(env,command,c){
  }
  if(type==='victory'||type==='escape')key=command.battle?.key?'battle:'+String(command.battle.key):null;
  if(key&&old.ledger[key])return {next:env,result:old.ledger[key],applied:false};
+ if(verifyBattles&&(type==='victory'||type==='escape'))command=verifyEncounterReceipt(old,c,command);
  const next=jsonCopy(old),char=next.character;let result={type},collectionWorld=null;
  const activeDungeon=dungeonForSeed(next.worlds.activeSeed);
  if(activeDungeon&&(type==='victory'||type==='escape')){const status=dungeonStatus(next,activeDungeon);if(status.won||command.battle?.key!==status.battleKey||command.battle?.enemyId!==activeDungeon.guardian)throw Error('Guardião ou tentativa de masmorra inválida.');}
@@ -698,7 +722,7 @@ export function applyTransaction(env,command,c){
  return {next,result,applied:true};
 }
 /** Storage adapter. Commit verifies latest revision and atomically writes first. */
-export function createProgressBridge(storage,c){
+export function createProgressBridge(storage,c,{verifyBattles=false}={}){
  let env;const staged=storage.getItem(PHASER_KEY);
  if(staged){env=checkEnvelope(JSON.parse(staged),c)}
  else{
@@ -710,7 +734,7 @@ export function createProgressBridge(storage,c){
  const sync=()=>{const latest=storage.getItem(PHASER_KEY);
   if(latest){const other=JSON.parse(latest);if(other.revision!==env.revision)throw Error('Progresso mudou em outra aba. Recarregue antes de salvar.');}
   else if(env.revision!==0)throw Error('Save Phaser foi removido por outra aba.');};
- function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
+ function execute(command){sync();const tx=applyTransaction(env,command,c,{verifyBattles});if(!tx.applied)return tx;
   storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
   read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(!dungeonForSeed(env.worlds.activeSeed)&&regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
@@ -719,6 +743,6 @@ export function createProgressBridge(storage,c){
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
    // Treat import as a new revision, so old writes cannot silently overwrite this state.
    validated.revision=env.revision+1;storage.setItem(PHASER_KEY,JSON.stringify(validated));env=validated;return read();},
-  finishBattle:b=>execute({type:b.status==='won'?'victory':'escape',battle:b})
+  finishBattle:(b,actions)=>execute({type:b.status==='won'?'victory':'escape',battle:b,actions})
  };
 }

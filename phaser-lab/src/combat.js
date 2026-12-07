@@ -54,7 +54,7 @@ export function stepBattle(battle,action,rng=Math.random){
    if(sp.mode==='heal'){const gain=Math.min(healingAmount(sp)+spellHealingBonus(b.field),b.playerMaxHp-b.playerHp);b.playerHp+=gain;b.log.unshift(sp.name+': recuperou '+gain+' PV.');}
    else if(sp.mode==='shield'){b.timedEffects=addTimedEffect(b.timedEffects,'arcane-armor',3);b.log.unshift('Armadura Arcana protege Peren por três rodadas.');}
    else damage=sp.power+7+Math.floor(roll()*6)+spellDamageBonus(b.field);
-   if(effect==='ice'&&damageFactor(b.enemyId,'ice')>=1)b.frozen=Math.max(b.frozen,1);
+   if(effect==='ice'&&damageFactor(b.enemyId,'ice')>=1&&b.lastIceRound!==b.round-1){b.frozen=Math.max(b.frozen,1);b.lastIceRound=b.round;}
    if(effect==='fire'&&damageFactor(b.enemyId,'fire')>=1)b.burning=Math.max(b.burning,2);
  }else if(action==='defend'){
    b.defending=true;b.playerMp=Math.min(b.playerMaxMp,b.playerMp+4);effect='defend';
