@@ -35,6 +35,7 @@ for(const region of REGIONS.filter(r=>['murin','drakport','boca-abismo'].include
   const before=JSON.stringify(e),t=applyTransaction(e,cmd,c,{verifyBattles:true,regionalPilot:true});assert.equal(JSON.stringify(e),before);
   if(t.applied)e=t.next;minHp=Math.min(minHp,e.character.hp/maxClassicHp(e.character,c));return t;
  }};
+ if(region.id==='murin')ctx.act({type:'selectSeed',seed:'murin-c34-'+sample});
  const initialStats=weaponStats(e.character,c),maxHpBefore=maxClassicHp(e.character,c);
  const consume=()=>{const before=clockPosition(e.worlds.clock);ctx.act({type:'usePreparation',id:prepId,context:'exploration',slot:plan.slot});used++;prepMinutes+=clockPosition(e.worlds.clock)-before;};
  if(plan){
@@ -44,7 +45,6 @@ for(const region of REGIONS.filter(r=>['murin','drakport','boca-abismo'].include
   prepMinutes+=clockPosition(e.worlds.clock)-before;
   if(plan.family==='elixir')consume();
  }
- if(region.id==='murin')ctx.act({type:'selectSeed',seed:'murin-c34-'+sample});
  ctx.act({type:'selectRegion',regionId:region.id,seed:region.id+'-c34-'+sample});
  const w=buildExpedition(e.worlds.activeSeed),beasts=spawnRegionalCreatures(w);let pos=w.entry;
  const food=()=>{if(e.character.survival.alive&&e.character.survival.hunger<=65&&e.character.bag['ger-racoes-de-viagem'])ctx.act({type:'eat'});};
