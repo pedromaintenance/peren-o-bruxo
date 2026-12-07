@@ -4,8 +4,9 @@ import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,validate
 import {REGIONS,buildExpedition,spawnRegionalCreatures} from '../src/regions.js';
 import {clockPosition} from '../src/carcaca-time.js';
 import {activeGear} from '../src/equipment-condition.js';
+import {materialProfile} from '../src/materials.js';
 import {encounterKey} from '../src/combat.js';
-import {shortestWalk,walkQA,fightQA} from './expedition-risk.mjs';
+import {shortestWalk,walkQA,fightQA,waitForRouteQA} from './expedition-risk.mjs';
 import {routeRenewRemaining} from '../src/ecology.js';
 const get=k=>JSON.parse(readFileSync(new URL('../../data/'+k+'.json',import.meta.url)));
 const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(k=>[k,get(k)])));
@@ -26,11 +27,6 @@ for(const regionalPilot of [false,true])for(const region of REGIONS)for(const ki
  const initialStats=weaponStats(e.character,c);
  if(region.id==='murin')ctx.act({type:'selectSeed',seed:'murin-c32-'+sample+'-1'});
  const food=()=>{if(e.character.survival.alive&&e.character.survival.hunger<=65&&e.character.bag[ration])ctx.act({type:'eat'});};
- const tick=()=>{while(e.character.survival.alive&&routeRenewRemaining(e.worlds.routes?.[region.id],clockPosition(e.worlds.clock))>0){
-  food();if(!e.character.survival.alive)break;const left=routeRenewRemaining(e.worlds.routes?.[region.id],clockPosition(e.worlds.clock));
-  if(left<=0)break;
-  if(left>=480&&e.character.survival.rest<75)ctx.act({type:'sleep',hours:8});else ctx.act({type:'passTime',minutes:Math.min(60,left)});
- }};
  for(let day=1;day<=3&&!stopped;day++){
   const prior=e.worlds.routes?.[region.id],renew=Boolean(prior)&&routeRenewRemaining(prior,clockPosition(e.worlds.clock))===0;
   ctx.act({type:'selectRegion',regionId:region.id,seed:region.id+'-c32-'+sample+'-'+day,renew});
@@ -49,22 +45,23 @@ for(const regionalPilot of [false,true])for(const region of REGIONS)for(const ki
   days.push({day,pvStart,pmStart,pvEnd:e.character.hp,pmEnd:e.character.mp,wins:battles.won-before.won,potions:battles.potions-before.potions,level:e.character.level,weapon:activeGear(e.character,'weapon')?.condition,armor:activeGear(e.character,'armor')?.condition});
   if(!e.character.survival.alive)stopped='physiology';
   // Real elapsed recovery only. No free refill or repair between battles.
-  if(day<3&&!stopped){tick();if(!e.character.survival.alive)stopped='physiology';}
+  if(day<3&&!stopped){waitForRouteQA(ctx,region.id,food);if(!e.character.survival.alive)stopped='physiology';}
   e=validatePhaserBackup(JSON.stringify(e),c);
  }
- rows.push({curve:regionalPilot?'pilot':'baseline',region:region.id,danger:region.danger,kit,tactic,sample,initialStats,days,stopped,alive:e.character.survival.alive,elapsedMinutes:clockPosition(e.worlds.clock)-start,minHp,finalHp:e.character.hp,finalMp:e.character.mp,finalLevel:e.character.level,gold:e.character.gold,tiles:field.tiles,...battles});
+ rows.push({curve:regionalPilot?'pilot':'baseline',region:region.id,danger:region.danger,kit,tactic,sample,initialStats,days,finalWeaponCondition:activeGear(e.character,'weapon')?.condition,finalArmorCondition:activeGear(e.character,'armor')?.condition,stopped,alive:e.character.survival.alive,elapsedMinutes:clockPosition(e.worlds.clock)-start,minHp,finalHp:e.character.hp,finalMp:e.character.mp,finalLevel:e.character.level,gold:e.character.gold,tiles:field.tiles,...battles});
 }
 const summary=[];
 for(const curve of ['baseline','pilot'])for(const r of REGIONS)for(const kit of Object.keys(kits))for(const tactic of ['physical','tactical']){
  const a=rows.filter(x=>x.curve===curve&&x.region===r.id&&x.kit===kit&&x.tactic===tactic);
- summary.push({curve,region:r.id,danger:r.danger,kit,tactic,n:a.length,completed:a.filter(x=>!x.stopped&&x.days.length===3).length,won:a.reduce((n,x)=>n+x.won,0),lost:a.reduce((n,x)=>n+x.lost,0),fled:a.reduce((n,x)=>n+x.fled,0),potions:a.reduce((n,x)=>n+x.potions,0),meanMinHp:Math.round(a.reduce((n,x)=>n+x.minHp,0)/a.length*100),meanLevel:Math.round(a.reduce((n,x)=>n+x.finalLevel,0)/a.length*10)/10});
+ summary.push({curve,region:r.id,danger:r.danger,kit,tactic,n:a.length,completed:a.filter(x=>!x.stopped&&x.days.length===3).length,won:a.reduce((n,x)=>n+x.won,0),lost:a.reduce((n,x)=>n+x.lost,0),fled:a.reduce((n,x)=>n+x.fled,0),potions:a.reduce((n,x)=>n+x.potions,0),meanMinHp:Math.round(a.reduce((n,x)=>n+x.minHp,0)/a.length*100),meanWeaponCondition:Math.round(a.reduce((n,x)=>n+x.finalWeaponCondition,0)/a.length),meanArmorCondition:Math.round(a.reduce((n,x)=>n+x.finalArmorCondition,0)/a.length),meanLevel:Math.round(a.reduce((n,x)=>n+x.finalLevel,0)/a.length*10)/10});
 }
 assert.equal(rows.length,480);
 for(const x of rows.filter(x=>x.curve==='baseline'&&x.danger===1)){
  const other=rows.find(y=>y.curve==='pilot'&&y.region===x.region&&y.kit===x.kit&&y.tactic===x.tactic&&y.sample===x.sample);
  assert.deepEqual({...x,curve:'pilot'},other,'danger 1 must remain identical');
 }
-const report={scope:'480 paired independent campaigns of up to three routes; baseline versus opt-in fixed regional pressure; level 1 and starting gold, gifted comparison gear, default three potions and four rations, no replenishment purchases or repair, real route cooldown and sleep, strict battle replay, shortest walk with 2 QA minutes/tile, targets all spawned enemies without simulating pursuit. Retreat at low HP; defeat is rescue, not necessarily death. Same seeds across kits. Not a prediction of human play or evidence of acquisition affordability.',summary,rows};
+const equipment=Object.fromEntries(Object.entries(kits).map(([kit,ids])=>[kit,ids.map(id=>({id,value:c.itensById[id].valor,attack:c.itensById[id].ataque,defense:c.itensById[id].defesa,material:materialProfile(id)}))]));
+const report={equipment,scope:'480 paired independent campaigns of up to three routes; baseline versus opt-in fixed regional pressure; level 1 and starting gold, gifted comparison gear, default three potions and four rations, no replenishment purchases or repair, real route cooldown and sleep, strict battle replay, shortest walk with 2 QA minutes/tile, targets all spawned enemies without simulating pursuit. Retreat at low HP; defeat is rescue, not necessarily death. Same seeds across kits. Not a prediction of human play or evidence of acquisition affordability.',summary,rows};
 mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
 writeFileSync(new URL('../qa/cycle33-campaign.json',import.meta.url),JSON.stringify(report,null,2));
-console.log(JSON.stringify({campaigns:rows.length,summary}));
+console.log(JSON.stringify({campaigns:rows.length,equipment,summary}));
