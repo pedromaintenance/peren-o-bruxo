@@ -1,5 +1,6 @@
 /** Pure turn-combat engine (Phaser-independent). M1c is a safe sandbox, NOT the classic save. */
 import {incomingDamageType,copyResistances,mitigateIncomingDamage} from './typed-damage.js';
+import {applyHostileFlask,activeHostile,hostileWeaknessFactor,hostileAttackFactor,hostileParalyzed} from './hostile-preparations.js';
 import {hashSeed} from './world.js';
 import {REGIONAL_BESTIARY,damageFactor} from './bestiary.js';
 import {applyBattlePreparation,reconcileBattlePreparations} from './prepared-use.js';
@@ -26,12 +27,12 @@ export function newBattle(beast,profile,key){
  if(!key||typeof key!=='string')throw Error('Battle requires a stable encounter key');
  return {key,enemyId:beast.type,enemyName:beast.name,maxHp:m.hp,hp:m.hp,attack:m.attack,defense:m.defense,
    playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparationTimeline:profile.preparationTimeline??0,preparationStart:JSON.parse(JSON.stringify(profile.preparations||[])),preparedSpent:[],preparations:JSON.parse(JSON.stringify(profile.preparations||[])),playerAttack:profile.attack||null,playerDefense:profile.defense||null,playerResistances:copyResistances(profile.resistances),learned:Array.isArray(profile.learned)?[...profile.learned]:null,
-   round:1,defending:false,frozen:0,burning:0,charged:false,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
+   hostileConditions:[],hostileReceipts:[],round:1,defending:false,frozen:0,burning:0,charged:false,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
 }
 const sample=rng=>clamp(Number(rng()),0,0.999999);
 export function stepBattle(battle,action,rng=Math.random){
  if(battle.status!=='active')return {state:battle,events:[],error:'Combate encerrado'};
- const b={...battle,log:[...battle.log],defending:false,lastEvent:action,preparations:[...(battle.preparations||[])]};
+ let b={...battle,hostileConditions:activeHostile(battle),log:[...battle.log],defending:false,lastEvent:action,preparations:[...(battle.preparations||[])]};
  let damage=0,effect='attack';const events=[];
  const roll=()=>sample(rng);
  if(action==='attack'){
@@ -50,6 +51,11 @@ export function stepBattle(battle,action,rng=Math.random){
  }else if(action==='potion'){
    if(b.potions<=0)return {state:battle,events:[],error:'Nenhuma poção restante'};
    b.potions--;b.playerHp=Math.min(b.playerMaxHp,b.playerHp+36);effect='potion';
+ }else if(action.startsWith('hostile:')){
+   const resolved=applyHostileFlask(b,action.slice(8),roll);
+   if(resolved.error)return {state:battle,events:[],error:resolved.error};
+   b=resolved.state;events.push(...resolved.events);effect='hostile';
+   b.log.unshift(resolved.outcome==='hit'?'O preparado hostil atingiu a criatura.':resolved.outcome==='miss'?'O frasco errou o alvo.':'A criatura resistiu ao preparado.');
  }else if(action.startsWith('prepared:')){
    const resolved=applyBattlePreparation(b,action.slice('prepared:'.length));
    if(resolved.error)return{state:battle,events:[],error:resolved.error};
@@ -60,14 +66,15 @@ export function stepBattle(battle,action,rng=Math.random){
    b.status='fled';b.log.unshift('Peren se afasta antes de ser encurralado.');events.push({kind:'flee'});
    return {state:b,events};
  }else return {state:battle,events:[],error:'Ação desconhecida'};
- if(damage>0){const factor=damageFactor(b.enemyId,effect),dealt=Math.max(1,Math.ceil((damage-b.defense*.38)*factor));if(factor!==1)b.log.unshift(factor<1?'Resistência da criatura reduz o dano.':'Fraqueza da criatura amplifica o dano.');b.hp=Math.max(0,b.hp-dealt);events.push({kind:'hit',source:'player',damage:dealt,effect});b.log.unshift(`${b.enemyName} recebe ${dealt} de dano.`)}
- else events.push({kind:effect,source:'player'});
+ if(damage>0){const factor=damageFactor(b.enemyId,effect)*hostileWeaknessFactor(b,effect),dealt=Math.max(1,Math.ceil((damage-b.defense*.38)*factor));if(factor!==1)b.log.unshift(factor<1?'Resistência da criatura reduz o dano.':'Fraqueza da criatura amplifica o dano.');b.hp=Math.max(0,b.hp-dealt);events.push({kind:'hit',source:'player',damage:dealt,effect});b.log.unshift(`${b.enemyName} recebe ${dealt} de dano.`)}
+ else if(effect!=='hostile')events.push({kind:effect,source:'player'});
  if(b.hp===0){b.status='won';events.push({kind:'victory'});b.log.unshift('A ameaça caiu.');return {state:b,events};}
  if(b.burning>0){const burn=3;b.hp=Math.max(0,b.hp-burn);b.burning--;events.push({kind:'burn',damage:burn});if(b.hp===0){b.status='won';events.push({kind:'victory'});return {state:b,events}}}
- if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
+ if(hostileParalyzed(b)){b.charged=false;b.log.unshift('A criatura está paralisada.');events.push({kind:'paralyzed'});}
+ else if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
  else if(REGIONAL_BESTIARY[b.enemyId]?.special&&!b.charged&&b.round%3===2){b.charged=true;b.log.unshift(b.enemyName+' prepara '+REGIONAL_BESTIARY[b.enemyId].special+'! Defenda-se ou interrompa com gelo.');events.push({kind:'charge',name:REGIONAL_BESTIARY[b.enemyId].special});}
- else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=b.playerDefense?Math.max(2,strike-Math.floor(b.playerDefense*.22)):strike;const guarded=b.defending?Math.ceil(protectedStrike*.48):protectedStrike;const type=incomingDamageType(b.enemyId,powerful);const mitigated=mitigateIncomingDamage(guarded,type,b.playerResistances),actual=mitigated.damage;if(mitigated.percent)b.log.unshift('Resistência alquímica reduz o dano tipado.');b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:type,...(mitigated.percent?{resistancePercent:mitigated.percent}: {})});}
- b.round++;
+ else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48*hostileAttackFactor(b)+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=b.playerDefense?Math.max(2,strike-Math.floor(b.playerDefense*.22)):strike;const guarded=b.defending?Math.ceil(protectedStrike*.48):protectedStrike;const type=incomingDamageType(b.enemyId,powerful);const mitigated=mitigateIncomingDamage(guarded,type,b.playerResistances),actual=mitigated.damage;if(mitigated.percent)b.log.unshift('Resistência alquímica reduz o dano tipado.');b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:type,...(mitigated.percent?{resistancePercent:mitigated.percent}: {})});}
+ b.round++;b.hostileConditions=activeHostile(b);
  if(b.playerHp===0){b.status='lost';events.push({kind:'defeat'});b.log.unshift('Peren cai diante da ameaça.');}
  return {state:b,events};
 }
