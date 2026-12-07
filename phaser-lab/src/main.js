@@ -50,8 +50,8 @@ const activeSaveKey=regionalPilot?PHASER_KEY+'-calibrated-playtest':PHASER_KEY;
 let bridge;
 try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot})}
 catch(error){
- // Only the isolated M1h-F preview offers recovery: no automatic reset or
- // access to other games' keys. The Phaser renderer has not started yet.
+ // Recover only the active supported Phaser key, with explicit consent.
+ // The Phaser renderer has not started yet.
  showPreviewSaveRecovery({document,storage:localStorage,key:activeSaveKey,catalogs,error,validate:validatePhaserBackup});
  return;
 }
