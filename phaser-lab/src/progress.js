@@ -6,6 +6,7 @@
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily,resolveAlchemyMix,discoverMix,mixtureFamily,validateAdvancedPreparation} from './alchemy.js';
 import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use.js';
+import {mobilityProjection} from './exploration-mobility.js';
 import {copyResistances} from './typed-damage.js';
 import {beginModifier,modifierSchedules,activeModifiers,modifierBonus,projectedCharacter,setModifierProjection,clearModifierProjection} from './alchemy-modifiers.js';
 import {beginRegeneration,regenerationSchedules,activeRegeneration,advanceRegeneration} from './alchemy-regeneration.js';
@@ -505,6 +506,8 @@ export function createProgressBridge(storage,c){
   // Dados e regras podem ser reaproveitados, mas o save é exclusivamente Phaser.
   env=newEnvelope(newClassicState(),c,M1HF_PREVIEW?'m1hf-preview':'new-game');
  }
+ let mobilityEnv,mobilityCache;
+ const mobility=()=>{if(mobilityEnv!==env){mobilityCache=mobilityProjection(projectedCharacter(env));mobilityEnv=env;}return mobilityCache;};
  const read=()=>jsonCopy(env);
  const sync=()=>{const latest=storage.getItem(PHASER_KEY);
   if(latest){const other=JSON.parse(latest);if(other.revision!==env.revision)throw Error('Progresso mudou em outra aba. Recarregue antes de salvar.');}
@@ -512,7 +515,7 @@ export function createProgressBridge(storage,c){
  function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
   storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
-  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectedCharacter(env)},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectedCharacter(env)},get mobility(){return mobility()},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
