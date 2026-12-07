@@ -1,6 +1,7 @@
 /** DG28 — inventory identity, local save validation and settlement.
  * Not a cryptographic seal or server-side anti-cheat. Explicit restore is rollback.
  */
+import {validatePotency} from './alchemy-potency.js';
 import {resolveAlchemyPair,validateAdvancedPreparation} from './alchemy.js';
 export const PREPARATION_REGISTRY_SCHEMA=1;
 const need=(x,m)=>{if(!x)throw Error(m)};
@@ -24,12 +25,13 @@ export function validatePreparationList(list,c){
   seen.add(p.id);serial(p.id);
   need(Array.isArray(p.ingredients)&&p.ingredients.length>=2&&p.ingredients.length<=4&&p.ingredients.every(i=>typeof i==='string')&&new Set(p.ingredients).size===p.ingredients.length&&Array.isArray(p.effects)&&p.effects.length>0&&p.effects.every(e=>record(e)&&typeof e.id==='string')&&new Set(p.effects.map(e=>e.id)).size===p.effects.length,'Composição de preparado inválida.');
   need(['pocao','veneno','tonico','elixir','balsamo','indefinido'].includes(p.family),'Família de preparado inválida.');
-  if(p.provenance==='dg27-preview-v1'||p.ingredients.length>2)validateAdvancedPreparation(p,c.curadoria_ingredientes);
-  else if(p.provenance==='dg28-pair-v1'||p.effects.some(e=>e.origens!==undefined)){
-   need(p.provenance===undefined||p.provenance==='dg28-pair-v1','Proveniência de preparado inválida.');
+  if(['dg27-preview-v1','dg29-mix-v1'].includes(p.provenance)||p.ingredients.length>2)validateAdvancedPreparation(p,c.curadoria_ingredientes);
+  else if(['dg28-pair-v1','dg29-pair-v1'].includes(p.provenance)||p.effects.some(e=>e.origens!==undefined)){
+   need(p.provenance===undefined||['dg28-pair-v1','dg29-pair-v1'].includes(p.provenance),'Proveniência de preparado inválida.');
    const m=resolveAlchemyPair(c.curadoria_ingredientes,p.ingredients);
    need(m.valid&&samePreparation(m.ingredientIds,p.ingredients)&&samePreparation(m.effects,p.effects)&&m.effects.some(e=>e.familia===p.family),'Composição de preparado de duas fontes divergente.');
   }else need(p.provenance===undefined,'Proveniência de preparado inválida.');
+  validatePotency(p);
  }
  return list;
 }
