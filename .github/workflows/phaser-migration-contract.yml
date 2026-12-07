@@ -54,6 +54,8 @@ jobs:
         run: node scripts/cycle34-preparation.mjs
       - name: Auditar aquisição e progressão profissional sem equipamentos concedidos
         run: node scripts/cycle35-procurement.mjs
+      - name: Simular jornada integrada de 45 dias em duas curvas
+        run: node scripts/cycle36-journey.mjs
       - name: Compilar Phaser com catálogos da raiz
         run: npm run build
       - name: Instalar Chromium para a prova da bancada real
@@ -96,7 +98,7 @@ jobs:
       - name: Empacotar RC1 com suporte offline
         env:
           PEREN_RC1_PACKAGE: '1'
-          PEREN_PLAYTEST_CYCLE: 'C35'
+          PEREN_PLAYTEST_CYCLE: 'C36'
         run: node scripts/prepare-demo.mjs
       - name: Validar recarga offline RC1 em desktop e mobile
         env:
@@ -123,6 +125,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: peren-prealfa-c35-candidate
+          name: peren-prealfa-c36-candidate
           path: phaser-lab/dist/
           retention-days: 14
