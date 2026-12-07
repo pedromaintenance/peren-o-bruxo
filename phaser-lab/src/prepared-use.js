@@ -9,6 +9,7 @@ export const PREALPHA_RESTORATION=Object.freeze({
  restaurar_magia:{field:'playerMp',maximum:'playerMaxMp',amount:12}
 });
 export function inspectBattlePreparation(prep){
+ if(prep?.classification?.kind==='impuro')return {ok:false,error:'Preparado Impuro: aplicação ainda não definida.'};
  if(!prep||typeof prep.id!=='string'||!prep.id||prep.family!=='pocao')
   return {ok:false,error:'Este preparo não possui via de uso aprovada no combate experimental.'};
  if(!Array.isArray(prep.effects)||prep.effects.length===0)
