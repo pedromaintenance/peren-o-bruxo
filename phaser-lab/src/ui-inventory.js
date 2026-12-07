@@ -1,5 +1,6 @@
 // M1g-B — consulta de itens e uso contextual explícito de preparados na pré-alfa.
 // Toda alteração passa pelo progress bridge; nunca sintetiza equipamento.
+import {balmPlan} from './armor-treatments.js';
 import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview} from './progress.js';
 
 export const INVENTORY_TABS=Object.freeze([
@@ -78,7 +79,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   if(!root||!grid||!tablist||!queryInput)throw Error('Estrutura do inventário M1g-B ausente.');
   let category='all',selectedId=null,lastFocus=null,model=null,lastItemAction=-Infinity;
   const useButton=doc.getElementById('invUsePreparation'),useStatus=doc.getElementById('invPrepFeedback');
-  const itemButton=doc.getElementById('invItemAction');
+  const itemButton=doc.getElementById('invItemAction'),balmButton=doc.getElementById('invApplyBalm');
   if(!itemButton)throw Error('Controle de item ausente.');
   if(!useButton||!useStatus)throw Error('Controles de preparados da pré-alfa ausentes.');
   const isOpen=()=>!root.hidden;
@@ -110,6 +111,10 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       const content=element(doc,'div','inv-equipped-copy');
       content.append(element(doc,'small','',slot.label),element(doc,'strong','',slot.name));
       card.append(symbol,content);
+      if(slot.key==='armor'){
+        const treated=bridge.armorTreatments?.find(r=>r.location==='equipped');
+        if(treated?.treatments.length)content.append(element(doc,'small','','Tratado: '+treated.treatments.map(t=>t.label+' +'+t.amount+(t.stat==='fire'?'%':'')+' · '+t.remaining+' min').join(' / ')));
+      }
       if(slot.id){
         const remove=element(doc,'button','ui-button inv-remove','Desequipar');
         remove.type='button';remove.dataset.unequipSlot=slot.key;
@@ -155,6 +160,10 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       selected.equipped?'Atualmente equipado':null
     ].filter(Boolean).join(' · ')||'Sem modificadores registrados':'');
     setText(doc,'invSelectedSymbol',selected?.symbol||'◇');
+    if(balmButton){const target=bridge.balmTarget,p=bridge.state.alchemy.preparations.find(p=>p.id===selected?.id);
+      balmButton.hidden=!(target&&balmPlan(p));balmButton.disabled=!onItemAction||!canItemAction();
+      if(!balmButton.hidden)balmButton.textContent='APLICAR BÁLSAMO EM '+catalogs.itensById[target.model].nome.toUpperCase();
+    }
     useButton.hidden=!selected?.isPreparation;
     useButton.disabled=!selected?.isPreparation||!onUsePreparation||!canUsePreparation();
     const gear=selected&&!selected.isPreparation?equipmentPreview(bridge.state,catalogs,selected.id):null;
@@ -220,6 +229,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   // equipment-slot removal or the selected item. L/R selection uses grid.
   itemButton.addEventListener('click',useSelectedItem);
   useButton.addEventListener('click',useSelectedPreparation);
+  balmButton?.addEventListener('click',()=>{const p=model?.selected,target=bridge.balmTarget;if(p?.isPreparation&&target)performItemAction({type:'applyBalm',id:p.id,target:target.id});});
   function setCategory(next){
     if(!INVENTORY_TABS.some(t=>t.id===next))return;
     category=next;selectedId=null;render();
