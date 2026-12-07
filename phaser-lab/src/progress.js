@@ -4,7 +4,7 @@
  * All mutations return new immutable snapshots and commit through a single gate.
  */
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
-import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily} from './alchemy.js';
+import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily,resolveAlchemyMix,discoverMix,mixtureFamily,validateAdvancedPreparation} from './alchemy.js';
 import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
 import {resourceAction,routeRenewRemaining} from './ecology.js';
@@ -83,6 +83,7 @@ export function normalizeClassic(raw,catalog){
  n.alchemy={known,preparations:Array.isArray(rawAlchemy.preparations)?
   rawAlchemy.preparations.slice(-400).filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.effects)&&Array.isArray(p.ingredients)):[],
   failed:integer(rawAlchemy.failed,0,MAX_COUNT)};
+ for(const p of n.alchemy.preparations)if(p.provenance==='dg27-preview-v1'||p.ingredients.length>2)validateAdvancedPreparation(p,catalog.curadoria_ingredientes);
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
@@ -156,7 +157,7 @@ export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,brewMix:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -297,10 +298,13 @@ export function applyTransaction(env,command,c){
   char.skills.alquimia+=2;
   result={type,ingredient:id,effect:{id:effect.id,nome:effect.nome},cost:{dailyActions:0,items:0}};
   record(char,`Estudou ${c.curadoria_ingredientes.itens[id].nome} e descobriu ${effect.nome}.`);
- }else if(type==='brewPair'){
+ }else if(type==='brewPair'||type==='brewMix'){
   if(!c.curadoria_ingredientes||!c.cidadesById[char.city]?.estacoes?.includes('alquimia'))
    throw Error('A mistura exige uma bancada alquímica e a curadoria canônica.');
-  const mix=resolveAlchemyPair(c.curadoria_ingredientes,command.ingredients);
+  const advanced=type==='brewMix';
+  if(advanced&&(!Array.isArray(command.ingredients)||command.ingredients.length<3||command.ingredients.length>4))throw Error('Mistura avançada exige três ou quatro fontes.');
+  const mix=advanced?resolveAlchemyMix(c.curadoria_ingredientes,command.ingredients):resolveAlchemyPair(c.curadoria_ingredientes,command.ingredients);
+  if(char.alchemy.preparations.length>=400)throw Error('Capacidade de preparados atingida.');
   for(const id of mix.ingredientIds)if((char.bag[id]||0)<1)throw Error('Ingredientes insuficientes.');
   // Experimentar é permitido sem estudar. O resultado vem exclusivamente
   // dos atributos canônicos, nunca de efeitos sugeridos pelo cliente/UI.
@@ -308,19 +312,21 @@ export function applyTransaction(env,command,c){
   // Consumir ingredientes e tempo, nunca ações diárias.
   char.skills.alquimia+=mix.valid?7:1;
   if(mix.valid){
-    char.alchemy.known=discoverShared(char.alchemy.known,mix.ingredientIds,mix.effects);
+    char.alchemy.known=advanced?discoverMix(char.alchemy.known,mix.effects):discoverShared(char.alchemy.known,mix.ingredientIds,mix.effects);
     const focus=typeof command.focusEffect==='string'?mix.effects.find(e=>e.id===command.focusEffect):null;
-    const family=focus?.familia||mix.effects[0].familia;
-    const prep={id:'preparo-'+String(next.revision+1),family,
-      ingredients:mix.ingredientIds,effects:mix.effects,createdDay:char.day};
-    char.alchemy.preparations=[...char.alchemy.preparations,prep].slice(-400);
+    const family=advanced?mixtureFamily(mix):focus?.familia||mix.effects[0].familia;
+    let serial=next.revision+1;
+    while(char.alchemy.preparations.some(p=>p.id==='preparo-'+serial)||Object.hasOwn(next.ledger,'prepared-use:preparo-'+serial))serial++;
+    const prep={id:'preparo-'+String(serial),family,
+      ingredients:mix.ingredientIds,effects:mix.effects,createdDay:char.day,...(advanced?{provenance:'dg27-preview-v1',classification:mix.classification}:{})};
+    char.alchemy.preparations=[...char.alchemy.preparations,prep];
     char.crafted++;
-    result={type,valid:true,preparation:prep,cost:{dailyActions:0,items:2}};
+    result={type,valid:true,preparation:prep,cost:{dailyActions:0,items:mix.ingredientIds.length}};
     record(char,`Preparou uma mistura de ${mix.effects.map(e=>e.nome).join(', ')}.`);
   }else{
     char.alchemy.failed++;
-    result={type,valid:false,ingredients:mix.ingredientIds,cost:{dailyActions:0,items:2}};
-    record(char,'Experimentou dois ingredientes incompatíveis; mistura fracassada.');
+    result={type,valid:false,ingredients:mix.ingredientIds,cost:{dailyActions:0,items:mix.ingredientIds.length}};
+    record(char,'Experimentou ingredientes sem efeitos compartilhados; mistura fracassada.');
   }
  }else if(type==='craft'){
   const rec=c.receitasById[command.id];if(!craftable(char,rec,c))throw Error('Faltam materiais, oficina ou proficiência.');
