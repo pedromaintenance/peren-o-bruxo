@@ -2,7 +2,7 @@
  * M1g-C — visual alchemy interface, backed exclusively by canonical craft transactions.
  * No economic formula or inventory mutation is duplicated in the UI.
  */
-import {craftable,skillLevel} from './progress.js';
+import {craftable,skillLevel,effectiveSkillLevel} from './progress.js';
 import {createAlchemyScreen} from './ui-alchemy.js';
 import {erisianDate} from './carcaca-time.js';
 
@@ -18,7 +18,7 @@ export function workshopViewModel(s,c,{station='all',search='',selectedId=null,l
   const recipes=c.receitas.filter(rec=>available.has(rec.estacao)).map(rec=>{
     const result=c.itensById[rec.resultado];
     const owned=Number(s.bag[rec.resultado]||0);
-    const skill=skillLevel(s.skills?.[rec.pericia]);
+    const baseSkill=skillLevel(s.skills?.[rec.pericia]),skill=effectiveSkillLevel(s,rec.pericia);
     const requires=(rec.ingredientes||[]).map(ing=>{
       const item=c.itensById[ing.item];
       const have=Number(s.bag[ing.item]||0);
@@ -33,7 +33,7 @@ export function workshopViewModel(s,c,{station='all',search='',selectedId=null,l
       icon:icons[rec.estacao]||'✦',resultId:rec.resultado,resultName:result?.nome||rec.resultado,
       outputCount:rec.quantidade,description:result?.descricao||result?.descricaoCurta||'Sem descrição cadastrada.',
       type:result?.categoria||'Item',value:result?.valor??null,owned,requirements:requires,
-      skillName:rec.pericia,skill,level:rec.nivel,eligible,reasons};
+      skillName:rec.pericia,skill,...(skill!==baseSkill?{baseSkill}:{}),level:rec.nivel,eligible,reasons};
   });
   const needle=normal(search.trim());
   const filtered=recipes.filter(rec=>(station==='all'||rec.station===station)&&
@@ -122,7 +122,7 @@ export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>
     put(doc,'craftResultCount',r?'× '+r.outputCount+' por preparação':'');
     put(doc,'craftResultOwned',r?'Na bolsa: '+r.owned:'');
     put(doc,'craftResultDescription',r?.description||'Descubra receitas nas estações disponíveis da cidade.');
-    put(doc,'craftSkill',r?'Proficiência '+r.skillName+': '+r.skill+' / '+r.level:'');
+    put(doc,'craftSkill',r?'Proficiência '+r.skillName+': '+r.skill+(r.baseSkill!==undefined?' (natural '+r.baseSkill+')':'')+' / '+r.level:'');
     put(doc,'craftCostNote','Cada criação consome tempo, materiais e energia. Não existe limite diário de ações.');
     put(doc,'craftResultIcon',r?.icon||'⚗');
     const ing=doc.getElementById('craftIngredients');ing.replaceChildren();
