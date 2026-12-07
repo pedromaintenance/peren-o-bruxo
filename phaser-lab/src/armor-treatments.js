@@ -93,9 +93,9 @@ export function projectArmor(char,env){
  const view=armorView(env),map={};
  for(const model of TORSO_MODELS){
   const row=view.find(x=>x.model===model&&x.location==='equipped')||view.filter(x=>x.model===model&&x.location==='bag').sort((a,b)=>Number(a.id.slice(6))-Number(b.id.slice(6)))[0];
-  if(row)map[model]=row.treatments;
+  if(row?.treatments.length)map[model]=row.treatments;
  }
- char[projected]=map;return char;
+ delete char[projected];if(Object.keys(map).length)char[projected]=map;return char;
 }
 export function armorBonus(char,stat){
  if(!char.survival?.alive||char.hp<=0)return 0;
