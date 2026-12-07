@@ -1,0 +1,35 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildCatalogs,newClassicState,stageFromClassic,PHASER_KEY,toCombatProfile} from '../src/progress.js';
+const read=n=>JSON.parse(readFileSync(new URL('../../data/'+n+'.json',import.meta.url)));
+const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(n=>[n,read(n)])));
+const raw=newClassicState(),ids=['ing-bleeding-crown','ing-slaughterfish-scales'];for(const id of ids)raw.bag[id]=3;
+raw.bag['eq-peitoral-de-prata']=1;
+const initial=stageFromClassic(raw,c),base=toCombatProfile(initial,c).defense;
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));},{key:PHASER_KEY,save:initial});
+ await page.goto(process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ const saved=()=>page.evaluate(()=>window.__perenProgress.save);
+ await page.locator('#showCraft').click();await page.waitForSelector('#alchemySidebar:not([hidden])');
+ await page.locator('#alchemyFreeMode').click();await page.locator('#alchemyA').selectOption(ids[0]);await page.locator('#alchemyB').selectOption(ids[1]);await page.locator('#alchemyBrew').click();
+ await page.waitForFunction(()=>window.__perenProgress.save.character.alchemy.preparations.length===1);
+ const p=(await saved()).character.alchemy.preparations[0];
+ await page.locator('#craftClose').click();await page.locator('#openBagHub').click();await page.waitForSelector('#inventoryUI:not([hidden])');
+ await page.locator('#invGrid [data-item-id="'+p.id+'"]').click();assert.match(await page.locator('#invApplyBalm').textContent(),/PEITORAL DE FERRUGEM/);
+ await page.locator('#invApplyBalm').click();await page.waitForFunction(id=>window.__perenProgress.save.ledger['prepared-use:'+id]?.balm,p.id);
+ let s=await saved(),target=s.ledger['prepared-use:'+p.id].balm.target;
+ assert.equal(s.character.alchemy.preparations.length,0);assert.equal(Number(await page.locator('#invDefense').textContent()),base+6);
+ assert.match(await page.locator('#invEquipment').textContent(),/Tratado: Defesa \+6/);
+ await page.waitForTimeout(400);await page.locator('#invGrid [data-item-id="eq-peitoral-de-prata"]').click();await page.locator('#invItemAction').click();
+ s=await saved();assert.equal(s.armorRegistry.units[target].location,'bag');assert.equal(Number(await page.locator('#invDefense').textContent()),base+2);
+ await page.waitForTimeout(400);await page.locator('#invGrid [data-item-id="eq-peitoral-de-ferrugem"]').click();await page.locator('#invItemAction').click();
+ s=await saved();assert.equal(s.armorRegistry.units[target].location,'equipped');assert.equal(Number(await page.locator('#invDefense').textContent()),base+6);
+ await page.locator('#invClose').click();await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ assert.deepEqual((await saved()).armorRegistry,s.armorRegistry);assert.deepEqual(errors,[]);
+ console.log('DG35 browser: craft, explicit balm, armor swap and re-equip, identity and reload PASS');
+}finally{await browser.close();}
