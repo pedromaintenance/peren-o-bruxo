@@ -2,7 +2,7 @@
  * M1h-F experimental Pages build: opt-in recovery of an unreadable preview save.
  * Classic and stable Phaser storage keys must never be accessed here.
  */
-const MAX_IMPORT_BYTES=2_000_000;
+import {MAX_BACKUP_BYTES,assertBackupText,storagePayload} from './save-budget.js';
 const short=value=>String(value??'').replace(/[\r\n\t]+/g,' ').slice(0,240);
 export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,confirmed,downloaded,validate}){
  if(!['peren_phaser_save_m1hf_worlds_prealpha_v2','peren_phaser_save_m1hf_preview_v1'].includes(key))
@@ -11,11 +11,9 @@ export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,co
  if(!confirmed)throw Error('Recuperação cancelada sem modificar dados.');
  if(storage.getItem(key)!==expectedRaw)throw Error('O save mudou em outra aba. Recarregue antes de continuar.');
  if(action==='restore'){
-  if(typeof backupText!=='string'||new TextEncoder().encode(backupText).length>MAX_IMPORT_BYTES)
-   throw Error('Backup inválido ou maior que 2 MB.');
-  const valid=validate(backupText);
+  const valid=validate(assertBackupText(backupText));
   valid.revision+=1;
-  storage.setItem(key,JSON.stringify(valid));
+  storage.setItem(key,storagePayload(valid));
   return {action:'restore',revision:valid.revision};
  }
  if(action==='reset'){
@@ -96,7 +94,7 @@ export function showPreviewSaveRecovery({document,storage,key,catalogs,error,val
  reset.addEventListener('click',()=>apply('reset'));
  input.addEventListener('change',async event=>{
   const file=event.target.files?.[0];event.target.value='';if(!file)return;
-  if(file.size>MAX_IMPORT_BYTES)return announce('Backup maior que 2 MB. Nenhum dado foi alterado.');
+  if(file.size>MAX_BACKUP_BYTES)return announce('Backup maior que 2 MB. Nenhum dado foi alterado.');
   try{apply('restore',await file.text())}catch(e){announce('Falha ao ler backup: '+short(e.message))}
  });
  button.focus();
