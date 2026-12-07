@@ -14,15 +14,18 @@ export const RULES=Object.freeze({
  aumentar_encantamento:{stat:'encantamento',base:6,label:'Encantamento'},
  resistencia_fogo:{stat:'resist_fire',base:40,label:'Resistência a Fogo',percent:true},
  resistencia_gelo:{stat:'resist_ice',base:40,label:'Resistência a Gelo',percent:true},
- resistencia_magia:{stat:'resist_arcane',base:40,label:'Resistência à Magia (arcano)',percent:true}
+ resistencia_magia:{stat:'resist_arcane',base:40,label:'Resistência à Magia (arcano)',percent:true},
+ velocidade:{stat:'travel_speed',base:40,label:'Velocidade',percent:true,family:'tonico'},
+ visao_a_distancia:{stat:'field_vision',base:40,label:'Visão a distância',percent:true,family:'tonico'},
+ invisibilidade:{stat:'invisible',base:1,label:'Invisibilidade',binary:true,family:'tonico'}
 });
 const need=(x,m)=>{if(!x)throw Error(m)};
 const MODIFIERS=Symbol('derived temporary modifiers');
 export function modifierPlan(p){
  if(!p?.effects?.some(e=>Object.hasOwn(RULES,e.id)))return null;
- need(POTENCY_PROVENANCES.includes(p.provenance)&&p.family==='pocao'&&p.classification?.kind!=='impuro'&&p.effects.every(e=>Object.hasOwn(RULES,e.id)),'Mistura com modificador ainda indisponível para esta via.');
+ need(POTENCY_PROVENANCES.includes(p.provenance)&&p.classification?.kind!=='impuro'&&p.effects.every(e=>Object.hasOwn(RULES,e.id)&&p.family===(RULES[e.id].family||'pocao')),'Mistura com modificador ainda indisponível para esta via.');
  validatePotency(p);
- return p.effects.map(e=>({id:e.id,stat:RULES[e.id].stat,amount:Math.floor((RULES[e.id].base*marginalPowerEighths(e.origens)+4)/8)}));
+ return p.effects.map(e=>({id:e.id,stat:RULES[e.id].stat,amount:RULES[e.id].binary?1:Math.floor((RULES[e.id].base*marginalPowerEighths(e.origens)+4)/8)}));
 }
 export function modifierSchedules(env){
  const now=clockPosition(env.worlds.clock),rows=[];
@@ -45,7 +48,7 @@ export function modifierSchedules(env){
 }
 export function activeModifiers(env){
  const now=clockPosition(env.worlds.clock);
- return modifierSchedules(env).filter(r=>r.start<=now&&r.end>now&&env.character.survival.alive&&env.character.hp>0).map(r=>({...r,label:RULES[r.id].label,...(RULES[r.id].percent?{percent:true}:{}),remaining:r.end-now,frozen:env.worlds.clock.dimension!=='carcaca'}));
+ return modifierSchedules(env).filter(r=>r.start<=now&&r.end>now&&env.character.survival.alive&&env.character.hp>0).map(r=>({...r,label:RULES[r.id].label,...(RULES[r.id].percent?{percent:true}:{}),...(RULES[r.id].binary?{binary:true}:{}),remaining:r.end-now,frozen:env.worlds.clock.dimension!=='carcaca'}));
 }
 export function beginModifier(env,p){
  const plan=modifierPlan(p);if(!plan)return null;
@@ -57,7 +60,7 @@ export function beginModifier(env,p){
  return {model:MODIFIER_MODEL,start,end:start+MODIFIER_DURATION};
 }
 export function modifierLabel(p){
- try{const plan=modifierPlan(p);return plan?'Modificador provisório: '+plan.map(r=>RULES[r.id].label+' +'+r.amount+(RULES[r.id].percent?'%':'')).join(' · ')+' por 60 min':'';}catch{return '';}
+ try{const plan=modifierPlan(p);return plan?'Modificador provisório: '+plan.map(r=>RULES[r.id].label+(RULES[r.id].binary?'':' +'+r.amount+(RULES[r.id].percent?'%':''))).join(' · ')+' por 60 min':'';}catch{return '';}
 }
 export function setModifierProjection(char,rows,at){
  delete char[MODIFIERS];
