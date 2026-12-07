@@ -64,12 +64,13 @@ export function validateRegistry(registry,list,ledger,c){
    need(row.source!==null&&row.settlement===null&&available.has(id)&&samePreparation(row.source,available.get(id)),'Saldo ou composição do preparado divergente.');
    available.delete(id);
   }else{
-   need(row.status==='settled'&&!available.has(id)&&record(row.settlement)&&['legacy-use','exploration','battle','sale'].includes(row.settlement.domain)&&typeof row.settlement.reference==='string'&&row.settlement.reference.length>0,'Liquidação de preparado divergente.');
+   need(row.status==='settled'&&!available.has(id)&&record(row.settlement)&&['legacy-use','exploration','battle','sale','equipment'].includes(row.settlement.domain)&&typeof row.settlement.reference==='string'&&row.settlement.reference.length>0,'Liquidação de preparado divergente.');
    if(row.settlement.domain==='legacy-use')need(row.source===null&&own(ledger,'prepared-use:'+id),'Recibo legado ausente.');
    else{
     need(row.source!==null,'Origem liquidada ausente.');
     const receipt=ledger[row.settlement.reference];
     if(row.settlement.domain==='exploration')need(row.settlement.reference==='prepared-use:'+id&&receipt?.type==='usePreparation'&&receipt.id===id,'Recibo de uso divergente.');
+    if(row.settlement.domain==='equipment')need(row.settlement.reference==='prepared-use:'+id&&receipt?.type==='applyBalm'&&receipt.id===id&&receipt.balm,'Recibo de bálsamo divergente.');
     if(row.settlement.domain==='sale')need(row.settlement.reference==='prepared-sale:'+id&&receipt?.type==='sellPreparation'&&receipt.item===id,'Recibo de venda divergente.');
     if(row.settlement.domain==='battle')need(row.settlement.reference.startsWith('battle:')&&['victory','escape'].includes(receipt?.type)&&Array.isArray(receipt.preparedSpent)&&receipt.preparedSpent.includes(id),'Recibo de combate divergente.');
    }
