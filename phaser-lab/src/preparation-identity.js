@@ -2,6 +2,7 @@
  * Not a cryptographic seal or server-side anti-cheat. Explicit restore is rollback.
  */
 import {validateHostileReceipts} from './hostile-preparations.js';
+import {validateRectified,RECTIFIED_PROVENANCE} from './alchemy-rectification.js';
 import {validatePotency} from './alchemy-potency.js';
 import {resolveAlchemyPair,validateAdvancedPreparation} from './alchemy.js';
 export const PREPARATION_REGISTRY_SCHEMA=1;
@@ -26,7 +27,8 @@ export function validatePreparationList(list,c){
   seen.add(p.id);serial(p.id);
   need(Array.isArray(p.ingredients)&&p.ingredients.length>=2&&p.ingredients.length<=4&&p.ingredients.every(i=>typeof i==='string')&&new Set(p.ingredients).size===p.ingredients.length&&Array.isArray(p.effects)&&p.effects.length>0&&p.effects.every(e=>record(e)&&typeof e.id==='string')&&new Set(p.effects.map(e=>e.id)).size===p.effects.length,'Composição de preparado inválida.');
   need(['pocao','veneno','tonico','elixir','balsamo','indefinido'].includes(p.family),'Família de preparado inválida.');
-  if(['dg27-preview-v1','dg29-mix-v1'].includes(p.provenance)||p.ingredients.length>2)validateAdvancedPreparation(p,c.curadoria_ingredientes);
+  if(p.provenance===RECTIFIED_PROVENANCE)validateRectified(p,c);
+  else if(['dg27-preview-v1','dg29-mix-v1'].includes(p.provenance)||p.ingredients.length>2)validateAdvancedPreparation(p,c.curadoria_ingredientes);
   else if(['dg28-pair-v1','dg29-pair-v1'].includes(p.provenance)||p.effects.some(e=>e.origens!==undefined)){
    need(p.provenance===undefined||['dg28-pair-v1','dg29-pair-v1'].includes(p.provenance),'Proveniência de preparado inválida.');
    const m=resolveAlchemyPair(c.curadoria_ingredientes,p.ingredients);
@@ -64,12 +66,13 @@ export function validateRegistry(registry,list,ledger,c){
    need(row.source!==null&&row.settlement===null&&available.has(id)&&samePreparation(row.source,available.get(id)),'Saldo ou composição do preparado divergente.');
    available.delete(id);
   }else{
-   need(row.status==='settled'&&!available.has(id)&&record(row.settlement)&&['legacy-use','exploration','battle','sale','equipment','evolution'].includes(row.settlement.domain)&&typeof row.settlement.reference==='string'&&row.settlement.reference.length>0,'Liquidação de preparado divergente.');
+   need(row.status==='settled'&&!available.has(id)&&record(row.settlement)&&['legacy-use','exploration','battle','sale','equipment','evolution','rectification'].includes(row.settlement.domain)&&typeof row.settlement.reference==='string'&&row.settlement.reference.length>0,'Liquidação de preparado divergente.');
    if(row.settlement.domain==='legacy-use')need(row.source===null&&own(ledger,'prepared-use:'+id),'Recibo legado ausente.');
    else{
     need(row.source!==null,'Origem liquidada ausente.');
     const receipt=ledger[row.settlement.reference];
     if(row.settlement.domain==='exploration')need(row.settlement.reference==='prepared-use:'+id&&receipt?.type==='usePreparation'&&receipt.id===id,'Recibo de uso divergente.');
+    if(row.settlement.domain==='rectification')need(row.settlement.reference==='prepared-use:'+id&&receipt?.type==='rectifyPreparation'&&receipt.id===id&&receipt.rectification,'Recibo de Retificação divergente.');
     if(row.settlement.domain==='evolution')need(row.settlement.reference==='prepared-use:'+id&&['applyElixir','embraceVampirism'].includes(receipt?.type)&&receipt.id===id&&receipt.evolution,'Recibo de alteração alquímica divergente.');
     if(row.settlement.domain==='equipment')need(row.settlement.reference==='prepared-use:'+id&&receipt?.type==='applyBalm'&&receipt.id===id&&receipt.balm,'Recibo de bálsamo divergente.');
     if(row.settlement.domain==='sale')need(row.settlement.reference==='prepared-sale:'+id&&receipt?.type==='sellPreparation'&&receipt.item===id,'Recibo de venda divergente.');
