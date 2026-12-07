@@ -8,6 +8,7 @@ import {gearServiceQuote} from './equipment-condition.js';
 import {arcaneOffers} from './enchantments.js';
 import {maxClassicHp,maxClassicMp} from './progress.js';
 import Phaser from 'phaser';
+import {REFORGED} from './reforged-art.js';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
 import {ecologySummary,resourceAction} from './ecology.js';
@@ -17,7 +18,7 @@ import {lightForClock,regionEpochState,worldChronicleSnapshot,historicalNotice} 
 import {XboxPadTracker} from './gamepad.js';
 import {BattleScene} from './battle-scene.js';
 import {SPELLS,defaultProfile} from './combat.js';
-import {buildCatalogs,createProgressBridge,inventoryTotal,purchasePrice,salePrice,craftable,skillLevel,PHASER_KEY,CLASSIC_KEY,validatePhaserBackup} from './progress.js';
+import {buildCatalogs,createProgressBridge,inventoryTotal,purchasePrice,salePrice,craftable,skillLevel,PHASER_KEY,CLASSIC_KEY,validatePhaserBackup,progressStorageKey} from './progress.js';
 import {hubViewModel,applyHubViewModel} from './ui-hub.js';
 import {createInventoryScreen} from './ui-inventory.js';
 import {createWorkshopScreen} from './ui-workshop.js';
@@ -46,9 +47,10 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
 }
 const catalogs=buildCatalogs(data);
 const regionalPilot=new URLSearchParams(location.search).get('difficulty')==='calibrated'?'calibrated':false;
-const activeSaveKey=regionalPilot?PHASER_KEY+'-calibrated-playtest':PHASER_KEY;
+const activeSaveKey=progressStorageKey(regionalPilot,REFORGED);
+if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C50';}
 let bridge;
-try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot})}
+try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot,reforged:REFORGED})}
 catch(error){
  // Recover only the active supported Phaser key, with explicit consent.
  // The Phaser renderer has not started yet.
@@ -821,7 +823,7 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  else scenery.style.backgroundImage='linear-gradient(0deg,#061017ed 1%,#09202d50 60%,#0a1b2433 100%),url("./art/regions/portomonte/visao-carcaca.webp")';
  applyHubViewModel(document,hubViewModel(s,catalogs,bridge.source,bridge.clock));
  $('combatWallet').textContent=`Nível ${s.level} · ${s.gold} moedas · ${s.exp} XP · ${inventoryTotal(s)} itens · sem limite de ações`;
- $('progressSource').textContent=bridge.source==='classic-import'?'Progresso importado do Peren clássico (cópia isolada)':'Progresso Phaser salvo (sem alterar o clássico)';
+ $('progressSource').textContent=bridge.source==='classic-import'?'Progresso importado do Peren clássico (cópia isolada)':REFORGED?'Reforged · save independente da pré-alfa':'Progresso Phaser salvo (sem alterar o clássico)';
  const clock=erisianDate(bridge.clock),bio=survivalSummary(s.survival);
  $('cityMeta').textContent=`${clock.label} · ${city.nome} · PV ${s.hp} · PM ${s.mp}`;
  $('hubDay').textContent=clock.label;
