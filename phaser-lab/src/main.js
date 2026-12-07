@@ -18,6 +18,7 @@ import {provisionalPortrait} from './bestiary-art.js';
 import {expeditionViewModel,battleViewModel,battleOutcomeViewModel,battleReceiptViewModel,fillGauge,actionDetails} from './ui-adventure.js';
 import {M1HF_PREVIEW} from './progress.js';
 import {createDiagnosticLog,buildDiagnosticReport} from './diagnostics.js';
+import {MAX_BACKUP_BYTES,budgetText} from './save-budget.js';
 import {showPreviewSaveRecovery} from './save-recovery.js';
 import {createJournalScreen} from './ui-journal.js';
 import {createGuideScreen} from './ui-guide.js';
@@ -792,6 +793,7 @@ function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  else scenery.style.backgroundImage='linear-gradient(0deg,#061017ed 1%,#09202d50 60%,#0a1b2433 100%),url("./art/regions/portomonte/visao-carcaca.webp")';
  applyHubViewModel(document,hubViewModel(s,catalogs,bridge.source,bridge.clock));
  $('combatWallet').textContent=`Nível ${s.level} · ${s.gold} moedas · ${s.exp} XP · ${inventoryTotal(s)} itens · sem limite de ações`;
+ $('saveBudgetNotice').textContent=budgetText(bridge.saveBudget);
  $('progressSource').textContent=bridge.source==='classic-import'?'Progresso importado do Peren clássico (cópia isolada)':'Progresso Phaser salvo (sem alterar o clássico)';
  const clock=erisianDate(bridge.clock),bio=survivalSummary(s.survival);
  $('cityMeta').textContent=`${clock.label} · ${city.nome} · PV ${s.hp} · PM ${s.mp}`;
@@ -840,12 +842,12 @@ $('endDayBtn').addEventListener('click',()=>{try{
   app.registry.set('combatProfile',bridge.combatProfile());renderHub();updateHud();
  }catch(err){notifyProgressError(err)}});
 $('exportProgress').addEventListener('click',()=>{
- const blob=new Blob([bridge.export()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const blob=new Blob([bridge.exportCompact()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=M1HF_PREVIEW?`peren-m1hf-dia-${bridge.state.day}-backup.json`:`peren-phaser-m1d-dia-${bridge.state.day}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $('importProgress').addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';if(!file)return;
- try{if(file.size>2_000_000)throw Error('Backup excede 2 MB.');bridge.restore(await file.text());resetWorldHistoryNotices();
+ try{if(file.size>MAX_BACKUP_BYTES)throw Error('Backup excede 2 MB.');bridge.restore(await file.text());resetWorldHistoryNotices();
     app.registry.set('combatProfile',bridge.combatProfile());app.registry.set('seed',bridge.read().worlds.activeSeed||'murin-001');
      regionSelect.value=regionFromSeed(app.registry.get('seed')).id;regionHint();
     app.scene.stop('ExplorationScene');app.scene.start('ExplorationScene');renderHub();
@@ -859,7 +861,7 @@ $('deathBackup').addEventListener('click',()=>$('exportProgress').click());
 $('deathImport').addEventListener('change',async event=>{
  const file=event.target.files?.[0];event.target.value='';if(!file)return;
  try{
-  if(file.size>2_000_000)throw Error('Backup excede 2 MB.');
+  if(file.size>MAX_BACKUP_BYTES)throw Error('Backup excede 2 MB.');
   const content=await file.text(),candidate=validatePhaserBackup(content,catalogs);
   if(!candidate.character.survival.alive)throw Error('O backup selecionado também contém Peren morto.');
   bridge.restore(content);
