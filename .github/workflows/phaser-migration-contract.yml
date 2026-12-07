@@ -33,6 +33,12 @@ jobs:
         env:
           PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
         run: bash phaser-lab/scripts/cycle40-integration.sh
+      - name: Verificar equivalência da integração materializada C41
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/prealfa-candidata-c41-20261207'
+        working-directory: .
+        env:
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash phaser-lab/scripts/cycle41-release-gate.sh
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -118,7 +124,7 @@ jobs:
       - name: Empacotar RC1 com suporte offline
         env:
           PEREN_RC1_PACKAGE: '1'
-          PEREN_PLAYTEST_CYCLE: 'C40'
+          PEREN_PLAYTEST_CYCLE: 'C41'
         run: node scripts/prepare-demo.mjs
       - name: Validar recarga offline RC1 em desktop e mobile
         env:
@@ -147,6 +153,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: peren-prealfa-c40-candidate
+          name: peren-prealfa-c41-candidate
           path: phaser-lab/dist/
           retention-days: 14
