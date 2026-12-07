@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ const original=await page.evaluate(()=>({key:window.__perenProgress.key,save:window.__perenProgress.save}));
+ await page.evaluate(({key,save})=>localStorage.setItem(key,JSON.stringify(save)),original);
+ await page.locator('#difficultyPlaytest').click();
+ await page.waitForFunction(()=>window.__perenProgress?.difficulty==='calibrated');
+ const pilot=await page.evaluate(()=>({key:window.__perenProgress.key,save:window.__perenProgress.save}));
+ assert.notEqual(pilot.key,original.key);assert.equal(pilot.save.character.gold,180);
+ await page.locator('#showCraft').click();
+ await page.waitForSelector('#alchemyWorkbench:not([hidden])');
+ await page.locator('#alchemyFreeMode').click();
+ await page.locator('#alchemyA').selectOption('ing-blue-mountain-flower');
+ await page.locator('#alchemyB').selectOption('ing-butterfly-wing');
+ await page.locator('#alchemyBrew').click();
+ await page.waitForFunction(()=>window.__perenProgress.save.revision>0);
+ assert.equal(await page.evaluate(key=>localStorage.getItem(key),original.key),JSON.stringify(original.save));
+ const revision=await page.evaluate(()=>window.__perenProgress.save.revision);
+ await page.reload();await page.waitForFunction(()=>window.__perenProgress?.difficulty==='calibrated');
+ assert.equal(await page.evaluate(()=>window.__perenProgress.save.revision),revision);
+ await page.locator('#difficultyPlaytest').click();
+ await page.waitForFunction(()=>window.__perenProgress?.difficulty==='original');
+ assert.equal(await page.evaluate(()=>window.__perenProgress.key),original.key);
+ assert.equal(await page.evaluate(()=>window.__perenProgress.save.revision),original.save.revision);
+ assert.deepEqual(errors,[]);
+ console.log('C37 playtest calibrated: independent save, brew, reload and return PASS');
+}finally{await browser.close()}
