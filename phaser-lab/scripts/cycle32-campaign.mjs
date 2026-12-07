@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,validatePhaserBackup,maxClassicHp,maxClassicMp,weaponStats} from '../src/progress.js';
+import {REGIONS,buildExpedition,spawnRegionalCreatures} from '../src/regions.js';
+import {clockPosition} from '../src/carcaca-time.js';
+import {activeGear} from '../src/equipment-condition.js';
+import {encounterKey} from '../src/combat.js';
+import {shortestWalk,walkQA,fightQA} from './expedition-risk.mjs';
+import {routeRenewRemaining} from '../src/ecology.js';
+const get=k=>JSON.parse(readFileSync(new URL('../../data/'+k+'.json',import.meta.url)));
+const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(k=>[k,get(k)])));
+const ration='ger-racoes-de-viagem';
+const kits={rust:['eq-adaga-de-ferrugem','eq-peitoral-de-ferrugem'],silver:['eq-adaga-de-prata','eq-peitoral-de-prata'],mithral:['eq-adaga-de-mitral','eq-peitoral-de-mitral']};
+const rows=[];
+for(const region of REGIONS)for(const kit of Object.keys(kits))for(const tactic of ['physical','tactical'])for(let sample=0;sample<4;sample++){
+ const s=newClassicState();[s.equip.weapon,s.equip.armor]=kits[kit];
+ // Comparative fixture only: equipped items gifted, same starting level and purse.
+ let e=stageFromClassic(s,c),start=clockPosition(e.worlds.clock),minHp=1,days=[],stopped=null;
+ const field={tiles:0},battles={won:0,lost:0,fled:0,potions:0,turns:0};
+ const ctx={field,battles,get env(){return e},act(cmd){
+  const before=JSON.stringify(e),t=applyTransaction(e,cmd,c,{verifyBattles:true});assert.equal(JSON.stringify(e),before);
+  if(t.applied)e=t.next;
+  minHp=Math.min(minHp,e.character.hp/maxClassicHp(e.character,c));
+  return t;
+ }};
+ const initialStats=weaponStats(e.character,c);
+ const food=()=>{if(e.character.survival.alive&&e.character.survival.hunger<=65&&e.character.bag[ration])ctx.act({type:'eat'});};
+ const tick=()=>{while(e.character.survival.alive&&routeRenewRemaining(e.worlds.routes?.[region.id],clockPosition(e.worlds.clock))>0){
+  food();if(!e.character.survival.alive)break;const left=routeRenewRemaining(e.worlds.routes?.[region.id],clockPosition(e.worlds.clock));
+  if(left>=480&&e.character.survival.rest<75)ctx.act({type:'sleep',hours:8});else ctx.act({type:'passTime',minutes:Math.min(60,left)});
+ }};
+ for(let day=1;day<=3&&!stopped;day++){
+  const prior=e.worlds.routes?.[region.id],renew=Boolean(prior)&&routeRenewRemaining(prior,clockPosition(e.worlds.clock))===0;
+  ctx.act({type:'selectRegion',regionId:region.id,seed:region.id+'-c32-'+sample+'-'+day,renew});
+  const w=buildExpedition(e.worlds.activeSeed),beasts=spawnRegionalCreatures(w);let pos=w.entry;
+  const before={...battles},pvStart=e.character.hp,pmStart=e.character.mp;
+  for(const b of beasts){
+   if(!e.character.survival.alive){stopped='physiology';break;}
+   if(e.ledger['battle:'+encounterKey(w.seed,b.instanceId)])continue;
+   food();if(!walkQA(ctx,shortestWalk(w,pos,b.spawn))){stopped='path-or-physiology';break;}
+   pos=b.spawn;
+   const result=fightQA(ctx,c,w,b,{tactic,retreat:true});
+   if(result.status!=='won'){stopped=result.status;break;}
+  }
+  if(!stopped&&e.character.survival.alive&&!walkQA(ctx,shortestWalk(w,pos,w.exit)))stopped='return';
+  days.push({day,pvStart,pmStart,pvEnd:e.character.hp,pmEnd:e.character.mp,wins:battles.won-before.won,potions:battles.potions-before.potions,level:e.character.level,weapon:activeGear(e.character,'weapon')?.condition,armor:activeGear(e.character,'armor')?.condition});
+  if(!e.character.survival.alive)stopped='physiology';
+  // Real elapsed recovery only. No free refill or repair between battles.
+  if(day<3&&!stopped){tick();if(!e.character.survival.alive)stopped='physiology';}
+  e=validatePhaserBackup(JSON.stringify(e),c);
+ }
+ rows.push({region:region.id,danger:region.danger,kit,tactic,sample,initialStats,days,stopped,alive:e.character.survival.alive,elapsedMinutes:clockPosition(e.worlds.clock)-start,minHp,finalHp:e.character.hp,finalMp:e.character.mp,finalLevel:e.character.level,gold:e.character.gold,tiles:field.tiles,...battles});
+}
+const summary=[];
+for(const r of REGIONS)for(const kit of Object.keys(kits))for(const tactic of ['physical','tactical']){
+ const a=rows.filter(x=>x.region===r.id&&x.kit===kit&&x.tactic===tactic);
+ summary.push({region:r.id,danger:r.danger,kit,tactic,n:a.length,completed:a.filter(x=>!x.stopped&&x.days.length===3).length,won:a.reduce((n,x)=>n+x.won,0),lost:a.reduce((n,x)=>n+x.lost,0),fled:a.reduce((n,x)=>n+x.fled,0),potions:a.reduce((n,x)=>n+x.potions,0),meanMinHp:Math.round(a.reduce((n,x)=>n+x.minHp,0)/a.length*100),meanLevel:Math.round(a.reduce((n,x)=>n+x.finalLevel,0)/a.length*10)/10});
+}
+assert.equal(rows.length,240);
+const report={scope:'240 independent campaigns of up to three routes; level 1 and starting gold, gifted comparison gear, default three potions and four rations, no replenishment purchases or repair, real route cooldown and sleep, strict battle replay, shortest walk with 2 QA minutes/tile, targets all spawned enemies without simulating pursuit. Retreat at low HP; defeat is rescue, not necessarily death. Same seeds across kits. Not a prediction of human play or evidence of acquisition affordability.',summary,rows};
+mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
+writeFileSync(new URL('../qa/cycle32-campaign.json',import.meta.url),JSON.stringify(report,null,2));
+console.log(JSON.stringify({campaigns:rows.length,summary}));
