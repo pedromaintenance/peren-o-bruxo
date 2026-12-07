@@ -3,6 +3,7 @@
  * Modo livre não mostra os efeitos ocultos antes da experiência.
  * Efeitos permanentes e aplicação em itens dependem de regras futuras.
  */
+import {regenerationLabel} from './alchemy-regeneration.js';
 import {potencyLabel} from './alchemy-potency.js';
 import {ALCHEMY_FAMILIES,effectDirectory,ingredientOptions,nextStudyEffect} from './alchemy.js';
 const txt=v=>String(v??'');
@@ -98,7 +99,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       const card=node(doc,'div','alchemy-created-row');
       card.append(node(doc,'strong','',(p.classification?.name?p.classification.name+' · ':'')+p.effects.map(e=>e.nome).join(' · ')),
         node(doc,'small','',p.ingredients.map(id=>data.itens[id]?.nome||id).join(' + ')));
-      const potency=potencyLabel(p);if(potency)card.append(node(doc,'small','',potency));
+      const potency=potencyLabel(p)||regenerationLabel(p);if(potency)card.append(node(doc,'small','',potency));
       box.append(card);
     }
     set(doc,'alchemyFailureCount',s.alchemy?.failed||0);
