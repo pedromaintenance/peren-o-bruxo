@@ -11,7 +11,10 @@ export const RULES=Object.freeze({
  aumentar_saude:{stat:'maxHp',base:20,label:'Saúde máxima'},
  aumentar_magia:{stat:'maxMp',base:12,label:'Magia máxima'},
  aumentar_ferraria:{stat:'forja',base:6,label:'Ferraria'},
- aumentar_encantamento:{stat:'encantamento',base:6,label:'Encantamento'}
+ aumentar_encantamento:{stat:'encantamento',base:6,label:'Encantamento'},
+ resistencia_fogo:{stat:'resist_fire',base:40,label:'Resistência a Fogo',percent:true},
+ resistencia_gelo:{stat:'resist_ice',base:40,label:'Resistência a Gelo',percent:true},
+ resistencia_magia:{stat:'resist_arcane',base:40,label:'Resistência à Magia (arcano)',percent:true}
 });
 const need=(x,m)=>{if(!x)throw Error(m)};
 const MODIFIERS=Symbol('derived temporary modifiers');
@@ -42,7 +45,7 @@ export function modifierSchedules(env){
 }
 export function activeModifiers(env){
  const now=clockPosition(env.worlds.clock);
- return modifierSchedules(env).filter(r=>r.start<=now&&r.end>now&&env.character.survival.alive&&env.character.hp>0).map(r=>({...r,label:RULES[r.id].label,remaining:r.end-now,frozen:env.worlds.clock.dimension!=='carcaca'}));
+ return modifierSchedules(env).filter(r=>r.start<=now&&r.end>now&&env.character.survival.alive&&env.character.hp>0).map(r=>({...r,label:RULES[r.id].label,...(RULES[r.id].percent?{percent:true}:{}),remaining:r.end-now,frozen:env.worlds.clock.dimension!=='carcaca'}));
 }
 export function beginModifier(env,p){
  const plan=modifierPlan(p);if(!plan)return null;
@@ -54,7 +57,7 @@ export function beginModifier(env,p){
  return {model:MODIFIER_MODEL,start,end:start+MODIFIER_DURATION};
 }
 export function modifierLabel(p){
- try{const plan=modifierPlan(p);return plan?'Modificador provisório: '+plan.map(r=>RULES[r.id].label+' +'+r.amount).join(' · ')+' por 60 min':'';}catch{return '';}
+ try{const plan=modifierPlan(p);return plan?'Modificador provisório: '+plan.map(r=>RULES[r.id].label+' +'+r.amount+(RULES[r.id].percent?'%':'')).join(' · ')+' por 60 min':'';}catch{return '';}
 }
 export function setModifierProjection(char,rows,at){
  delete char[MODIFIERS];
