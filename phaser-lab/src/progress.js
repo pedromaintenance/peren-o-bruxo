@@ -9,6 +9,7 @@ import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use
 import {mobilityProjection} from './exploration-mobility.js';
 import {copyResistances} from './typed-damage.js';
 import {initializeArmor,validateArmor,balmTarget,beginBalm,moveArmor,reconcileArmorStock,armorView,projectArmor,armorBonus,clearArmorProjection} from './armor-treatments.js';
+import {WAREHOUSE_MINUTES,warehouseBalances,previewWarehouse,warehouseReplay,warehouseView,loadReport} from './material-logistics.js';
 import {RECTIFICATION_MODEL,RECTIFIED_PROVENANCE,RECTIFICATION_MINUTES,previewRectification,validateRectificationHistory} from './alchemy-rectification.js';
 import {beginEvolution,previewEvolution,evolutionRecords,permanentRows,vampireState} from './alchemy-evolution.js';
 import {beginModifier,modifierSchedules,activeModifiers,modifierBonus,projectedCharacter,setModifierProjection,clearModifierProjection} from './alchemy-modifiers.js';
@@ -160,7 +161,7 @@ function checkEnvelope(raw,c){
  if(raw.preparationRegistry!==undefined)out.preparationRegistry=jsonCopy(validateRegistry(raw.preparationRegistry,out.character.alchemy.preparations,out.ledger,c));
  else initializeRegistry(out.character.alchemy.preparations,out.ledger);
  if(raw.armorRegistry!==undefined)out.armorRegistry=jsonCopy(raw.armorRegistry);
- regenerationSchedules(out);modifierSchedules(out);validateArmor(out,c);evolutionRecords(out);validateRectificationHistory(out,c);
+ regenerationSchedules(out);modifierSchedules(out);validateArmor(out,c);evolutionRecords(out);validateRectificationHistory(out,c);warehouseBalances(out,c);
  return out;
 }
 export function toCombatProfile(env,c){const s=projectArmor(projectedCharacter(env),env),stats=weaponStats(s,c),claims={};
@@ -174,7 +175,7 @@ export function toCombatProfile(env,c){const s=projectArmor(projectedCharacter(e
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,applyBalm:2,applyElixir:2,embraceVampirism:2,rectifyPreparation:RECTIFICATION_MINUTES,studyIngredient:90,brewPair:50,brewMix:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,applyBalm:2,applyElixir:2,embraceVampirism:2,rectifyPreparation:RECTIFICATION_MINUTES,depositMaterial:WAREHOUSE_MINUTES,withdrawMaterial:WAREHOUSE_MINUTES,studyIngredient:90,brewPair:50,brewMix:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -254,6 +255,11 @@ export function applyTransaction(env,command,c){
  const old=checkEnvelope(env,c),s=projectArmor(projectedCharacter(old),old);
  const type=command?.type;
  let key=null;
+ const warehouseAction=['depositMaterial','withdrawMaterial'].includes(type);
+ if(warehouseAction){
+  if(typeof command.txId!=='string'||!/^warehouse:(0|[1-9]\d*):[1-9]\d*$/.test(command.txId))throw Error('Identidade de transferência inválida.');
+  key=command.txId;
+ }
  if(type==='collect')key=ledgerKey('collect',command.seed,command.nodeId);
  if(['usePreparation','applyBalm','applyElixir','embraceVampirism','rectifyPreparation'].includes(type)){
   if(typeof command.id!=='string'||!/^preparo-[a-zA-Z0-9_-]{1,70}$/.test(command.id))
@@ -262,6 +268,7 @@ export function applyTransaction(env,command,c){
  }
  if(type==='victory'||type==='escape')key=command.battle?.key?'battle:'+String(command.battle.key):null;
  if(key&&old.ledger[key]){
+  if(warehouseAction)warehouseReplay(old.ledger[key],command);
   if(type==='rectifyPreparation'&&(old.ledger[key].type!==type||old.ledger[key].rectification?.preserve!==command.preserve||old.ledger[key].rectification?.remove!==command.remove||command.context!=='exploration'||command.confirmed!==true))throw Error('Identidade de Retificação divergente.');
   if(type==='applyBalm'&&(old.ledger[key].type!==type||old.ledger[key].balm?.target!==command.target))throw Error('Identidade de aplicação divergente.');
   if(['applyElixir','embraceVampirism'].includes(type)&&(old.ledger[key].type!==type||command.target!=='peren'||command.confirmed!==true||command.context!=='exploration'))throw Error('Identidade de alteração divergente.');
@@ -311,6 +318,13 @@ export function applyTransaction(env,command,c){
   if(remaining>had)throw Error('Poções divergentes.');
   if(remaining===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=remaining;
   result={type,status:b.status,key:b.key||null};record(char,b.status==='fled'?'Escapou de uma batalha.':'Foi resgatado após uma derrota.');
+ }else if(warehouseAction){
+  if(command.context!=='city'||command.city!==char.city)throw Error('Transfira materiais no armazém da cidade atual.');
+  const q=previewWarehouse(old,c,type,command.item,command.quantity);
+  if(q.txId!==command.txId)throw Error('Transferência desatualizada.');
+  add(char,q.item,type==='depositMaterial'?-q.quantity:q.quantity,c);
+  result={type,item:q.item,quantity:q.quantity,warehouse:q.warehouse};
+  record(char,(type==='depositMaterial'?'Depositou ':'Retirou ')+q.quantity+'× '+c.itensById[q.item].nome+' no armazém de '+c.cidadesById[q.city].nome+'.');
  }else if(type==='rectifyPreparation'){
   if(command.context!=='exploration'||command.confirmed!==true)throw Error('Confirmação explícita de Retificação requerida.');
   const q=previewRectification(old,c,skillLevel(s.skills.alquimia),command.id,command.preserve,command.remove);
@@ -536,7 +550,7 @@ export function applyTransaction(env,command,c){
  const former=vampireState(old),current=vampireState(next);
  for(const t of current.transitions.slice(former.transitions.length))record(char,t.stage===3?'A transformação vampírica de Peren atingiu o estágio terminal (experimental).':'Transformação vampírica: estágio '+t.stage+' (experimental).');
  clearModifierProjection(char);clearArmorProjection(char);
- next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:result.item||''}].slice(-80);
+ next.revision++;warehouseBalances(next,c);next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:result.item||''}].slice(-80);
  return {next,result,applied:true};
 }
 /** Storage adapter. Commit verifies latest revision and atomically writes first. */
@@ -557,7 +571,7 @@ export function createProgressBridge(storage,c){
  function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
   storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
-  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectArmor(projectedCharacter(env),env)},get balmTarget(){return balmTarget(env)},get armorTreatments(){return armorView(env)},previewRectification:(id,preserve,remove)=>previewRectification(env,c,skillLevel(env.character.skills.alquimia),id,preserve,remove),previewEvolution:(id,kind)=>previewEvolution(env,id,kind),get evolution(){return evolutionRecords(env)},get vampire(){return vampireState(env)},get mobility(){return mobility()},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectArmor(projectedCharacter(env),env)},get warehouse(){return warehouseView(env,c)},get load(){return loadReport(env.character,c)},previewWarehouse:(type,item,quantity)=>previewWarehouse(env,c,type,item,quantity),get balmTarget(){return balmTarget(env)},get armorTreatments(){return armorView(env)},previewRectification:(id,preserve,remove)=>previewRectification(env,c,skillLevel(env.character.skills.alquimia),id,preserve,remove),previewEvolution:(id,kind)=>previewEvolution(env,id,kind),get evolution(){return evolutionRecords(env)},get vampire(){return vampireState(env)},get mobility(){return mobility()},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
