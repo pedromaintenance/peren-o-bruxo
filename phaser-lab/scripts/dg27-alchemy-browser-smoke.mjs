@@ -6,7 +6,7 @@ import {buildCatalogs,newClassicState,stageFromClassic,PHASER_KEY} from '../src/
 import {resolveAlchemyMix} from '../src/alchemy.js';
 const read=n=>JSON.parse(readFileSync(new URL('../../data/'+n+'.json',import.meta.url)));
 const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(n=>[n,read(n)])));
-const trio=['ing-felsaad-tern-feathers','ing-imp-stool','ing-butterfly-wing'],quartet=['ing-blisterwort','ing-canis-root','ing-daedra-heart','ing-dragon-s-tongue'];
+const trio=['ing-blue-mountain-flower','ing-imp-stool','ing-butterfly-wing'],quartet=['ing-blisterwort','ing-canis-root','ing-daedra-heart','ing-dragon-s-tongue'];
 const raw=newClassicState();raw.hp=50;for(const id of [...trio,...quartet])raw.bag[id]=3;
 const initial=stageFromClassic(raw,c),url=process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -32,6 +32,7 @@ try{
   for(const slot of slots)assert.equal(await page.locator(slot).inputValue(),'');
  }
  assert.match(await page.locator('#alchemyLastResult').textContent(),/Impuro/);
+ assert.match(await page.locator('#alchemyCreated').textContent(),/Potência provisória: \+30 PV/);
  const previous=await saved();
  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__perenProgress?.save);
  assert.deepEqual((await saved()).character.alchemy.preparations,previous.character.alchemy.preparations);
