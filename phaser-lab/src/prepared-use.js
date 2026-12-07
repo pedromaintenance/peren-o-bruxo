@@ -4,10 +4,11 @@
  * Somente restaurar_saude e restaurar_magia têm execução provisória.
  * Nenhum efeito de um lote pode ser descartado silenciosamente.
  */
+import {RESTORATION_BASE,restorationAmount,validatePotency} from './alchemy-potency.js';
 import {samePreparation} from './preparation-identity.js';
 export const PREALPHA_RESTORATION=Object.freeze({
- restaurar_saude:{field:'playerHp',maximum:'playerMaxHp',amount:24},
- restaurar_magia:{field:'playerMp',maximum:'playerMaxMp',amount:12}
+ restaurar_saude:{field:'playerHp',maximum:'playerMaxHp',amount:RESTORATION_BASE.restaurar_saude},
+ restaurar_magia:{field:'playerMp',maximum:'playerMaxMp',amount:RESTORATION_BASE.restaurar_magia}
 });
 export function inspectBattlePreparation(prep){
  if(prep?.classification?.kind==='impuro')return {ok:false,error:'Preparado Impuro: aplicação ainda não definida.'};
@@ -18,8 +19,9 @@ export function inspectBattlePreparation(prep){
  const ids=prep.effects.map(effect=>effect?.id);
  if(ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length)
   return {ok:false,error:'Preparado com propriedades inválidas ou repetidas.'};
- if(ids.some(id=>!(id in PREALPHA_RESTORATION)))
+ if(ids.some(id=>!Object.hasOwn(PREALPHA_RESTORATION,id)))
   return {ok:false,error:'Uma ou mais propriedades ainda não têm aplicação mecânica definida.'};
+ try{validatePotency(prep);}catch{return {ok:false,error:'Potência de preparado divergente.'};}
  return {ok:true,ids};
 }
 export function applyBattlePreparation(state,id){
@@ -33,8 +35,9 @@ export function applyBattlePreparation(state,id){
  const changes=[];
  for(const effectId of checked.ids){
   const rule=PREALPHA_RESTORATION[effectId],before=next[rule.field];
-  next[rule.field]=Math.min(next[rule.maximum],before+rule.amount);
-  changes.push({effectId,before,after:next[rule.field],amountQa:rule.amount});
+  const amount=restorationAmount(prepared,effectId);
+  next[rule.field]=Math.min(next[rule.maximum],before+amount);
+  changes.push({effectId,before,after:next[rule.field],amountQa:amount});
  }
  return {state:next,changes};
 }
