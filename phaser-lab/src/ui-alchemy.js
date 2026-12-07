@@ -16,13 +16,13 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   const data=catalogs.curadoria_ingredientes;
   if(!data?.itens)throw Error('A bancada alquímica exige a curadoria canônica.');
   const ids=['alchemySidebar','alchemyWorkbench','alchemyResult','alchemyFamilies','alchemyEffectList',
-    'alchemyKnownMode','alchemyFreeMode','alchemyA','alchemyB','alchemyStudy','alchemyBrew',
+    'alchemyKnownMode','alchemyFreeMode','alchemyA','alchemyB','alchemyC','alchemyD','alchemyStudy','alchemyBrew',
     'alchemyFeedback','alchemyCreated','alchemyLegacy','alchemyReturn'];
   const elements=Object.fromEntries(ids.map(id=>[id,doc.getElementById(id)]));
   if(ids.some(id=>!elements[id]))throw Error('Estrutura alquímica incompleta.');
   // Sem efeitos descobertos, começar no modo livre para evitar uma bancada vazia.
   const initialKnowledge=Object.values(bridge.state.alchemy?.known||{}).some(v=>Array.isArray(v)&&v.length);
-  let family='pocao',effectId=null,mode=initialKnowledge?'known':'free',idA='',idB='',lastResult=null,busy=false;
+  let family='pocao',effectId=null,mode=initialKnowledge?'known':'free',idA='',idB='',idC='',idD='',lastResult=null,busy=false;
   let visible=false,legacyMode=false;
   const isVisible=()=>visible;
   const isDynamic=()=>visible&&!legacyMode;
@@ -38,12 +38,14 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   function syncSelectors(options){
     // Selectors are created exclusively from owned materials; the UI never
     // leaks undiscovered effect properties in its labels or markup.
-    const [a,b]=[elements.alchemyA,elements.alchemyB];
+    const [a,b,c,d]=[elements.alchemyA,elements.alchemyB,elements.alchemyC,elements.alchemyD];
     const allowed=new Set(options.map(o=>o.id));
     if(!allowed.has(idA))idA='';
     if(!allowed.has(idB)||idB===idA)idB='';
-    for(const [select,selected] of [[a,idA],[b,idB]]){
-      select.replaceChildren(node(doc,'option','','Selecione um ingrediente'));
+    if(!allowed.has(idC)||[idA,idB].includes(idC))idC='';
+    if(!allowed.has(idD)||[idA,idB,idC].includes(idD))idD='';
+    for(const [select,selected] of [[a,idA],[b,idB],[c,idC],[d,idD]]){
+      select.replaceChildren(node(doc,'option','',select===c||select===d?'Opcional':'Selecione um ingrediente'));
       select.firstChild.value='';
       for(const o of options){
         const op=node(doc,'option','',o.name+' · ×'+o.count);
@@ -60,7 +62,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       b.setAttribute('aria-pressed',String(family===f.id));
       b.classList.toggle('is-active',family===f.id);
       b.append(node(doc,'small','',f.effects.length+' efeitos descobertos'));
-      b.addEventListener('click',()=>{family=f.id;effectId=null;idA='';idB='';mode='known';render()});
+      b.addEventListener('click',()=>{family=f.id;effectId=null;idA='';idB='';idC='';idD='';mode='known';render()});
       elements.alchemyFamilies.append(b);
     }
     const current=directory.find(f=>f.id===family);
@@ -93,7 +95,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     if(!rows.length)box.append(node(doc,'p','alchemy-muted','Nenhuma mistura produzida nesta jornada.'));
     for(const p of rows){
       const card=node(doc,'div','alchemy-created-row');
-      card.append(node(doc,'strong','',p.effects.map(e=>e.nome).join(' · ')),
+      card.append(node(doc,'strong','',(p.classification?.name?p.classification.name+' · ':'')+p.effects.map(e=>e.nome).join(' · ')),
         node(doc,'small','',p.ingredients.map(id=>data.itens[id]?.nome||id).join(' + ')));
       box.append(card);
     }
@@ -113,11 +115,12 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     elements.alchemyFreeMode.classList.toggle('is-active',!modeKnown);
     set(doc,'alchemyTarget',modeKnown?selected?.name||'Escolha um efeito descoberto':'Experiência sem receita conhecida');
     set(doc,'alchemyModeDescription',modeKnown?
-      'Escolha duas fontes conhecidas deste efeito. As outras propriedades compartilhadas também surgirão.':
-      'Combine quaisquer dois ingredientes. Os efeitos permanecem ocultos até a tentativa.');
+      'Escolha de duas a quatro fontes conhecidas deste efeito. Cada propriedade exige duas fontes distintas.':
+      'Combine de dois a quatro ingredientes distintos. Os efeitos permanecem ocultos até a tentativa.');
     const options=choices();
     syncSelectors(options);
-    const enabled=s.survival?.alive!==false&&!busy&&Boolean(idA&&idB&&idA!==idB);
+    const selectedIds=[idA,idB,idC,idD].filter(Boolean);
+    const enabled=s.survival?.alive!==false&&!busy&&s.alchemy.preparations.length<400&&Boolean(idA&&idB&&idA!==idB)&&new Set(selectedIds).size===selectedIds.length;
     elements.alchemyBrew.disabled=!enabled;
     elements.alchemyBrew.textContent=busy?'Preparando...':modeKnown?'⚗ Produzir preparação':'✧ Experimentar mistura';
     const studyIngredient=idA&&data.itens[idA];
@@ -128,9 +131,9 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     set(doc,'alchemyActions','Sem limite de ações · o tempo avança a cada experiência');
     paintPreparations();
     if(lastResult){
-      if(lastResult.type==='brewPair'&&lastResult.valid)
-        set(doc,'alchemyLastResult','Resultado: '+lastResult.preparation.effects.map(e=>e.nome).join(' · '));
-      else if(lastResult.type==='brewPair')
+      if(['brewPair','brewMix'].includes(lastResult.type)&&lastResult.valid)
+        set(doc,'alchemyLastResult','Resultado: '+(lastResult.preparation.classification?.name?lastResult.preparation.classification.name+' · ':'')+lastResult.preparation.effects.map(e=>e.nome).join(' · '));
+      else if(['brewPair','brewMix'].includes(lastResult.type))
         set(doc,'alchemyLastResult','Mistura fracassada: nenhum efeito coincidente.');
       else if(lastResult.type==='studyIngredient')
         set(doc,'alchemyLastResult','Estudo: '+lastResult.effect.nome+' descoberto.');
@@ -161,7 +164,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       lastResult=tx.result;
       idA='';idB='';
       feedback(tx.result.valid===false?
-        'Experimento fracassou. Ingredientes e ação consumidos; nenhuma propriedade ativada.':
+        'Experimento fracassou. Ingredientes e tempo consumidos; nenhuma propriedade ativada.':
         command.type==='studyIngredient'?'Estudo concluído: '+tx.result.effect.nome+'.':
         'Preparação registrada. Os efeitos compartilhados foram descobertos.','success');
       onChange(tx);render();
@@ -179,10 +182,14 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   elements.alchemyB.addEventListener('change',()=>{
     idB=elements.alchemyB.value;render();
   });
+  elements.alchemyC.addEventListener('change',()=>{idC=elements.alchemyC.value;render();});
+  elements.alchemyD.addEventListener('change',()=>{idD=elements.alchemyD.value;render();});
   elements.alchemyKnownMode.addEventListener('click',()=>{mode='known';idA='';idB='';render();});
   elements.alchemyFreeMode.addEventListener('click',()=>{mode='free';idA='';idB='';render();});
   elements.alchemyStudy.addEventListener('click',()=>{if(idA)execute({type:'studyIngredient',id:idA})});
-  elements.alchemyBrew.addEventListener('click',()=>{if(idA&&idB&&idA!==idB)
-    execute({type:'brewPair',ingredients:[idA,idB],focusEffect:mode==='known'?effectId:null})});
+  elements.alchemyBrew.addEventListener('click',()=>{if(idA&&idB&&idA!==idB){
+    const ingredients=[idA,idB,idC,idD].filter(Boolean);
+    execute({type:ingredients.length>2?'brewMix':'brewPair',ingredients,focusEffect:mode==='known'?effectId:null});
+  }});
   return {show,render,isVisible,isDynamic};
 }
