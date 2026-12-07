@@ -44,7 +44,7 @@ try{
  assert.ok(changed.length>0&&changed.every(x=>x.startsWith('prealfa/')));
  git(site,'-c','user.name=Peren QA','-c','user.email=qa@example.invalid','commit','-m','C42 local deployment rehearsal');
  const deploy=git(site,'rev-parse','HEAD');
- assert.equal(git(site,'diff','--name-only',main,deploy,'--','.',' :(exclude)prealfa'),''); 
+ assert.ok(git(site,'diff','--name-only',main,deploy).split('\n').filter(Boolean).every(x=>x.startsWith('prealfa/'))); 
  report.steps.isolatedPublish=true;report.changedFiles=changed.length;report.packageFiles=fileCount(join(site,'prealfa'));report.stagedCommit=deploy;
  assert.equal(await version(),'source_commit='+candidate);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
