@@ -1,0 +1,34 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildCatalogs,newClassicState,stageFromClassic,PHASER_KEY} from '../src/progress.js';
+const read=n=>JSON.parse(readFileSync(new URL('../../data/'+n+'.json',import.meta.url)));
+const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(n=>[n,read(n)])));
+const raw=newClassicState(),id='mat-ferro-bruto';raw.bag[id]=5;
+const initial=stageFromClassic(raw,c);
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));},{key:PHASER_KEY,save:initial});
+ await page.goto(process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ const saved=()=>page.evaluate(()=>window.__perenProgress.save);
+ await page.locator('#openBagHub').click();await page.waitForSelector('#inventoryUI:not([hidden])');
+ await page.waitForSelector('#invWarehouse:not([hidden])');
+ assert.match(await page.locator('#invLoad').textContent(),/sem peso/);
+ await page.locator('#invGrid [data-item-id="'+id+'"]').click();
+ await page.locator('#invTransferQty').fill('2');await page.locator('#invDeposit').click();
+ await page.waitForFunction(id=>window.__perenProgress.save.character.bag[id]===3,id);
+ assert.match(await page.locator('#invStoredMaterial').textContent(),/×2/);
+ const deposited=await saved();
+ await page.locator('#invClose').click();await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ assert.deepEqual((await saved()).ledger,deposited.ledger);
+ await page.locator('#openBagHub').click();await page.waitForSelector('#invWarehouse:not([hidden])');
+ await page.locator('#invStoredMaterial').selectOption(id);await page.locator('#invTransferQty').fill('2');
+ await page.locator('#invWithdraw').click();await page.waitForFunction(id=>window.__perenProgress.save.character.bag[id]===5,id);
+ assert.equal(await page.locator('#invStoredMaterial option').count(),1);
+ await page.locator('#invClose').click();await page.locator('#goForest').click();await page.waitForSelector('#controls:not([hidden])');
+ assert.equal(await page.locator('#invWarehouse').isVisible(),false);
+ assert.deepEqual(errors,[]);console.log('DG38 browser: weight report, deposit, reload, withdrawal and city gate PASS');
+}finally{await browser.close();}
