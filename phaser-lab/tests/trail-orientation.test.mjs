@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {buildExpedition} from '../src/regions.js';
 import {buildForest,TILE} from '../src/world.js';
 import {trailOrientation} from '../src/trail-orientation.js';
 const center=p=>({x:(p.x+.5)*TILE,y:(p.y+.5)*TILE});
 test('M1h-F.10 reconhece marcos reais e retorno na mesma distancia do jogo',()=>{
  for(const seed of ['murin-001','rota-leste','murin-ponte']){
-  const w=buildForest(seed),p=center(w.entry),bridge=center(w.bridge),exit=center(w.exit);
+  const w=buildExpedition(seed),p=center(w.entry),bridge=center(w.bridge),exit=center(w.exit);
+  assert.equal(w.regionId,'murin');
   assert.equal(trailOrientation(w,p.x,p.y).phase,'west');
   assert.equal(trailOrientation(w,bridge.x,bridge.y).phase,'bridge');
   assert.equal(trailOrientation(w,exit.x,exit.y).phase,'exit');
