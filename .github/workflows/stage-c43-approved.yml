@@ -1,0 +1,66 @@
+name: Preparar publicação C43 aprovada
+on:
+  push:
+    branches: [release/prepare-c43-20261207]
+    paths: ['.github/workflows/stage-c43-approved.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: stage-peren-c43
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release/staged-c43-20261207
+          fetch-depth: 0
+      - name: Conferir origem e artefato aprovado, sem recompilar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 220a042577d5a5f0130f9a2857dc44e3db8d5477
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)"
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/47762298471 --jq .conclusion)" = success
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16034846554 --jq .workflow_run.head_sha)" = 9dcac3c512e5365ada144f3a372571e94d1b9bd2
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/16034846554/zip > /tmp/peren-c43.zip
+          echo 'b79940d3314b7f54a46d03b447c7db4052ba2da83d2246206b2e4b3a10b5a2af  /tmp/peren-c43.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, hashlib, json, pathlib, shutil
+          z=zipfile.ZipFile('/tmp/peren-c43.zip')
+          names=[i.filename for i in z.infolist() if not i.is_dir()]
+          assert len(names)==len(set(names))==123
+          assert all(not pathlib.PurePosixPath(n).is_absolute() and '..' not in pathlib.PurePosixPath(n).parts and chr(92) not in n for n in names)
+          raw=z.read('RELEASE-MANIFEST.json')
+          assert hashlib.sha256(raw).hexdigest()=='0cd93b6f7f0657268d8c6ef920a96a2a5ed965b5512514f6f86c3110c20fdb8f'
+          m=json.loads(raw)
+          assert m['sourceCommit']=='9dcac3c512e5365ada144f3a372571e94d1b9bd2'
+          assert set(names)=={f['path'] for f in m['files']}|{'RELEASE-MANIFEST.json'}
+          for f in m['files']:
+              b=z.read(f['path'])
+              assert len(b)==f['bytes'] and hashlib.sha256(b).hexdigest()==f['sha256'],f['path']
+          assert z.read('VERSION.txt').decode().strip()=='source_commit='+m['sourceCommit']
+          assert '.nojekyll' in names
+          target=pathlib.Path('prealfa')
+          shutil.rmtree(target)
+          target.mkdir()
+          for n in names:
+              p=target/n
+              p.parent.mkdir(parents=True,exist_ok=True)
+              p.write_bytes(z.read(n))
+          print('C43: 123 arquivos extraídos do ZIP aprovado; 122 hashes conferidos.')
+          PY
+      - name: Materializar apenas a distribuição na branch de staging
+        run: |
+          set -euo pipefail
+          git add -f -A -- prealfa
+          git diff --cached --name-only | python3 -c 'import sys; p=sys.stdin.read().splitlines(); assert p and all(x.startswith("prealfa/") for x in p); print(len(p),"arquivos alterados exclusivamente em prealfa/")'
+          git -c user.name='Peren release' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'deploy(prealfa): C43 artefato aprovado CI 120'
+          git push origin HEAD:release/staged-c43-20261207
+          git rev-parse HEAD
+          echo 'Staging concluído; main não foi modificada.'
