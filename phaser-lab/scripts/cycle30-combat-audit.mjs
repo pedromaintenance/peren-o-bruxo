@@ -52,9 +52,10 @@ trade.sort((a,b)=>b.margin-a.margin);
 const probe=stageFromClassic(newClassicState(),c);
 let arbitraryBattleReceipt;
 try{
- const tx=applyTransaction(probe,{type:'victory',battle:{key:'c30-unrelated::fabricated',enemyId:'mob-ettercap',status:'won',playerHp:probe.character.hp,playerMp:probe.character.mp,potions:probe.character.bag['ger-pocao-restauradora']}},c);
+ const tx=applyTransaction(probe,{type:'victory',battle:{key:'c30-unrelated::fabricated',enemyId:'mob-ettercap',status:'won',playerHp:probe.character.hp,playerMp:probe.character.mp,potions:probe.character.bag['ger-pocao-restauradora']},actions:['attack']},c,{verifyBattles:true});
  arbitraryBattleReceipt={accepted:tx.applied,gold:tx.result.gold};
 }catch(e){arbitraryBattleReceipt={accepted:false,reason:e.message};}
 const report={scope:'Independent full-health encounters, starting gear and learned spells retained, synthetic combat XP corresponding to level. Eight deterministic RNG streams per enemy. Not campaign survival, no field preparation or equipment progression. Trade is nominal unit quote excluding travel, demand, finite stock and skill changes. Arbitrary receipt probe is a local client trust-boundary diagnostic, not a server exploit.',summaries,rows,trade,arbitraryBattleReceipt};
-mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});writeFileSync(new URL('../qa/cycle30-combat-trade.json',import.meta.url),JSON.stringify(report,null,2));
+mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});writeFileSync(new URL('../qa/cycle31-combat-trade.json',import.meta.url),JSON.stringify(report,null,2));
+assert.equal(arbitraryBattleReceipt.accepted,false,'Strict live receipt accepted an arbitrary battle');
 console.log(JSON.stringify({encounters:rows.length,initial:summaries.filter(x=>x.level===1),advanced:summaries.filter(x=>x.level===20),profitableTradeQuotes:trade.length,topTrades:trade.slice(0,12),arbitraryBattleReceipt}));
