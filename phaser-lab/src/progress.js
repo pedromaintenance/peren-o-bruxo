@@ -1,4 +1,4 @@
-import {normalizeProfessional,acceptProfessional,professionalStatus,professionalProgress,professionalReward,closeProfessional} from './professional-orders.js';
+import {normalizeProfessional,acceptProfessional,professionalStatus,professionalProgress,professionalReward,closeProfessional,consumeProfessionalUnits} from './professional-orders.js';
 import {researchQuote,researchKey} from './research.js';
 import {dungeonForSeed,dungeonForRegion,dungeonStatus,dungeonCollection} from './dungeons.js';
 import {relicSpec,cursed,currentRelic,relicProfile,settleRelic,advanceRelics,craftRestriction,curseQuote,normalizeRelicFinds,relicDiscovery} from './relics.js';
@@ -216,6 +216,7 @@ export function actionMinutes(type,command={}){
 }
 function add(s,id,amount,c){if(!c.itensById[id]||!Number.isSafeInteger(amount)||amount===0)throw Error('Item inválido.');
  const v=(s.bag[id]||0)+amount;if(v<0||v>MAX_COUNT)throw Error('Quantidade indisponível.');
+ if(amount<0)consumeProfessionalUnits(s,id,-amount);
  if(v===0)delete s.bag[id];else s.bag[id]=v;
 }
 function levelUp(s,c,experience){
@@ -471,6 +472,9 @@ export function applyTransaction(env,command,c){
    const reward=professionalReward(q,prep,c);if(char.gold+reward>MAX_GOLD)throw Error('Limite de ouro excedido.');
    if(q.kind==='craft'){
     add(char,q.itemId,-1,c);char.gear.instances=char.gear.instances.filter(x=>x.id!==q.gearId);
+   }else if(q.recipeId){
+    add(char,q.itemId,-q.quantity,c);
+    if(q.gear){const delivered=new Set(q.gearIds);char.gear.instances=char.gear.instances.filter(x=>!delivered.has(x.id));}
    }else if(q.kind==='alchemy')char.alchemy.preparations=char.alchemy.preparations.filter(x=>x.id!==prep.id);
    else if(q.kind==='gather')add(char,q.itemId,-q.quantity,c);
    else for(const [id,n] of Object.entries(q.materials||{}))add(char,id,-n,c);

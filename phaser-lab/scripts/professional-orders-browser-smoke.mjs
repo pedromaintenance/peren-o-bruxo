@@ -17,4 +17,21 @@ try{
  await page.waitForFunction(()=>!window.__perenProgress.save.character.professional.active);
  assert.equal(await page.locator('[data-urban-service^="portomonte:alchemy:"]').isEnabled(),false);
  assert.deepEqual(errors,[]);console.log('Professional commission accept, reload, cancellation, weekly lock PASS');
+ const artisan=await browser.newPage({viewport:{width:390,height:844}}),artisanErrors=[];
+ artisan.on('pageerror',e=>artisanErrors.push(e.message));
+ await artisan.goto(process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+ await artisan.waitForFunction(()=>!!window.__perenProgress?.save);
+ await artisan.locator('#showUrbanServices').click();
+ const cook=artisan.locator('[data-urban-service^="portomonte:cook:"]').first();
+ assert.equal(await cook.isEnabled(),false);
+ await artisan.locator('[data-urban-service="train-cozinha"]').click();
+ await artisan.waitForFunction(()=>window.__perenProgress.save.character.skills.cozinha>=28);
+ assert.equal(await cook.isEnabled(),true);
+ await cook.click();
+ await artisan.waitForFunction(()=>window.__perenProgress.save.character.professional.active?.kind==='cook');
+ await artisan.reload({waitUntil:'domcontentloaded'});
+ await artisan.waitForFunction(()=>!!window.__perenProgress?.save);
+ await artisan.locator('#showUrbanServices').click();
+ assert.equal(await artisan.evaluate(()=>window.__perenProgress.save.character.professional.active.batchUnits),0);
+ assert.deepEqual(artisanErrors,[]);console.log('Artisan apprenticeship, acceptance and reload PASS');
 }finally{await browser.close();}

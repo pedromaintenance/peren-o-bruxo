@@ -14,18 +14,39 @@ const DAY=1440,WINDOW=7*DAY,DEADLINE=3*DAY;
 const level=n=>Math.min(100,1+Math.floor(Math.sqrt(Math.max(0,Number(n)||0)*4)));
 const bounded=(n,min,max)=>Math.max(min,Math.min(max,n));
 const RESEARCH={ironwood:'thargrid',garganta:'garganta',eldroth:'vandar'};
-const KIND=['craft','repair','upgrade','alchemy','gather','research'];
+// One bounded weekly order per trade/city, based on existing recipes and NPCs.
+export const ARTISAN_ORDERS=Object.freeze({
+ cook:{city:'portomonte',recipe:'rec-pao-de-mel-da-foz',profile:'provisoes',batches:2,gear:false},
+ leather:{city:'portomonte',recipe:'rec-bolsa-de-coleta-de-couro-curtido',profile:'provisoes',batches:3,gear:false},
+ jewel:{city:'thargrid',recipe:'rec-anel-de-ferrugem',profile:'oculto',batches:2,gear:true},
+ scribe:{city:'garganta',recipe:'rec-grimorio-amizade',profile:'oculto',batches:2,gear:false}
+});
+const KIND=['craft','repair','upgrade','alchemy','gather','research',...Object.keys(ARTISAN_ORDERS)];
+function batchSpec(kind,c){const p=ARTISAN_ORDERS[kind],r=p&&c.receitasById[p.recipe];return r?{...p,rec:r,itemId:r.resultado,quantity:r.quantidade*p.batches}:null;}
+function batchState(a,c){const p=batchSpec(a.kind,c);return p&&!p.gear?{batchItem:p.itemId,batchUnits:Number.isSafeInteger(a.batchUnits)?bounded(a.batchUnits,0,p.quantity):0}:{};}
+// Credits are consumed first on any removal, so buying back a sold item cannot
+// restore its production provenance. Deliberately conservative for fungible goods.
+export function consumeProfessionalUnits(s,id,n){
+ const a=s.professional?.active;
+ if(a?.batchItem===id&&n>0)a.batchUnits=Math.max(0,(a.batchUnits||0)-n);
+}
 const idFor=(city,kind,window)=>city+':'+kind+':'+window;
 const closedKey=id=>'commission:closed:'+id;
 const acceptedKey=id=>'commission:accepted:'+id;
 export function normalizeProfessional(raw,c){
  const a=raw?.active;
  if(!a||!c.cidadesById[a.city]||!KIND.includes(a.kind)||!Number.isSafeInteger(a.started)||a.started<0||a.id!==idFor(a.city,a.kind,Math.floor(a.started/WINDOW))||!c.cidadesById[a.city].mercadores.some(m=>m.id===a.merchantId)||!Number.isSafeInteger(a.revision)||a.revision<0)return {active:null};
- return {active:{id:a.id,city:a.city,kind:a.kind,merchantId:a.merchantId,started:a.started,revision:a.revision,quality:a.quality===1?1:0,sponsor:typeof a.sponsor==='string'?a.sponsor:null,produced:[...new Set((Array.isArray(a.produced)?a.produced:[]).filter(x=>typeof x==='string'&&/^gear-[0-9]+$/.test(x)))].slice(0,400),collected:Number.isSafeInteger(a.collected)?bounded(a.collected,0,2):0}};
+ return {active:{id:a.id,city:a.city,kind:a.kind,merchantId:a.merchantId,started:a.started,revision:a.revision,quality:a.quality===1?1:0,sponsor:typeof a.sponsor==='string'?a.sponsor:null,produced:[...new Set((Array.isArray(a.produced)?a.produced:[]).filter(x=>typeof x==='string'&&/^gear-[0-9]+$/.test(x)))].slice(0,400),collected:Number.isSafeInteger(a.collected)?bounded(a.collected,0,2):0,...batchState(a,c)}};
 }
 function templates(c,cityId,quality=0){
  const city=c.cidadesById[cityId];if(!city)return [];
  const out=[],merchant=profile=>city.mercadores.find(m=>m.perfil===profile);
+ for(const kind of Object.keys(ARTISAN_ORDERS)){
+  const p=batchSpec(kind,c);if(!p||p.city!==cityId||!city.estacoes.includes(p.rec.estacao))continue;
+  const buyer=merchant(p.profile),item=c.itensById[p.itemId];if(!buyer||!item)continue;
+  const materials=p.rec.ingredientes.reduce((n,i)=>n+ingredientValue(c.itensById[i.item])*i.quantidade,0)*p.batches;
+  out.push({kind,merchant:buyer,label:'Encomenda: '+item.nome,itemId:p.itemId,recipeId:p.rec.id,quantity:p.quantity,batches:p.batches,gear:p.gear,quality:0,skill:p.rec.pericia,required:p.rec.nivel,minutes:20,base:Math.ceil(materials*1.4)+80,detail:'Fabricar '+p.batches+' lote(s) após aceite e entregar '+p.quantity+' unidade(s). Remuneração semanal inclui materiais e trabalho.'});
+ }
  const forge=merchant('forja'),alchemist=merchant('alquimia'),occult=merchant('oculto');
  const itemId='eq-adaga-de-ferrugem',iron='mat-ferro-bruto',item=c.itensById[itemId];
  if(forge&&city.estacoes.includes('forja')&&item&&c.receitasById['rec-adaga-de-ferrugem']){
@@ -53,7 +74,7 @@ export function professionalOffers(env,c){
 export function acceptProfessional(env,c,command){
  const q=professionalOffers(env,c).find(x=>x.id===command.id);if(!q?.allowed)throw Error(q?.reason||'Encomenda indisponível.');
  if(command.sponsor&&!q.sponsors.some(f=>f.id===command.sponsor))throw Error('Patrocinador indisponível.');
- const a={id:q.id,city:q.city,kind:q.kind,merchantId:q.merchant.id,started:clockPosition(env.worlds.clock),revision:env.revision,quality:q.quality||0,sponsor:command.sponsor||null,produced:[],collected:0};
+ const a={id:q.id,city:q.city,kind:q.kind,merchantId:q.merchant.id,started:clockPosition(env.worlds.clock),revision:env.revision,quality:q.quality||0,sponsor:command.sponsor||null,produced:[],collected:0,...batchState(q,c)};
  env.character.professional={active:a};env.ledger[acceptedKey(a.id)]={type:'acceptProfessional',id:a.id};
  return a;
 }
@@ -62,14 +83,22 @@ export function professionalStatus(env,c){
  const t=templates(c,a.city,a.quality).find(x=>x.kind===a.kind&&x.merchant.id===a.merchantId);if(!t)return null;
  const now=clockPosition(env.worlds.clock),remaining=a.started+DEADLINE-now,expired=remaining<t.minutes;
  const item=t.kind==='craft'?bagGear(s,t.itemId).find(x=>a.produced.includes(x.id)&&x.condition===100&&!x.wearRemainder&&x.quality>=a.quality&&x.upgrade===0&&!x.inscription):null;
+ const batch=batchSpec(a.kind,c);
+ const gearIds=batch?.gear?bagGear(s,t.itemId).filter(x=>a.produced.includes(x.id)&&x.condition===100&&!x.wearRemainder&&x.upgrade===0&&!x.inscription).slice(0,t.quantity).map(x=>x.id):[];
+ const batchReady=batch?(batch.gear?gearIds.length===t.quantity:(a.batchUnits||0)>=t.quantity&&(s.bag[t.itemId]||0)>=t.quantity):false;
  const preps=t.kind==='alchemy'?(s.alchemy.preparations||[]).filter(p=>/^preparo-[0-9]+$/.test(p.id)&&Number(p.id.slice(8))>a.revision&&p.classification!=='impure'&&p.advanced===1&&p.effects.some(e=>e.id===t.effect&&mixIntensity(e)>=t.power)):[];
- const ready=t.kind==='craft'?!!item:t.kind==='alchemy'?preps.length>0:t.kind==='gather'?a.collected>=t.quantity&&(s.bag[t.itemId]||0)>=t.quantity:t.kind==='research'?!!researchStatus(env,t.site)?.reported:Object.entries(t.materials||{}).every(([id,n])=>(s.bag[id]||0)>=n)&&level(s.skills[t.skill])>=t.required;
+ const ready=batch?batchReady:t.kind==='craft'?!!item:t.kind==='alchemy'?preps.length>0:t.kind==='gather'?a.collected>=t.quantity&&(s.bag[t.itemId]||0)>=t.quantity:t.kind==='research'?!!researchStatus(env,t.site)?.reported:Object.entries(t.materials||{}).every(([id,n])=>(s.bag[id]||0)>=n)&&level(s.skills[t.skill])>=t.required;
  const sponsor=a.sponsor&&politicalSnapshot({...env,character:{...s,city:a.city}}).actors.find(f=>f.id===a.sponsor&&f.cities.includes(a.city));
  const reason=env.worlds.clock.dimension!=='carcaca'?'Disponível apenas na Carcaça.':!s.survival.alive||s.hp<=0?'Peren não pode agir.':expired?'Prazo insuficiente para concluir.':s.city!==a.city?'Retorne à cidade contratante.':!ready?'Requisitos de entrega pendentes.':a.sponsor&&!sponsor?'Patrocínio indisponível.':'';
- return {...t,...a,remaining,expired,ready,allowed:!reason,reason,gearId:item?.id,preparations:preps,base:t.base??null,sponsorName:sponsor?.name||null};
+ return {...t,...a,remaining,expired,ready,allowed:!reason,reason,gearId:item?.id,gearIds,preparations:preps,base:t.base??null,sponsorName:sponsor?.name||null};
 }
 export function professionalProgress(env,c,command,result){
  const a=env.character.professional?.active;if(!a||clockPosition(env.worlds.clock)>a.started+DEADLINE)return;
+ const batch=batchSpec(a.kind,c);
+ if(batch&&command.type==='craft'&&result.recipe===batch.rec.id&&result.item===batch.itemId){
+  if(batch.gear){for(const id of result.gearIds||[])if(a.produced.length<400)a.produced.push(id);}
+  else a.batchUnits=Math.min(batch.quantity,(a.batchUnits||0)+result.quantity);
+ }
  if(a.kind==='craft'&&command.type==='craft'&&result.item==='eq-adaga-de-ferrugem')for(const id of result.gearIds||[])if(a.produced.length<400)a.produced.push(id);
  if(a.kind==='gather'&&command.type==='collect'&&!dungeonForSeed(command.seed)&&env.worlds.activeSeed===command.seed){
   const region=regionFromSeed(command.seed),target=templates(c,a.city,a.quality).find(x=>x.kind==='gather');

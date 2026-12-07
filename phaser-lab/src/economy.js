@@ -12,10 +12,10 @@ export const PROFILE_STOCK=Object.freeze({
  oculto:['ger-pergaminho-vazio','ger-vela-runica','scroll-curar-ferimentos','scroll-maos-flamejantes','scroll-toque-chocante']
 });
 const LOCAL={
- portomonte:{alquimia:['ing-blue-mountain-flower','ing-red-mountain-flower','ing-mudcrab-chitin','ing-butterfly-wing'],provisoes:['mat-couro-curtido','mat-carvao-de-forja','mat-sal-de-mare','mat-linha-de-seda'],oculto:['mat-linho-de-demeter','dmg-anel-de-natacao']},
- thargrid:{mineracao:['mat-ferro-bruto','mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha','mat-minerio-de-ouro'],oculto:['scroll-bola-de-fogo','dmg-anel-de-calor']},
+ portomonte:{alquimia:['ing-blue-mountain-flower','ing-red-mountain-flower','ing-mudcrab-chitin','ing-butterfly-wing'],provisoes:['mat-couro-curtido','mat-carvao-de-forja','mat-sal-de-mare','mat-linha-de-seda','ing-honeycomb'],oculto:['mat-linho-de-demeter','dmg-anel-de-natacao']},
+ thargrid:{mineracao:['mat-ferro-bruto','mat-carvao-de-forja','mat-minerio-de-prata','mat-quartzo-da-montanha','mat-minerio-de-ouro'],oculto:['scroll-bola-de-fogo','dmg-anel-de-calor','mat-po-de-gema']},
  ironwood:{alquimia:['ing-blue-mountain-flower','ing-butterfly-wing','ing-white-cap','mat-seiva-vital'],forja:['mat-madeira-de-ironwood','mat-couro-curtido']},
- garganta:{mineracao:['mat-ferro-bruto','mat-minerio-de-mitral'],oculto:['mat-tinta-runica','mat-cristal-de-alma-menor','mat-po-de-gema','dmg-broche-do-escudo']},
+ garganta:{mineracao:['mat-ferro-bruto','mat-minerio-de-mitral'],oculto:['mat-tinta-runica','mat-cristal-de-alma-menor','mat-po-de-gema','dmg-broche-do-escudo','mat-linho-de-demeter']},
  drakport:{oculto:['dmg-anel-de-andar-na-agua'],provisoes:['food-ensopado-de-rio','ing-river-betty','ing-histcarp']},
  'boca-abismo':{forja:['mat-minerio-de-adamante'],alquimia:['ing-river-betty','ing-glowing-mushroom'],oculto:['mat-cristal-de-alma-maior','mat-cristal-de-alma-menor','mat-tinta-runica','mat-po-de-gema']},
  'shadar-riverie':{oculto:['mat-po-de-gema']},
@@ -74,5 +74,7 @@ export function merchantDay(env,id){
  return saved?.day===day?{day,bought:{...saved.bought},sold:{...saved.sold},preparations:saved.preparations||0}:{day,bought:{},sold:{},preparations:0};
 }
 export function stockAvailable(env,merchant,item){return Math.max(0,stockCapacity(item)+stockBonus(env.character,merchant,item)-(merchantDay(env,merchant.id).bought[item.id]||0));}
-export function demandAvailable(env,merchant,item){return Math.max(0,ingredientDemand(item)-(merchantDay(env,merchant.id).sold[item.id]||0));}
+// Pilot retail demand by specific finished product; commissions have their own weekly limits.
+export const ARTISAN_RETAIL_DEMAND=Object.freeze({'food-pao-de-mel-da-foz':8,'eq-bolsa-de-coleta-de-couro-curtido':3,'eq-anel-de-ferrugem':2,'scroll-amizade':2});
+export function demandAvailable(env,merchant,item){return Math.max(0,(ARTISAN_RETAIL_DEMAND[item.id]??ingredientDemand(item))-(merchantDay(env,merchant.id).sold[item.id]||0));}
 export function preparationValue(prep,c,sold=0){return Math.max(1,Math.round(preparationBase(prep,c)*preparationDemandFactor(sold)));}
