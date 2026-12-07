@@ -1,6 +1,6 @@
 # Peren, o Bruxo — Mercador da Carcaça
 
-> **Direção de desenvolvimento (30/10/2026):** a edição clássica HTML/JS está congelada; toda nova jogabilidade será feita no **Phaser**. Ainda não há paridade completa nem substituição da página pública. O projeto está em pré-alfa e **não exige migração de saves entre motores**. Consulte o [roadmap da transição](docs/roadmap-transicao-phaser.md) e a [auditoria alquímica](docs/auditoria-alquimia-peren.md). A curadoria é canônica e receitas legadas não serão regeneradas automaticamente.
+**Direção aprovada (03/11/2026):** [Constituição de Design v1.0](docs/constituicao-design-v1.md) · [Plano executável de alquimia e gameplay](docs/plano-alquimia-gameplay-v1.md). Desenvolvimento experimental deve permanecer em branch isolada; o runtime público e os saves não são alterados por estes documentos.
 
 **Versão 0.1.4 — atlas do protagonista auditado — Modo Livre sandbox jogável / base de dados extensível.**
 
@@ -47,7 +47,7 @@ O mesmo Peren de cabelo escuro, olhos azuis e manto dourado da arte aprovada apa
 
 A base agora distingue os **efeitos legados** da compilação anterior dos **atributos revisados** para a Carcaça. A regra aprovada é: mínimo de **três atributos por ingrediente**, com atributos adicionais somente quando curados e **intensidade de 1 a 3**. A revisão será feita ingrediente a ingrediente; não converter automaticamente os 111 ingredientes nem presumir intensidades.
 
-Primeira ficha: **Pena de Gaivota** (`ing-felsaad-tern-feathers`), existente exclusivamente em **Portomonte**, influenciada pelo templo de Deméter: **Curar doença 3**, **Voar 1**, **Restaurar stamina 2**. Nome simplificado no item, nos 30 elixires derivados e nas 30 receitas, sem trocar IDs. Essas receitas estão marcadas para reavaliação de correspondência alquímica à medida que os outros ingredientes forem revisados; a migração não recalcula combinações de forma prematura.
+Primeira ficha: **Pena de Gaivota** (`ing-felsaad-tern-feathers`), existente exclusivamente em **Portomonte**, influenciada pelo templo de Deméter: **Curar doença 3**, **Voar 1**, **Aumentar Constituição 2**. Nome simplificado no item, nos 30 elixires derivados e nas 30 receitas, sem trocar IDs. Essas receitas estão marcadas para reavaliação de correspondência alquímica à medida que os outros ingredientes forem revisados; a migração não recalcula combinações de forma prematura.
 
 Segunda ficha: **Carapaça de Caranguejo** (`ing-mudcrab-chitin`), mantendo a origem previamente cadastrada no Além Sul: **Aumentar Força 2**, **Aumentar Constituição 3**, **Resistência a Veneno 1**. Seu nome anterior, *Quitina de Caranguejo Carmesim*, foi substituído na ficha, em 41 elixires e nas 41 receitas correspondentes, sem alterar IDs. Das 42 receitas que consomem esse ingrediente, uma também utiliza a Pena de Gaivota: a fila atual contém **71 fórmulas distintas aguardando revisão alquímica**. Os efeitos das poções herdadas não foram recalculados, e a implementação jogável dos novos atributos dependerá de uma etapa mecânica específica.
 
