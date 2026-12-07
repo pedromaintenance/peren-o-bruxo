@@ -1,0 +1,278 @@
+name: DG-42 — durabilidade e playtest, sem publicação
+on:
+  push:
+    branches: ['experimento/dg-42-durabilidade-playtest']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline-debt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Escopo limitado à integridade de save e auditorias sem alteração de arte
+        shell: bash
+        run: |
+          BASE=dcf64708cd318c5a05660b9136a85a8fbfa46d13
+          diff -u <(printf '%s\n' .github/workflows/dg42-durability.yml docs/dg42-durabilidade-playtest.md phaser-lab/src/save-budget.js phaser-lab/src/progress.js phaser-lab/src/save-recovery.js phaser-lab/src/main.js phaser-lab/index.html phaser-lab/tests/dg42-save-budget.test.mjs phaser-lab/scripts/dg42-save-stress.mjs phaser-lab/scripts/dg42-backup-browser-smoke.mjs | sort) <(git diff --name-only "$BASE" HEAD | sort)
+          git diff --exit-code "$BASE" HEAD -- data prealfa ferramentas
+      - name: Reproduzir suite integral sem suprimir falhas
+        working-directory: phaser-lab
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          set +e
+          npm test > /tmp/dg42-full.tap 2>&1
+          code=$?
+          set -e
+          cat /tmp/dg42-full.tap
+          test "$code" -eq 1
+          python3 - <<'PY'
+          import re, pathlib, json
+          tap = pathlib.Path('/tmp/dg42-full.tap').read_text()
+          failures = sorted(re.findall(r'^not ok \d+ - (.+)$', tap, re.M))
+          expected = sorted([
+            'M1h-A preserva os 128 frames 48×64 e transparência sem alterar a fonte',
+            'M1h-B tem atlas independente, 128 quadros e modifica apenas a faixa de cabeça',
+            'M1h-B possui 3 retratos 256x256 alterados com cor e silhueta',
+            'M1h-C preserves all 128 48x64 cells and modifies their heads, never the body',
+            'M1h-C portraits are new, keep 256px composition and alpha',
+            'M1h-D alters expression in all 128 frames, preserving alpha and body pixels',
+            'M1h-D rebuilds three portraits without adding transparency or pixel noise outside the face',
+          ])
+          report = {'full_suite_passed':False,'observed':failures,'remaining_art_debt':expected,'reconciled_contracts':4,'exact_match':failures==expected}
+          pathlib.Path('/tmp/dg42-debt.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          assert failures == expected, 'Divergência de baseline; revisar sem ocultar falhas'
+          assert re.search(r'^# fail 7$',tap,re.M), 'Contagem inesperada'
+          assert re.search(r'^# cancelled 0$',tap,re.M), 'Testes cancelados'
+          assert re.search(r'^# skipped 0$',tap,re.M), 'Testes pulados'
+          PY
+      - name: Preservar relatório integral mesmo em falha
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dg42-baseline-debt-full-suite-NOT-GREEN
+          path: |
+            /tmp/dg42-full.tap
+            /tmp/dg42-debt.json
+          if-no-files-found: error
+          retention-days: 14
+  dg01-12:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e651f0aaa1e6881cc0123435e59de24717ae200d
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/qa_dg12_metadados.mjs
+      - run: node tests/qa_dg11_economia.mjs
+      - run: node tests/qa_dg10_ecologia.mjs
+      - run: node tests/qa_dg09_reliquias.mjs
+      - run: node tests/qa_dg08_escrita.mjs
+      - run: node tests/qa_dg07_estados.mjs
+      - run: node tests/qa_dg06_alquimia.mjs
+      - run: node tests/qa_dg05_logistica.mjs
+      - run: node tests/qa_dg04_equipamentos.mjs
+      - run: node tests/qa_dg03_semantica.mjs
+      - run: node tests/qa_dg02_legado.mjs
+      - run: node tests/qa_dg01_dados.mjs
+      - run: python3 tests/qa_dg01_gerador.py
+  distribution-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verificar artefato DG41 original, sem recompilar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/16035835662/zip > /tmp/dg41.zip
+          echo '1c360efc5be623a2c66a27eb5951bcc2f931561ab082a7494910899647d8eb75  /tmp/dg41.zip' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import zipfile, stat
+          dest=Path('/tmp/dg41-original')
+          with zipfile.ZipFile('/tmp/dg41.zip') as z:
+              names=set()
+              for f in z.infolist():
+                  p=PurePosixPath(f.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '\\' not in f.filename
+                  assert f.filename not in names and not stat.S_ISLNK(f.external_attr>>16)
+                  names.add(f.filename)
+              z.extractall(dest)
+          PY
+          cd /tmp/dg41-original
+          grep -Fx 'source_commit=dcf64708cd318c5a05660b9136a85a8fbfa46d13' VERSION.txt
+          sha256sum -c SHA256SUMS
+          cmp "$GITHUB_WORKSPACE/data/itens.json" data/itens.json
+          cmp "$GITHUB_WORKSPACE/data/receitas.json" data/receitas.json
+      - name: Registrar divergência completa e plano de distribuição
+        shell: bash
+        run: |
+          mkdir -p /tmp/dg42-distribution
+          MAIN=$(git rev-parse origin/main)
+          SOURCE=$(git show "$MAIN:prealfa/VERSION.txt" | sed -n 's/^source_commit=//p')
+          git cat-file -e "$SOURCE^{commit}"
+          printf 'main=%s\npublished_source=%s\ncandidate=%s\n' "$MAIN" "$SOURCE" "$GITHUB_SHA" > /tmp/dg42-distribution/refs.txt
+          git rev-list --left-right --count "$MAIN...HEAD" >> /tmp/dg42-distribution/refs.txt
+          git diff --name-status "$SOURCE" HEAD > /tmp/dg42-distribution/source-to-candidate.tsv
+          git diff --name-status "$MAIN" HEAD > /tmp/dg42-distribution/main-to-candidate.tsv
+          git diff --stat "$SOURCE" HEAD > /tmp/dg42-distribution/source-stat.txt
+          cat /tmp/dg42-distribution/refs.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dg42-distribution-evidence
+          path: /tmp/dg42-distribution/
+          retention-days: 14
+  phaser-contract:
+    needs: [baseline-debt, dg01-12, distribution-audit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: phaser-lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências do motor Phaser
+        run: npm install --no-audit --no-fund
+      - name: Sincronizar dados canônicos e derivar atlas temporário sem perdas
+        run: node scripts/sync-assets.mjs
+      - name: Auditar arquivo de arte histórica por ID de quadro
+        run: node scripts/dg41-art-audit.mjs /tmp/dg41-art-audit.json
+      - name: Testar contratos M0, mundo, combate e transações
+        run: node --test tests/alchemy-discovery.test.mjs tests/alchemy-source-contract.test.mjs tests/atlas-normalization.test.mjs tests/world.test.mjs tests/world-epoch.test.mjs tests/carcaca-time.test.mjs tests/survival-time.test.mjs tests/regions.test.mjs tests/ecology.test.mjs tests/battle-visuals.test.mjs tests/combat.test.mjs tests/bestiary.test.mjs tests/prepared-use.test.mjs tests/prepared-progress.test.mjs tests/prepared-exploration.test.mjs tests/poison-route-proposal.test.mjs tests/progress.test.mjs tests/ui-inventory.test.mjs tests/equipment-consumables.test.mjs tests/ui-marketplace.test.mjs tests/economy.test.mjs tests/ui-workshop.test.mjs
+      - name: Comparar correção DG01 e validar transações e backups
+        run: node --test tests/dg13-candidate.test.mjs tests/dg26-current-contracts.test.mjs tests/dg27-playable-alchemy.test.mjs tests/dg28-preparation-identity.test.mjs tests/dg29-potency.test.mjs tests/dg30-regeneration.test.mjs tests/dg31-modifiers.test.mjs tests/dg32-typed-resistances.test.mjs tests/dg33-mobility.test.mjs tests/dg34-hostile-preparations.test.mjs tests/dg35-armor-treatments.test.mjs tests/dg36-evolution.test.mjs tests/dg37-rectification.test.mjs tests/dg38-material-logistics.test.mjs tests/dg39-production-planning.test.mjs tests/dg40-homologation.test.mjs tests/dg41-save-integrity.test.mjs tests/dg42-save-budget.test.mjs
+      - name: Jornada sintética prolongada de 250 ciclos
+        run: node scripts/dg42-save-stress.mjs /tmp/dg42-stress.json
+      - name: Compilar Phaser com catálogos da raiz
+        run: npm run build
+      - name: Verificar dados compilados e registrar commit candidato
+        run: |
+          cmp ../data/receitas.json dist/data/receitas.json
+          cmp ../data/itens.json dist/data/itens.json
+          printf 'source_commit=%s\n' "$GITHUB_SHA" > dist/VERSION.txt
+          cp ../docs/dg26-consolidacao-playtest.md dist/LEIA-ME-PLAYTEST.md
+          cp ../docs/dg27-bancada-jogavel.md dist/LEIA-ME-ALQUIMIA.md
+          cp ../docs/dg28-identidade-preparados.md dist/LEIA-ME-IDENTIDADE.md
+          cp ../docs/dg29-potencia-intensidade.md dist/LEIA-ME-POTENCIA.md
+          cp ../docs/dg30-recursos-regeneracao.md dist/LEIA-ME-REGENERACAO.md
+          cp ../docs/dg31-atributos-pericias.md dist/LEIA-ME-MODIFICADORES.md
+          cp ../docs/dg32-resistencias-fraquezas.md dist/LEIA-ME-RESISTENCIAS.md
+          cp ../docs/dg33-mobilidade-exploracao.md dist/LEIA-ME-MOBILIDADE.md
+          cp ../docs/dg34-venenos-estados-hostis.md dist/LEIA-ME-HOSTIS.md
+          cp ../docs/dg35-balsamos-equipamentos.md dist/LEIA-ME-BALSAMOS.md
+          cp ../docs/dg36-elixires-vampirismo.md dist/LEIA-ME-EVOLUCAO.md
+          cp ../docs/dg37-retificacao-jogavel.md dist/LEIA-ME-RETIFICACAO.md
+          cp ../docs/dg38-inventario-logistica.md dist/LEIA-ME-LOGISTICA.md
+          cp ../docs/dg39-cadeias-produtivas.md dist/LEIA-ME-PRODUCAO.md
+          cp ../docs/dg40-homologacao-geral.md dist/LEIA-ME-HOMOLOGACAO.md
+          cp ../docs/dg40-matriz-alquimica.json dist/MATRIZ-ALQUIMICA.json
+          cp ../docs/dg41-estabilizacao-distribuicao.md dist/LEIA-ME-ESTABILIZACAO.md
+          mkdir -p dist/qa-evidence
+          cp /tmp/dg41-art-audit.json dist/qa-evidence/
+          cp /tmp/dg42-stress.json dist/qa-evidence/
+          cp ../docs/dg42-durabilidade-playtest.md dist/LEIA-ME-DURABILIDADE.md
+          printf 'QA ONLY — NÃO PUBLICAR\nSuite integral contém 7 falhas artísticas reproduzidas; playtest humano pendente.\n' > dist/QA-STATUS.txt
+      - name: Instalar Chromium para a prova da bancada real
+        run: npx playwright install chromium --with-deps
+      - name: Iniciar prévia de build
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/peren-phaser-preview.log 2>&1 &
+          for i in $(seq 1 45); do curl -fsS http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 1; done
+          cat /tmp/peren-phaser-preview.log
+          exit 1
+      - name: Navegar e testar a bancada alquímica
+        run: node scripts/alchemy-browser-smoke.mjs
+      - name: Testar bancada jogável de três e quatro fontes
+        run: node scripts/dg27-alchemy-browser-smoke.mjs
+      - name: Regeneração na interface e recarga
+        run: node scripts/dg30-regeneration-browser-smoke.mjs
+      - name: Modificadores na interface e recarga
+        run: node scripts/dg31-modifiers-browser-smoke.mjs
+      - name: Resistência a fogo na interface e recarga
+        run: node scripts/dg32-resistance-browser-smoke.mjs
+      - name: Tônico de velocidade na física da exploração e recarga
+        run: node scripts/dg33-mobility-browser-smoke.mjs
+      - name: Arremesso hostil, liquidação e recarga
+        run: node scripts/dg34-hostile-browser-smoke.mjs
+      - name: Bálsamo no peitoral, troca e recarga
+        run: node scripts/dg35-balm-browser-smoke.mjs
+      - name: Transformação vampírica, consentimento e recarga
+        run: node scripts/dg36-evolution-browser-smoke.mjs
+      - name: Retificação de Impuro e recarga
+        run: node scripts/dg37-rectification-browser-smoke.mjs
+      - name: Armazém local, depósito, recarga e retirada
+        run: node scripts/dg38-logistics-browser-smoke.mjs
+      - name: Fila de produção, insumos compartilhados e Alquimia dinâmica
+        run: node scripts/dg39-production-browser-smoke.mjs
+      - name: Usar preparado no inventário e validar pausa na floresta
+        run: node scripts/prepared-exploration-browser-smoke.mjs
+
+      - name: Fabricar, equipar, consumir e iniciar combate no Chromium
+        run: node scripts/equipment-consumables-browser-smoke.mjs
+      - name: Negociar com mercadores e vender preparado no Chromium
+        run: node scripts/economy-browser-smoke.mjs
+      - name: Navegar por dez regiões procedurais no Chromium
+        run: node scripts/regions-browser-smoke.mjs
+      - name: Validar cenários e battlers em dez biomas no Chromium
+        run: node scripts/battle-visuals-browser-smoke.mjs
+      - name: Verificar relógio, fome, alimentação e sono na UI real
+        run: node scripts/survival-browser-smoke.mjs
+      - name: Testar marcos históricos 983/984/999 e a Boca do Abismo no navegador
+        run: node scripts/world-epoch-browser-smoke.mjs
+      - name: Exportação compacta, restauração e recarga
+        run: node scripts/dg42-backup-browser-smoke.mjs
+      - name: Guardar evidências visuais das batalhas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peren-dg42-screenshots
+          path: phaser-lab/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Recuperar relatório integral da suite
+        uses: actions/download-artifact@v4
+        with:
+          name: dg42-baseline-debt-full-suite-NOT-GREEN
+          path: phaser-lab/dist/qa-evidence
+      - name: Incluir evidências de distribuição
+        uses: actions/download-artifact@v4
+        with:
+          name: dg42-distribution-evidence
+          path: phaser-lab/dist/qa-evidence/distribution
+      - name: Selar pacote de homologação por SHA256
+        shell: bash
+        run: |
+          cd dist
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Guardar pacote QA para revisão humana (não release)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peren-dg42-playtest-QA-NAO-PUBLICAR
+          path: phaser-lab/dist/
+          retention-days: 14
