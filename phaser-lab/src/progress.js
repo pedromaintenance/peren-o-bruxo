@@ -8,6 +8,7 @@ import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily,resolveAl
 import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use.js';
 import {mobilityProjection} from './exploration-mobility.js';
 import {copyResistances} from './typed-damage.js';
+import {initializeArmor,validateArmor,balmTarget,beginBalm,moveArmor,reconcileArmorStock,armorView,projectArmor,armorBonus,clearArmorProjection} from './armor-treatments.js';
 import {beginModifier,modifierSchedules,activeModifiers,modifierBonus,projectedCharacter,setModifierProjection,clearModifierProjection} from './alchemy-modifiers.js';
 import {beginRegeneration,regenerationSchedules,activeRegeneration,advanceRegeneration} from './alchemy-regeneration.js';
 import {buildPotency} from './alchemy-potency.js';
@@ -96,7 +97,7 @@ export function maxClassicHp(s,c){const relic=c.itensById[s.equip?.relic];return
 export function maxClassicMp(s){return 58+s.level*10+Math.floor(skillLevel(s.skills?.arcanismo)*.5)+modifierBonus(s,'maxMp')}
 export function weaponStats(s,c){const w=c.itensById[s.equip?.weapon],a=c.itensById[s.equip?.armor],r=c.itensById[s.equip?.relic];return {
  attack:10+s.level*2+Math.floor(skillLevel(s.skills?.combate)*.3)+(w?.ataque||0)+((r?.nivel||0)*2)+modifierBonus(s,'attack'),
- defense:3+Math.floor(s.level/2)+(a?.defesa||0)+(r?.nivel||0)+((r?.nome||'').toUpperCase().includes('PROTEÇÃO')?3:0)+modifierBonus(s,'defense')
+ defense:3+Math.floor(s.level/2)+(a?.defesa||0)+(r?.nivel||0)+((r?.nome||'').toUpperCase().includes('PROTEÇÃO')?3:0)+Math.max(modifierBonus(s,'defense'),armorBonus(s,'defense'))
 }}
 // Preserve the classic three-slot contract until the body equipment design is approved.
 export function equipmentSlot(item){return ({arma:'weapon',armadura:'armor',escudo:'armor',reliquia:'relic',acessorio:'relic'})[item?.categoria]||null}
@@ -156,20 +157,21 @@ function checkEnvelope(raw,c){
  if(raw.preparationTimeline!==undefined)out.preparationTimeline=timeline;
  if(raw.preparationRegistry!==undefined)out.preparationRegistry=jsonCopy(validateRegistry(raw.preparationRegistry,out.character.alchemy.preparations,out.ledger,c));
  else initializeRegistry(out.character.alchemy.preparations,out.ledger);
- regenerationSchedules(out);modifierSchedules(out);
+ if(raw.armorRegistry!==undefined)out.armorRegistry=jsonCopy(raw.armorRegistry);
+ regenerationSchedules(out);modifierSchedules(out);validateArmor(out,c);
  return out;
 }
-export function toCombatProfile(env,c){const s=projectedCharacter(env),stats=weaponStats(s,c),claims={};
+export function toCombatProfile(env,c){const s=projectArmor(projectedCharacter(env),env),stats=weaponStats(s,c),claims={};
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
  return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
   playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,
-  resistances:copyResistances({fire:modifierBonus(s,'resist_fire'),ice:modifierBonus(s,'resist_ice'),arcane:modifierBonus(s,'resist_arcane')}),
+  resistances:copyResistances({fire:Math.max(modifierBonus(s,'resist_fire'),armorBonus(s,'fire')),ice:modifierBonus(s,'resist_ice'),arcane:modifierBonus(s,'resist_arcane')}),
   potions:s.bag['ger-pocao-restauradora']||0,preparationTimeline:env.preparationTimeline??0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
 }
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
 function record(s,text){s.journal=[`Dia ${s.day} · ${text}`,...(s.journal||[])].slice(0,90)}
-const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,studyIngredient:90,brewPair:50,brewMix:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
+const COST_MINUTES=Object.freeze({collect:12,victory:8,escape:8,usePreparation:2,applyBalm:2,studyIngredient:90,brewPair:50,brewMix:50,craft:90,buy:8,sell:8,sellPreparation:8,selectSeed:0,selectRegion:180,eat:10,useItem:2,equip:2,unequip:2,sleep:480,passTime:0});
 export function actionMinutes(type,command={}){
  if(type==='collect'){const node=command.world?.nodes?.find(n=>n.id===command.nodeId);return node?resourceAction(node,command.world).minutes:12;}
  if(type==='victory'||type==='escape')return Math.min(240,Math.max(8,(command.battle?.round||1)*2));
@@ -246,22 +248,26 @@ export function craftable(s,recipe,c){const city=c.cidadesById[s.city];return Bo
 const ledgerKey=(category,seed,id)=>`${category}:${encounterKey(seed,id)}`;
 /** Returns {next,result,applied}; does not mutate the previous envelope. */
 export function applyTransaction(env,command,c){
- const old=checkEnvelope(env,c),s=projectedCharacter(old);
+ const old=checkEnvelope(env,c),s=projectArmor(projectedCharacter(old),old);
  const type=command?.type;
  let key=null;
  if(type==='collect')key=ledgerKey('collect',command.seed,command.nodeId);
- if(type==='usePreparation'){
+ if(type==='usePreparation'||type==='applyBalm'){
   if(typeof command.id!=='string'||!/^preparo-[a-zA-Z0-9_-]{1,70}$/.test(command.id))
    throw Error('Identidade de preparado inválida.');
   key='prepared-use:'+command.id;
  }
  if(type==='victory'||type==='escape')key=command.battle?.key?'battle:'+String(command.battle.key):null;
- if(key&&old.ledger[key])return {next:env,result:old.ledger[key],applied:false};
+ if(key&&old.ledger[key]){
+  if(type==='applyBalm'&&(old.ledger[key].type!==type||old.ledger[key].balm?.target!==command.target))throw Error('Identidade de aplicação divergente.');
+  return {next:env,result:old.ledger[key],applied:false};
+ }
  const next=jsonCopy(old),char=next.character;let result={type};
  const registry=next.preparationRegistry??initializeRegistry(char.alchemy.preparations,next.ledger);
  next.preparationRegistry=registry;
  const modifiers=modifierSchedules(old);
  setModifierProjection(char,modifiers,clockPosition(next.worlds.clock));
+ projectArmor(char,old);
  let battleSpent=[],battleHostile=[];
  if(!canAct(char.survival))throw Error('Peren morreu. Nenhuma ação é permitida sem uma mecânica de ressurreição.');
  if(type==='collect'){
@@ -300,6 +306,14 @@ export function applyTransaction(env,command,c){
   if(remaining>had)throw Error('Poções divergentes.');
   if(remaining===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=remaining;
   result={type,status:b.status,key:b.key||null};record(char,b.status==='fled'?'Escapou de uma batalha.':'Foi resgatado após uma derrota.');
+ }else if(type==='applyBalm'){
+  if(command.context!=='exploration')throw Error('Aplique o tratamento fora de combate.');
+  const prep=char.alchemy.preparations.find(p=>p.id===command.id);
+  const balm=beginBalm(next,prep,command.target,c);
+  char.alchemy.preparations=char.alchemy.preparations.filter(p=>p.id!==command.id);
+  settlePreparation(registry,command.id,'equipment',key);
+  result={type,id:command.id,quantityConsumed:1,balm};
+  record(char,'Tratou o peitoral equipado com um preparado alquímico.');
  }else if(type==='usePreparation'){
   if(command.context!=='exploration')throw Error('Uso fora de combate exige contexto de exploração.');
   const preparation=char.alchemy.preparations.find(p=>p.id===command.id);
@@ -417,6 +431,7 @@ export function applyTransaction(env,command,c){
    add(char,id,-1,c);
    if(preview.old)add(char,preview.old,1,c);
    char.equip[preview.slot]=id;
+   if(preview.slot==='armor')moveArmor(next,id,command.instanceId);
    result={type,item:id,slot:preview.slot,replaced:preview.old};
    record(char,'Equipou '+c.itensById[id].nome+'.');
   }else{
@@ -424,6 +439,7 @@ export function applyTransaction(env,command,c){
    if(!['weapon','armor','relic'].includes(slot))throw Error('Slot inválido.');
    const old=char.equip[slot];if(!old)throw Error('Slot vazio.');
    add(char,old,1,c);char.equip[slot]=null;
+   if(slot==='armor')moveArmor(next,null);
    result={type,item:old,slot};
    record(char,'Desequipou '+c.itensById[old].nome+'.');
   }
@@ -452,6 +468,7 @@ export function applyTransaction(env,command,c){
    throw Error('Pulso do relógio inválido (1 a 60 minutos).');
   result={type,minutes:command.minutes};
  }else throw Error('Transação desconhecida: '+type);
+ if(type!=='applyBalm')reconcileArmorStock(next);
  const duration=result.type==='sleep'?result.hours*60:
   actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:command);
  if(duration>0){
@@ -492,8 +509,8 @@ export function applyTransaction(env,command,c){
  if(type==='victory'||type==='escape'){result.preparedSpent=battleSpent;if(battleHostile.length){result.hostileReceipts=battleHostile;result.hostileEnemyId=command.battle.enemyId;result.hostileFinalRound=command.battle.round;}}
  if(key)next.ledger[key]=result;
  validateRegistry(registry,char.alchemy.preparations,next.ledger,c);
- regenerationSchedules(next);modifierSchedules(next);
- clearModifierProjection(char);
+ regenerationSchedules(next);modifierSchedules(next);validateArmor(next,c);
+ clearModifierProjection(char);clearArmorProjection(char);
  next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:result.item||''}].slice(-80);
  return {next,result,applied:true};
 }
@@ -515,7 +532,7 @@ export function createProgressBridge(storage,c){
  function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
   storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
-  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectedCharacter(env)},get mobility(){return mobility()},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectArmor(projectedCharacter(env),env)},get balmTarget(){return balmTarget(env)},get armorTreatments(){return armorView(env)},get mobility(){return mobility()},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
@@ -526,6 +543,12 @@ export function createProgressBridge(storage,c){
    validated.preparationRegistry=incoming;
    validated.preparationTimeline=Math.max(env.preparationTimeline??0,validated.preparationTimeline??0)+1;
    validated.revision=Math.max(env.revision,validated.revision)+1;
+   if(env.armorRegistry||validated.armorRegistry){
+    const high=env.armorRegistry?.nextSerial??1;
+    validated.armorRegistry=validated.armorRegistry??initializeArmor(validated,high);
+    validated.armorRegistry.nextSerial=Math.max(high,validated.armorRegistry.nextSerial);
+    validateArmor(validated,c);
+   }
    validateRegistry(incoming,validated.character.alchemy.preparations,validated.ledger,c);
    storage.setItem(PHASER_KEY,JSON.stringify(validated));env=validated;return read();},
   finishBattle:b=>execute({type:b.status==='won'?'victory':'escape',battle:b})
