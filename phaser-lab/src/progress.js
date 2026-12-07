@@ -722,8 +722,12 @@ export function applyTransaction(env,command,c,{verifyBattles=false,regionalPilo
  return {next,result,applied:true};
 }
 /** Storage adapter. Commit verifies latest revision and atomically writes first. */
-export function createProgressBridge(storage,c,{verifyBattles=false,regionalPilot=false}={}){
- const key=regionalPilot==='calibrated'?PHASER_KEY+'-calibrated-playtest':PHASER_KEY;
+export function progressStorageKey(regionalPilot=false,reforged=false){
+ const base=reforged?'peren_phaser_save_reforged_v1':PHASER_KEY;
+ return regionalPilot==='calibrated'?base+'-calibrated-playtest':base;
+}
+export function createProgressBridge(storage,c,{verifyBattles=false,regionalPilot=false,reforged=false}={}){
+ const key=progressStorageKey(regionalPilot,reforged);
  let env;const staged=storage.getItem(key);
  if(staged){env=checkEnvelope(JSON.parse(staged),c)}
  else{
