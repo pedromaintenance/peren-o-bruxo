@@ -27,9 +27,9 @@ test('DG27: three sources, source-specific knowledge, exact stock and one clock 
  assert.deepEqual(out.next.character.alchemy.known[health[1]],['restaurar_saude']);assert.equal(out.next.character.alchemy.known[health[0]],undefined);
  assert.deepEqual(p,validateAdvancedPreparation(p,cur));assert.equal(inspectBattlePreparation(p).ok,true);
  const loaded=validatePhaserBackup(JSON.stringify(out.next),c);
- const use=applyTransaction(loaded,{type:'usePreparation',id:p.id},c);
+ const use=applyTransaction(loaded,{type:'usePreparation',id:p.id,context:'exploration'},c);
  assert.equal(use.next.character.hp,Math.min(loaded.character.hp+24,114));assert.equal(use.next.character.alchemy.preparations.length,0);
- assert.equal(applyTransaction(use.next,{type:'usePreparation',id:p.id},c).applied,false);
+ assert.equal(applyTransaction(use.next,{type:'usePreparation',id:p.id,context:'exploration'},c).applied,false);
  assert.equal(JSON.stringify(s),before);
 });
 test('DG27: canonical fairy synergy and four-source impurity preserve all effects; sale and application blocked',()=>{
