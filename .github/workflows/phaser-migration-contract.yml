@@ -92,7 +92,7 @@ jobs:
       - name: Empacotar RC1 com suporte offline
         env:
           PEREN_RC1_PACKAGE: '1'
-          PEREN_PLAYTEST_C30: '1'
+          PEREN_PLAYTEST_CYCLE: 'C32'
         run: node scripts/prepare-demo.mjs
       - name: Validar recarga offline RC1 em desktop e mobile
         env:
