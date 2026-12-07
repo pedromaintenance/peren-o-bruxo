@@ -421,7 +421,7 @@ app.events.on('peren-encounter',info=>{
  $('beastPortrait').alt=`Retrato de ${info.name}`;
  const bestiary=REGIONAL_BESTIARY[info.type];
  $('beastDescription').textContent=beastLore[info.type]||(bestiary?`PV ${bestiary.hp} · Ataque ${bestiary.attack} · Defesa ${bestiary.defense}. ${bestiary.special}: ataque anunciado. Arte provisória.`:'Uma ameaça se aproxima.');
- $('encounterHint').textContent='A expedição exige decisões. Enfrente a criatura no combate Phaser ou recue.';
+ $('encounterHint').textContent='Contato hostil: coleta, bolsa e movimento estão suspensos. Enfrente a criatura ou recue para continuar.';
  if(M1HF_PREVIEW){
   const assessment=encounterReadout(info,bridge.combatProfile());
   const panel=$('encounterAssessment');
@@ -488,6 +488,8 @@ function pollXbox(){
   if(scene)scene.gamepadInput={move:state.move,sprint:state.sprint,sneak:state.sneak};
   if(!state.connected)return;
   const key=state.justPressed;
+  if(!$('deathOverlay').hidden)return;
+  if(!$('worldEventOverlay').hidden){if(key.a)$('worldEventAcknowledge').click();return;}
   if(!$('battleUI').hidden){
     if(key.up||key.left)selectBattleChoice(selectedBattleIndex-1);
     else if(key.down||key.right)selectBattleChoice(selectedBattleIndex+1);
@@ -572,6 +574,7 @@ function pollXbox(){
 }
 app.events.on('step',pollXbox);
 window.addEventListener('keydown',event=>{
+  if(!$('deathOverlay').hidden||!$('worldEventOverlay').hidden)return;
   if(event.code==='KeyF'&&$('hub').hidden&&$('battleUI').hidden&&$('encounterModal').hidden&&!inventory.isOpen()){
     event.preventDefault();eatRation();return;
    }

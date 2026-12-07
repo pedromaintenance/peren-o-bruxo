@@ -312,7 +312,8 @@ export class ExplorationScene extends Phaser.Scene {
     }
   }
   collect(){
-    if(this.isGathering)return;
+    // A paused expedition or pending encounter must not accept stale field input.
+    if(this.activeEncounter||!this.scene.isActive()||this.isGathering)return;
     const n=nearestResource(visibleDungeonWorld(this.world,this.registry.get('progressBridge')?.state?.alchemy?.field),this.player.x,this.player.y,this.collected);
     if(!n){this.registry.set('status','Aproxime-se de um recurso do terreno.');return}
     if(n.guarded&&!dungeonStatus(this.registry.get('progressBridge').read(),this.world.dungeon).won){this.registry.set('status','O guardião protege o depósito.');return;}

@@ -1,0 +1,616 @@
+{
+  "format": 1,
+  "sourceCommit": "9dcac3c512e5365ada144f3a372571e94d1b9bd2",
+  "files": [
+    {
+      "path": ".nojekyll",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "PLAYTEST-C30.md",
+      "bytes": 3879,
+      "sha256": "483eca25ef3be33395c19aaab8f9d6bde9aa15abd7b0858b97545ab824e96767"
+    },
+    {
+      "path": "PLAYTEST-C39.md",
+      "bytes": 3029,
+      "sha256": "1020e3a6495b451ec5c4174aa1e65bdf3fcdadb77163faf7c78e66547a2ff6c7"
+    },
+    {
+      "path": "RELEASE-C42.md",
+      "bytes": 2673,
+      "sha256": "f3d35b150c739177136eea5dab4b0f2c35d2d7d52aee2f4519856bd091d0c6f8"
+    },
+    {
+      "path": "RELEASE-C43.md",
+      "bytes": 3331,
+      "sha256": "e6cae7ba3bc46f36e2a7d252c614a97971ae79d2546d01d243ddc1aea9189a3a"
+    },
+    {
+      "path": "VERSION.txt",
+      "bytes": 55,
+      "sha256": "2e2dab84896b6fecc08d7aad10445655bd3fc888c8956c16010fbae51451ab5a"
+    },
+    {
+      "path": "art-m1h/characters/peren/peren-atlas.png",
+      "bytes": 141646,
+      "sha256": "e0d20ce3b889d2eb2cc98b2a43a9ab3cc508bfd6bd79cc3a5352be9f615a7685"
+    },
+    {
+      "path": "art-m1h/characters/peren/peren-wounded-atlas.png",
+      "bytes": 143838,
+      "sha256": "4520292c92ae79e922a7cffebce5c51863639924cd1bcb9af7bfbe3a20474c78"
+    },
+    {
+      "path": "art-m1h/characters/peren/portrait-cast.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1h/characters/peren/portrait-hurt.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1h/characters/peren/portrait.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1h/characters/peren/report.json",
+      "bytes": 2183,
+      "sha256": "4a5191223740a263cba26976004b637fdb6b726b2be56e3f3fd16f5f3850fda2"
+    },
+    {
+      "path": "art-m1hb/characters/peren/peren-atlas.png",
+      "bytes": 141646,
+      "sha256": "e0d20ce3b889d2eb2cc98b2a43a9ab3cc508bfd6bd79cc3a5352be9f615a7685"
+    },
+    {
+      "path": "art-m1hb/characters/peren/peren-wounded-atlas.png",
+      "bytes": 143838,
+      "sha256": "4520292c92ae79e922a7cffebce5c51863639924cd1bcb9af7bfbe3a20474c78"
+    },
+    {
+      "path": "art-m1hb/characters/peren/portrait-cast.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hb/characters/peren/portrait-hurt.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hb/characters/peren/portrait.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hb/characters/peren/report.json",
+      "bytes": 1191,
+      "sha256": "9aa9c2b12d002af1e2bc322654c348b4292cd7f00017bb5eb8949be7e81a0e2f"
+    },
+    {
+      "path": "art-m1hc/characters/peren/peren-atlas.png",
+      "bytes": 141646,
+      "sha256": "e0d20ce3b889d2eb2cc98b2a43a9ab3cc508bfd6bd79cc3a5352be9f615a7685"
+    },
+    {
+      "path": "art-m1hc/characters/peren/peren-wounded-atlas.png",
+      "bytes": 143838,
+      "sha256": "4520292c92ae79e922a7cffebce5c51863639924cd1bcb9af7bfbe3a20474c78"
+    },
+    {
+      "path": "art-m1hc/characters/peren/portrait-cast.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hc/characters/peren/portrait-hurt.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hc/characters/peren/portrait.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hc/characters/peren/report.json",
+      "bytes": 1220,
+      "sha256": "57f5ca1dce45337722d3baeb5653da1c63908817607cda4f716c6dd205f05235"
+    },
+    {
+      "path": "art-m1hd/characters/peren/peren-atlas.png",
+      "bytes": 141646,
+      "sha256": "e0d20ce3b889d2eb2cc98b2a43a9ab3cc508bfd6bd79cc3a5352be9f615a7685"
+    },
+    {
+      "path": "art-m1hd/characters/peren/peren-wounded-atlas.png",
+      "bytes": 143838,
+      "sha256": "4520292c92ae79e922a7cffebce5c51863639924cd1bcb9af7bfbe3a20474c78"
+    },
+    {
+      "path": "art-m1hd/characters/peren/portrait-cast.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hd/characters/peren/portrait-hurt.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hd/characters/peren/portrait.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art-m1hd/characters/peren/report.json",
+      "bytes": 984,
+      "sha256": "5594fa875cdc30af41d2dc08d389d713a21d36bee255e59c67ebd806614fe9b9"
+    },
+    {
+      "path": "art-m1he/monsters/mob-ettercap/atlas.png",
+      "bytes": 40201,
+      "sha256": "75c837d87c8a2c5993e0105657c3a1a3271b353ca6970ce0de410aa4170fed10"
+    },
+    {
+      "path": "art-m1he/monsters/mob-ettercap/portrait.png",
+      "bytes": 6208,
+      "sha256": "5b6209543fb91dbac8f43cab58b89e7b7453f4d7cd6c0320d53d09f833a65367"
+    },
+    {
+      "path": "art-m1he/monsters/mob-fungo-violeta/atlas.png",
+      "bytes": 33277,
+      "sha256": "a0a80d2c061c16b7ff227dd248f1f9ef41f2249e0ce29db46b5586f29ef6ae8f"
+    },
+    {
+      "path": "art-m1he/monsters/mob-fungo-violeta/portrait.png",
+      "bytes": 5643,
+      "sha256": "fe88b8c52b7b4e7628822397fe013d95e38be38f430786c53ddffae48e9dc6db"
+    },
+    {
+      "path": "art-m1he/monsters/mob-galho-infectado/atlas.png",
+      "bytes": 33779,
+      "sha256": "789e38f3a297fa5b7744f7ccd60080cc556e55be512480d33abafd03b797b046"
+    },
+    {
+      "path": "art-m1he/monsters/mob-galho-infectado/portrait.png",
+      "bytes": 5473,
+      "sha256": "f4dd0cb6e92868255de1f259d6866dae1f0569bbd450a793f3e0d073b2e06783"
+    },
+    {
+      "path": "art-m1he/monsters/report.json",
+      "bytes": 1107,
+      "sha256": "4308f054aea1a75b7e7495208fde5b860cbfc37de52131718d5732e38b2a0b15"
+    },
+    {
+      "path": "art-m1hf/kenney-monster-builder/arm_darkB.png",
+      "bytes": 1175,
+      "sha256": "eda9a30db426605abd1513b02fec1bb7eda7033d0703e0bb101b385044acde6e"
+    },
+    {
+      "path": "art-m1hf/kenney-monster-builder/body_darkC.png",
+      "bytes": 1828,
+      "sha256": "a7824f9b2a40cfa8c7b9123623ce1140efa1ed93e6bc07d9e7e34f8dcee0f912"
+    },
+    {
+      "path": "art-m1hf/kenney-monster-builder/detail_dark_eye.png",
+      "bytes": 968,
+      "sha256": "386497b40ee9fc9a0bca2aeadc580e4bb8c4d27430935ca6a74eaf41d2cfc413"
+    },
+    {
+      "path": "art-m1hf/kenney-monster-builder/leg_darkB.png",
+      "bytes": 1051,
+      "sha256": "01e9a6e49217b9f20e3c79108a71728875ca75db8266d4d4ebf272ce8408d8c6"
+    },
+    {
+      "path": "art-m1hf/kenney-mushrooms/shroomRedMid.png",
+      "bytes": 1615,
+      "sha256": "10d1ab7f90100ae32f3530e4ade256a2c249fffdf7b1dbe31d36bb13b61dedb3"
+    },
+    {
+      "path": "art-m1hf/kenney-mushrooms/stemShroom.png",
+      "bytes": 2076,
+      "sha256": "bdcfc2de1d22714fb234f1d6735ae6d821ec90b52794c7c8c003e0c8b6297501"
+    },
+    {
+      "path": "art-m1hf/kenney-mushrooms/tallShroom_red.png",
+      "bytes": 1932,
+      "sha256": "4f14f092c48d810a98620e737d53d82cdd518e6e722e99f24cb83691cdb2a847"
+    },
+    {
+      "path": "art-m1hf/kenney-mushrooms/tinyShroom_red.png",
+      "bytes": 1935,
+      "sha256": "96e129c1b97638acf98d27c09fb388b3aece4228d2250abea8f22ac72534c2a0"
+    },
+    {
+      "path": "art-m1hf/kenney-platformer-spider/spider.png",
+      "bytes": 1285,
+      "sha256": "2d0068906c181fb65665f4efecc7b7bec3a64e901a8fb68d7a94776d933d91b6"
+    },
+    {
+      "path": "art-m1hf/kenney-platformer-spider/spider_dead.png",
+      "bytes": 1464,
+      "sha256": "be1692bacb308bd797688549014e85747fab4c3e2f62b3ace60ede34b556a445"
+    },
+    {
+      "path": "art-m1hf/kenney-platformer-spider/spider_hit.png",
+      "bytes": 893,
+      "sha256": "f172c526087273c5c311db3074db555190e36140d2c39d20465c40179b723f19"
+    },
+    {
+      "path": "art-m1hf/kenney-platformer-spider/spider_walk1.png",
+      "bytes": 1340,
+      "sha256": "e11042c85a0ce195a7537c2a8ba847686dba4f2cad55bfe8697af5d6856fe01e"
+    },
+    {
+      "path": "art-m1hf/kenney-platformer-spider/spider_walk2.png",
+      "bytes": 1433,
+      "sha256": "24e711e248533149191dd099511c38ddffeb88301251e17a0d046feb138aae60"
+    },
+    {
+      "path": "art-m1hf/monsters/mob-ettercap/atlas.png",
+      "bytes": 49811,
+      "sha256": "2b3119b11073bd3b705f4335f2b98e360a14292913864ce4953b4844ae89b49a"
+    },
+    {
+      "path": "art-m1hf/monsters/mob-ettercap/portrait.png",
+      "bytes": 5903,
+      "sha256": "90dfd5ec9cb868fd0685deb501014636799a0a2f209d9c16e2e57d67dce76004"
+    },
+    {
+      "path": "art-m1hf/monsters/mob-fungo-violeta/atlas.png",
+      "bytes": 67693,
+      "sha256": "87ba6564fe4f84d07ca9415443f84ff5184db790dc7dab2bf36b97dbe2a3a9dd"
+    },
+    {
+      "path": "art-m1hf/monsters/mob-fungo-violeta/portrait.png",
+      "bytes": 5206,
+      "sha256": "3bf8e290cf327e9721b74208154c1f6d0a8cbefd8dcd9d106858c310be55f34b"
+    },
+    {
+      "path": "art-m1hf/monsters/mob-galho-infectado/atlas.png",
+      "bytes": 54604,
+      "sha256": "18557440de8fe09eb42892fe1c74d91994aed5e18216daded61c8bfd6335e404"
+    },
+    {
+      "path": "art-m1hf/monsters/mob-galho-infectado/portrait.png",
+      "bytes": 5026,
+      "sha256": "ac96be46d0d7dd21f9acdd99ad2eee78eb0b0b060d9dd9bf9aa2e199665e8f9d"
+    },
+    {
+      "path": "art-m1hf/monsters/report.json",
+      "bytes": 2327,
+      "sha256": "61438576a783a591f3346bc99a9f0057fccea9b10c983f163a4c3887acf86490"
+    },
+    {
+      "path": "art-m1hf/oga-forest/forest_tiles.png",
+      "bytes": 4191,
+      "sha256": "962faa76d6fb8c076680cf7abe81e7d5350c9efb23e9d6966e4a05e97f194d10"
+    },
+    {
+      "path": "art/battle/murin-battle.webp",
+      "bytes": 8648,
+      "sha256": "47999ac3d6a0b404f550e0bc7a6dae4288cb24b3be638bf613a731740d559692"
+    },
+    {
+      "path": "art/battle/runtime-v84/idle.png",
+      "bytes": 1664837,
+      "sha256": "f597da9909787090ac48e1291ca692295a323dc4461638e773073dd1715543d4"
+    },
+    {
+      "path": "art/characters/peren/atlas.json",
+      "bytes": 9005,
+      "sha256": "781bbda19ddfd425778eabdc7f4d5ee20a6ef3890437f9067ff9ca16bafe6b11"
+    },
+    {
+      "path": "art/characters/peren/battler/casting/peren-casting-fire.png",
+      "bytes": 1212185,
+      "sha256": "5264a9f2332341c98e4f76b7867e36e146822414ad64ca37ff559ce47f34fdc7"
+    },
+    {
+      "path": "art/characters/peren/battler/casting/peren-casting-ice.png",
+      "bytes": 1694500,
+      "sha256": "2d39f3d6cea6d198ba3d49eec265cc7f9453c8c40132a9829e01857f428c9064"
+    },
+    {
+      "path": "art/characters/peren/battler/casting/peren-casting.png",
+      "bytes": 1762884,
+      "sha256": "4030589eb19c30b18af16657463b551ee58811d471996d1de55cd06504446538"
+    },
+    {
+      "path": "art/characters/peren/peren-atlas.png",
+      "bytes": 539737,
+      "sha256": "f15e70781f34c1fd94d9a4a1c77900911aa7a9e94b2a6f31b435f7c95ae6da87"
+    },
+    {
+      "path": "art/characters/peren/peren-herb-atlas.png",
+      "bytes": 213485,
+      "sha256": "39675de9f457a63103230422905984a72bac21e8adcba2aa2af5df76772b6c10"
+    },
+    {
+      "path": "art/characters/peren/peren-wounded-atlas.png",
+      "bytes": 143838,
+      "sha256": "4520292c92ae79e922a7cffebce5c51863639924cd1bcb9af7bfbe3a20474c78"
+    },
+    {
+      "path": "art/characters/peren/portrait-cast.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art/characters/peren/portrait-hurt.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art/characters/peren/portrait.png",
+      "bytes": 102252,
+      "sha256": "81ae05daca03276ace5c8b463a81a4036be6834ae2e978397cd8b9f58d9a6cbf"
+    },
+    {
+      "path": "art/monsters/mob-ettercap/atlas.png",
+      "bytes": 7568,
+      "sha256": "55b04c49eac4bbf9eb5ff17d240052bb762840d65dd93b792fae7b20f636024a"
+    },
+    {
+      "path": "art/monsters/mob-ettercap/meta.json",
+      "bytes": 1042,
+      "sha256": "1b42dfbfcec144e4c5a7207fe44c235ecbfc87eb365335a0af52facf2e08e23b"
+    },
+    {
+      "path": "art/monsters/mob-ettercap/portrait.png",
+      "bytes": 1794,
+      "sha256": "e085ba8e3705a336064088062dd63fe1f41fa08acafc035ce1cb529c0a90bd8a"
+    },
+    {
+      "path": "art/monsters/mob-fungo-violeta/atlas.png",
+      "bytes": 6682,
+      "sha256": "d9729eaa535922ebcdeee0f0b98298703fab081ebe87c3fb810d7f7f5cc73485"
+    },
+    {
+      "path": "art/monsters/mob-fungo-violeta/meta.json",
+      "bytes": 1052,
+      "sha256": "e29fd7a1cf766f6562d0f23e85d743234800d73d69104aece60dbd7dc9a06945"
+    },
+    {
+      "path": "art/monsters/mob-fungo-violeta/portrait.png",
+      "bytes": 1686,
+      "sha256": "331ba4eba5612c6886ede78b509860737463b4f228f13910e85002a88e06f88a"
+    },
+    {
+      "path": "art/monsters/mob-galho-infectado/atlas.png",
+      "bytes": 8588,
+      "sha256": "a78705303e38bcfada78ce1fd54e0b7a262838a15a73e801f20acbc8b43da7e4"
+    },
+    {
+      "path": "art/monsters/mob-galho-infectado/meta.json",
+      "bytes": 1056,
+      "sha256": "e54ca706dda604287889814def40d937a2eea5ca67c409ee5f5beca3e99e3b39"
+    },
+    {
+      "path": "art/monsters/mob-galho-infectado/portrait.png",
+      "bytes": 1814,
+      "sha256": "b9946062a14873ba02941fa6191143b5d403cf72c14004fe518504f0d277c218"
+    },
+    {
+      "path": "art/regions/floresta-murin/bush.png",
+      "bytes": 313,
+      "sha256": "083e6605b64642ac5f4505c747021e906fbc160656bc6c3cd903f3c4cc8e1182"
+    },
+    {
+      "path": "art/regions/floresta-murin/exit.png",
+      "bytes": 225,
+      "sha256": "54ab5cd293e55f59683c00bcec2eca8b88ed6d8fe528aa85061af6396d23572a"
+    },
+    {
+      "path": "art/regions/floresta-murin/ground-tiles.png",
+      "bytes": 3806,
+      "sha256": "0932de95c26e32420f1704d12901db356fca20cd38538beaba671166dd1631d2"
+    },
+    {
+      "path": "art/regions/floresta-murin/herb.png",
+      "bytes": 287,
+      "sha256": "97c7dd22ecef66311550694ec6f078c8078c96d35550d635b5afb47688df9abd"
+    },
+    {
+      "path": "art/regions/floresta-murin/mushroom.png",
+      "bytes": 232,
+      "sha256": "8cd596d75753d5a7c7bdac4f218a355241d8832dbc290f9f0d7eb79d9b3d50a5"
+    },
+    {
+      "path": "art/regions/floresta-murin/rune.png",
+      "bytes": 241,
+      "sha256": "1d09514bd87a386db92e828e16c57834647d46177713b800eeafc05b021f2615"
+    },
+    {
+      "path": "art/regions/floresta-murin/stone.png",
+      "bytes": 264,
+      "sha256": "215d8f55b338efc2808a6e6d7f3b2d216ba6732bd92a78aee238b1299c524b56"
+    },
+    {
+      "path": "art/regions/floresta-murin/tree-0.png",
+      "bytes": 943,
+      "sha256": "1a445ea8b3c9f8ce854e1bffc56c3f66779bef245eb78079bd7f1c252baf5a83"
+    },
+    {
+      "path": "art/regions/floresta-murin/tree-1.png",
+      "bytes": 1012,
+      "sha256": "c6e69f50633323a428ec6b4eaf42291dfc3b39ac7cfd8fc2e1229f9ba319cc63"
+    },
+    {
+      "path": "art/regions/floresta-murin/tree-2.png",
+      "bytes": 993,
+      "sha256": "fe8868d3a8dea4c6f2f25b1dda0a7541c2aad06fbb87c672e2dacdfacc3a9199"
+    },
+    {
+      "path": "art/regions/portomonte/visao-carcaca.webp",
+      "bytes": 137688,
+      "sha256": "bfbecf4607ad599d656b5b26ed8429d18473fafbdd9785cbf513fa977c53ae27"
+    },
+    {
+      "path": "art/vfx/arcane.png",
+      "bytes": 6544,
+      "sha256": "b6065adef4d7951f8af723599b27828a9529970bbef3ecd0145493abe4d5a1a0"
+    },
+    {
+      "path": "art/vfx/fire.png",
+      "bytes": 6249,
+      "sha256": "f71bead34ddabc2af73b561782ca29150b82616f982af30f89d6a0be06082bee"
+    },
+    {
+      "path": "art/vfx/ice.png",
+      "bytes": 9958,
+      "sha256": "ea99f5e21fc4ba2dfcc4a627e6b66fb165c7c030760fe4493ddbbcd8c7df573e"
+    },
+    {
+      "path": "asset-audition.html",
+      "bytes": 5450,
+      "sha256": "1abf782540793154c98e029a15d5f86b9386970364a152adc67a9d98e6a0c62f"
+    },
+    {
+      "path": "assets/game-Cu_7JkFS.js",
+      "bytes": 1823399,
+      "sha256": "9e37f7ddcd282f9a4a250122ac8decc7fa71cd7bfdc40df6c2ca244bd2d18e3a"
+    },
+    {
+      "path": "assets/game-jZEJi5FT.css",
+      "bytes": 71029,
+      "sha256": "27e03517bb7fe6a67545fead9dfd54593fa86a17f3499f5e66a5dc1eb06fa3a3"
+    },
+    {
+      "path": "compare.html",
+      "bytes": 14712,
+      "sha256": "4145b025062888c0295f0655cb6acb1cda46095763662fe24c372aa13a054d45"
+    },
+    {
+      "path": "data/cidades.json",
+      "bytes": 7339,
+      "sha256": "ea58c692a17b4718c29ed76947a1414995061389df13593e0799b7fb12dcef76"
+    },
+    {
+      "path": "data/curadoria_ingredientes.json",
+      "bytes": 95573,
+      "sha256": "28f00d7162300d459085c9d498935ff21174a25129f3193866071a4fc5fcc20e"
+    },
+    {
+      "path": "data/expedicoes.json",
+      "bytes": 2169,
+      "sha256": "7e5ac07421f421ed0387097be4fb3b3a76d933e66ed6aa422dad2edd92452a11"
+    },
+    {
+      "path": "data/itens.json",
+      "bytes": 1193150,
+      "sha256": "8e963525625401f2e9daec9f2e3d35c5f04734993a5c88991e0473eb8b7fa56c"
+    },
+    {
+      "path": "data/magias.json",
+      "bytes": 130207,
+      "sha256": "c4453c76b092ebef2fd20eb15879a445af688da5156f8383d3e1a15fddf8b9b6"
+    },
+    {
+      "path": "data/manifesto_dados.json",
+      "bytes": 1313,
+      "sha256": "0de98c748cbb4df0b86bb384b5ce326eeb353157f551426dae4d8210208a806c"
+    },
+    {
+      "path": "data/missoes.json",
+      "bytes": 14735,
+      "sha256": "62ee5c0cb4f4c1a6c173afb0dec82d057c17ce5374c08bc0b93da6f6a43fe51e"
+    },
+    {
+      "path": "data/monstros.json",
+      "bytes": 79727,
+      "sha256": "fb2f220d7826f3b4b03c5e1d01b732c7607b6e23a320482da7111054326ce0f1"
+    },
+    {
+      "path": "data/receitas.json",
+      "bytes": 1204280,
+      "sha256": "d5554546756393980428b54f78c62b66fd3b6b32f993dd01ab4e32ad87cfdbfc"
+    },
+    {
+      "path": "data/reliquias_dnd.json",
+      "bytes": 102272,
+      "sha256": "eabb9644bf97d8b33427589e0653b0fafd0c7f289fc44edf28cef8e713f63d20"
+    },
+    {
+      "path": "demo-sw.js",
+      "bytes": 6227,
+      "sha256": "4e2f0c502678f6ae1531991baafd3ea5da6e9fd2e429e131580aea33c78a2a8f"
+    },
+    {
+      "path": "field-gamepad-adapter.js",
+      "bytes": 2992,
+      "sha256": "0d731cb6c25fa72840cba2b9a4ef72b25aa109411c2ef191af381e07a3a235e8"
+    },
+    {
+      "path": "field-gamepad.js",
+      "bytes": 2423,
+      "sha256": "c12383067df231a094deb68d6770b0f6a3b0909d1c3833bc8c9f75866e898cf4"
+    },
+    {
+      "path": "icons/icon-192.png",
+      "bytes": 87309,
+      "sha256": "47a550691b5427b50537290db67420f812fd5e1d269e33eeb0fcf76d98b728b0"
+    },
+    {
+      "path": "icons/icon-512.png",
+      "bytes": 556167,
+      "sha256": "c81763839b9c1a3ea7c87127b14ee302776ededa60cd8811c91ad88c238f4342"
+    },
+    {
+      "path": "index.html",
+      "bytes": 47545,
+      "sha256": "0b291b0393ed29af7a9da97f1d5e26e56015e9152783cb1377fa316b3154491d"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 563,
+      "sha256": "448b7b8b90e3056214cc2224fc138bcdee1958d963ea95c6bb185c12c778336f"
+    },
+    {
+      "path": "release/rollback-demo-sw.js",
+      "bytes": 854,
+      "sha256": "1d1d152fc20a5f79440b0f3e80ba8c5032b41c6c2f3bd5fa0455fbe388dc30da"
+    },
+    {
+      "path": "review.html",
+      "bytes": 14355,
+      "sha256": "d9c7050b9f3cf03aa211aae86e0626d026361dee54dd95be74a03667863b3e0e"
+    },
+    {
+      "path": "scenes/merchants/alina.svg",
+      "bytes": 1690,
+      "sha256": "51598328283f936493addfa6becaaf78a132f2ad5e1a6ea40e6aa603345230df"
+    },
+    {
+      "path": "scenes/merchants/jonathan.svg",
+      "bytes": 1650,
+      "sha256": "c91bf0eb5ef97042fe8e60beb431a24eb0b4d83783010a0a19b50e6301f159e8"
+    },
+    {
+      "path": "scenes/merchants/sofia.svg",
+      "bytes": 1690,
+      "sha256": "2486bd797f6f069c0ded049903cbae9d99a46a528d5df9bb1494c88158147cf4"
+    },
+    {
+      "path": "scenes/portomonte-market.svg",
+      "bytes": 3439,
+      "sha256": "47af8eaef8996522fe4cc353de56676d8d7980485cc02788841a574e687b5430"
+    },
+    {
+      "path": "scenes/portomonte-workshop.svg",
+      "bytes": 7696,
+      "sha256": "4c7579d918432cf33def54f1503cbc8409c965b9c446527989b73fffd5e72e51"
+    },
+    {
+      "path": "teste.html",
+      "bytes": 14663,
+      "sha256": "02ee23643c745ecffcfdf07554aeafaad391cb393784ce2e7e3093594b968130"
+    }
+  ]
+}

@@ -9,7 +9,9 @@ const root=resolve(import.meta.dirname,'../..'),dist=join(root,'phaser-lab/dist'
 const main='220a042577d5a5f0130f9a2857dc44e3db8d5477',previous='abd24bd8aa4e9a57865a73370b9b57a5e4875543',candidate=process.env.PEREN_CANDIDATE_SHA;
 assert.match(candidate||'',/^[0-9a-f]{40}$/);
 const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
-assert.equal(git(root,'rev-parse','FETCH_HEAD'),main);
+// Historical compatibility fixture: main now may include the approved C43 deployment.
+// Continue proving upgrade/rollback against the pinned pre-publication baseline.
+assert.ok([main,'543c72d04267b0b770c6324d3bad7cff17577571'].includes(git(root,'rev-parse','FETCH_HEAD')));
 assert.equal(git(root,'diff','--name-only',candidate,'HEAD'),'');
 const tmp=mkdtempSync(join(tmpdir(),'peren-c42-')),site=join(tmp,'site'),url='http://127.0.0.1:4174/prealfa/',prefix='peren-phaser-rc1-'+encodeURIComponent('/prealfa/')+'-';
 let server,browser,worktree=false;

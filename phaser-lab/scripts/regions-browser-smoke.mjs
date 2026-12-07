@@ -21,6 +21,21 @@ try{
   ['boca-abismo','boca-abismo'],['murin','portomonte']
  ];
  let mined=null;
+ const retreatIfNeeded=async()=>{
+  if(await page.locator('#encounterModal').isVisible()){
+   await page.locator('#retreatBeast').click();
+   await page.waitForSelector('#encounterModal',{state:'hidden'});
+  }
+ };
+ const returnToCity=async()=>{
+  for(let attempt=0;attempt<4;attempt++){
+   await retreatIfNeeded();
+   if(await page.locator('#hub').isVisible())return;
+   await page.keyboard.press('Escape');
+   if(await page.locator('#hub').isVisible())return;
+  }
+  await page.waitForSelector('#hub:not([hidden])');
+ };
  for(const [region,city] of destinations){
   // O teste da viagem agora provisiona o personagem de verdade: viagens
   // consecutivas sem comida e sono são perigosas por design, não bugs de mapa.
@@ -68,13 +83,30 @@ try{
   assert.ok(snapshot.seed.startsWith(region+'-'));
   assert.ok(snapshot.nodes>=12);
   if(region==='thargrid'){
+   // Exercise the actual encounter modal, not a disabled creature AI. A forced
+   // contact is a deterministic QA fixture; resolve it via the real retreat UI.
+   await retreatIfNeeded();
+   const encounterBefore=await page.evaluate(()=>{
+    const scene=window.__perenLab.scene.getScene('ExplorationScene');
+    if(!scene.activeEncounter){const beast=scene.beasts[0];if(!beast)throw Error('Missing regional beast');scene.openEncounter(beast);}
+    const saved=window.__perenProgress.save.character;
+    scene.command('gather');
+    return {bag:saved.bag,gold:saved.gold,kills:saved.kills,gathering:scene.isGathering};
+   });
+   await page.waitForSelector('#encounterModal:not([hidden])');
+   assert.equal(encounterBefore.gathering,false);
+   assert.equal(await page.locator('#controls').evaluate(e=>e.inert),true);
+   await retreatIfNeeded();
+   const encounterAfter=await page.evaluate(()=>{const s=window.__perenProgress.save.character;return {bag:s.bag,gold:s.gold,kills:s.kills};});
+   assert.deepEqual(encounterAfter,{bag:encounterBefore.bag,gold:encounterBefore.gold,kills:encounterBefore.kills});
    const scene=await page.evaluate(()=>{
     const game=window.__perenLab,scene=game.scene.getScene('ExplorationScene');
     const node=scene.world.nodes.find(x=>x.kind==='ore'&&!scene.collected.has(x.id));
     scene.player.body.reset((node.x+.5)*32,(node.y+.5)*32);
     return {id:node.id,itemId:node.itemId,seed:scene.world.seed,before:window.__perenProgress.save.character.bag[node.itemId]||0,count:node.count};
    });
-   await page.waitForFunction(()=>document.getElementById('gatherBtn').textContent.includes('EXTRAIR'));
+   await page.waitForFunction(()=>document.getElementById('encounterModal').hidden&&document.getElementById('gatherBtn').textContent.includes('EXTRAIR'));
+   assert.equal(await page.locator('#controls').evaluate(e=>e.inert),false);
    await page.locator('#gatherBtn').click();
    await page.waitForFunction(id=>window.__perenLab.scene.getScene('ExplorationScene').collected.has(id),scene.id,{timeout:10000});
    const stored=await page.evaluate(id=>{
@@ -89,8 +121,7 @@ try{
    await page.locator('#invClose').click();
    assert.equal(await page.evaluate(()=>window.__perenLab.scene.isActive('ExplorationScene')),true);
   }
-  await page.keyboard.press('Escape');
-  await page.waitForSelector('#hub:not([hidden])');
+  await returnToCity();
   assert.ok((await page.locator('#hubCityName').textContent()).trim().length>2);
   assert.equal(await page.evaluate(()=>window.__perenProgress.save.character.city),city);
  }
@@ -102,7 +133,7 @@ try{
  await page.locator('#travelRegion').click();
  await page.waitForFunction(seed=>window.__perenLab.scene.getScene('ExplorationScene')?.world?.seed===seed&&window.__perenLab.scene.isActive('ExplorationScene'),mined.seed);
  assert.equal(await page.evaluate(id=>window.__perenLab.scene.getScene('ExplorationScene').collected.has(id),mined.id),true);
- await page.keyboard.press('Escape');await page.waitForSelector('#hub:not([hidden])');
+ await returnToCity();
  // Mürin's original route is more than 24h old by this point.
  await page.locator('#regionSelect').selectOption('murin');
  const needs=await page.evaluate(()=>window.__perenProgress.save.character.survival);
@@ -110,7 +141,7 @@ try{
  if(needs.rest<65){await page.locator('#sleepHours').selectOption('8');await page.locator('#endDayBtn').click();}
  await page.locator('#travelRegion').click();
  await page.waitForFunction(()=>window.__perenLab.scene.getScene('ExplorationScene')?.world?.regionId==='murin'&&window.__perenLab.scene.isActive('ExplorationScene'));
- await page.keyboard.press('Escape');await page.waitForSelector('#hub:not([hidden])');
+ await returnToCity();
  await page.locator('#resetForest').click();
  await page.waitForSelector('#controls:not([hidden])');
  assert.equal(await page.evaluate(()=>window.__perenLab.scene.getScene('ExplorationScene').world.regionId),'murin');
