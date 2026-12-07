@@ -489,7 +489,7 @@ export function applyTransaction(env,command,c){
  }
  result.cost={...result.cost,dailyActions:0,minutes:next.worlds.clock.dimension==='carcaca'?duration:0};
  result.date=erisianDate(next.worlds.clock).label;
- if(type==='victory'||type==='escape'){result.preparedSpent=battleSpent;if(battleHostile.length)result.hostileReceipts=battleHostile;}
+ if(type==='victory'||type==='escape'){result.preparedSpent=battleSpent;if(battleHostile.length){result.hostileReceipts=battleHostile;result.hostileEnemyId=command.battle.enemyId;result.hostileFinalRound=command.battle.round;}}
  if(key)next.ledger[key]=result;
  validateRegistry(registry,char.alchemy.preparations,next.ledger,c);
  regenerationSchedules(next);modifierSchedules(next);
