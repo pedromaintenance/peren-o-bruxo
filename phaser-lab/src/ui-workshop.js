@@ -143,6 +143,21 @@ export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>
     alchemy.show(station==='alquimia');
     return model;
   }
+  function alchemyControls(){
+    return [...root.querySelectorAll('#alchemySidebar button:not(:disabled),#alchemyWorkbench button:not(:disabled),#alchemyResult button:not(:disabled),#alchemySidebar select:not(:disabled),#alchemyWorkbench select:not(:disabled),#alchemyResult select:not(:disabled)')].filter(e=>e.getClientRects().length);
+  }
+  function dynamicPad(key){
+    if(!alchemy.isDynamic())return false;
+    const controls=alchemyControls();if(!controls.length)return true;
+    const index=controls.indexOf(doc.activeElement),current=controls[index];
+    if(key.up||key.down){const next=controls[index<0?0:Math.max(0,Math.min(controls.length-1,index+(key.down?1:-1)))];next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'});}
+    else if((key.left||key.right)&&current?.tagName==='SELECT'){
+      const options=[...current.options],dir=key.right?1:-1;let i=current.selectedIndex+dir;
+      while(i>=0&&i<options.length&&options[i].disabled)i+=dir;
+      if(i>=0&&i<options.length){current.selectedIndex=i;current.dispatchEvent(new Event('change',{bubbles:true}));if(current.isConnected)current.focus({preventScroll:true});}
+    }else if(key.a){if(current?.tagName==='BUTTON')current.click();else if(!current)controls[0].focus({preventScroll:true});}
+    return true;
+  }
   function make(){
     // A no controle não pode executar a receita legada escondida sob a bancada.
     if(alchemy.isDynamic())return false;
@@ -196,7 +211,7 @@ export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>
   root.addEventListener('keydown',event=>{
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();return;}
     if(event.key==='Tab'){
-      const focusable=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(n=>n.offsetParent!==null);
+      const focusable=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled)')].filter(n=>n.offsetParent!==null);
       if(!focusable.length)return;
       if(event.shiftKey&&doc.activeElement===focusable[0]){event.preventDefault();focusable.at(-1).focus();}
       if(!event.shiftKey&&doc.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
@@ -213,5 +228,5 @@ export function createWorkshopScreen({document:doc,bridge,catalogs,onChange=()=>
       if(event.key==='ArrowLeft'){event.preventDefault();cycleStation(-1);}
     }
   });
-  return {open,close,isOpen,render,make,move,cycleStation,get view(){return model;}};
+  return {open,close,isOpen,render,make,move,cycleStation,dynamicPad,get view(){return model;}};
 }

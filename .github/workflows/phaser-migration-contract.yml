@@ -46,6 +46,8 @@ jobs:
         run: node scripts/cycle25-consolidation.mjs
       - name: Auditar profissões e requisitos de encantamento
         run: node scripts/cycle28-profession-audit.mjs
+      - name: Auditar dificuldade regional e arbitragem comercial
+        run: node scripts/cycle30-combat-audit.mjs
       - name: Compilar Phaser com catálogos da raiz
         run: npm run build
       - name: Instalar Chromium para a prova da bancada real
@@ -83,9 +85,12 @@ jobs:
         run: node scripts/research-browser-smoke.mjs
       - name: Validar encomendas profissionais no navegador
         run: node scripts/professional-orders-browser-smoke.mjs
+      - name: Validar navegação alquímica no jogo com Xbox simulado
+        run: node scripts/cycle30-gamepad-browser.mjs
       - name: Empacotar RC1 com suporte offline
         env:
           PEREN_RC1_PACKAGE: '1'
+          PEREN_PLAYTEST_C30: '1'
         run: node scripts/prepare-demo.mjs
       - name: Validar recarga offline RC1 em desktop e mobile
         env:
@@ -112,6 +117,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: peren-prealfa-c29-candidate
+          name: peren-prealfa-c30-candidate
           path: phaser-lab/dist/
           retention-days: 14
