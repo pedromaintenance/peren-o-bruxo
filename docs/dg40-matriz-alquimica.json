@@ -1,0 +1,799 @@
+{
+  "schema": "peren.dg40.audit.v1",
+  "base": "8d7dd3ebf7676af32cac96eeaae7040aea77df7e",
+  "contrato": "e651f0aaa1e6881cc0123435e59de24717ae200d",
+  "total": 53,
+  "experimental": 23,
+  "bloqueado": 30,
+  "propriedades": [
+    {
+      "id": "aumentar_alteracao",
+      "nome": "Aumentar Alteração",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não concede magia nem muda escolas não relacionadas.",
+      "dependencia": "Executor por escola de magia",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 3,
+      "exemplo_fontes": [
+        "ing-burnt-spriggan-wood",
+        "ing-grass-pod"
+      ]
+    },
+    {
+      "id": "aumentar_carga",
+      "nome": "Aumentar Capacidade de Carga",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não cria espaço físico nem descarta excesso na expiração.",
+      "dependencia": "Massa completa e capacidade de carga",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 5,
+      "exemplo_fontes": [
+        "ing-creep-cluster",
+        "ing-netch-jelly"
+      ]
+    },
+    {
+      "id": "aumentar_carisma",
+      "nome": "Aumentar Carisma",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não implica controle mental nem sucesso automático.",
+      "dependencia": "Atributo/consumidor social",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-daedra-heart",
+        "ing-dragon-s-tongue"
+      ]
+    },
+    {
+      "id": "aumentar_conjuracao",
+      "nome": "Aumentar Conjuração",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não aumenta automaticamente número ou duração de invocações.",
+      "dependencia": "Sistema de invocações",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 16,
+      "exemplo_fontes": [
+        "ing-ancestor-moth-wing",
+        "ing-blue-mountain-flower"
+      ]
+    },
+    {
+      "id": "aumentar_constituicao",
+      "nome": "Aumentar Constituição",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não criar Stamina; não aumentar PV atual por inferência.",
+      "dependencia": "Atributo e consumidor próprios",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 183,
+      "exemplo_fontes": [
+        "ing-bear-claws",
+        "ing-blue-mountain-flower"
+      ]
+    },
+    {
+      "id": "aumentar_defesa",
+      "nome": "Aumentar Defesa",
+      "status": "experimental",
+      "via": "modificador pessoal; bálsamo",
+      "ciclo": "DG31/DG35",
+      "limite": "Defesa; maior bônus entre pessoal e material",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 25,
+      "exemplo_fontes": [
+        "ing-beehive-husk",
+        "ing-bleeding-crown"
+      ]
+    },
+    {
+      "id": "aumentar_destreza",
+      "nome": "Aumentar Destreza",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não equivale a velocidade de movimento.",
+      "dependencia": "Atributo e consumidor próprios",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 136,
+      "exemplo_fontes": [
+        "ing-bee",
+        "ing-blue-dartwing"
+      ]
+    },
+    {
+      "id": "aumentar_destruicao",
+      "nome": "Aumentar Destruição",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não transforma dano físico ou veneno em magia.",
+      "dependencia": "Executor por escola de magia",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 4,
+      "exemplo_fontes": [
+        "ing-ash-creep-cluster",
+        "ing-glow-dust"
+      ]
+    },
+    {
+      "id": "aumentar_encantamento",
+      "nome": "Aumentar Encantamento",
+      "status": "experimental",
+      "via": "modificador pessoal",
+      "ciclo": "DG31",
+      "limite": "Proficiência efetiva de Encantamento",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 17,
+      "exemplo_fontes": [
+        "ing-ancestor-moth-wing",
+        "ing-blue-butterfly-wing"
+      ]
+    },
+    {
+      "id": "aumentar_ferraria",
+      "nome": "Aumentar Ferraria",
+      "status": "experimental",
+      "via": "modificador pessoal",
+      "ciclo": "DG31",
+      "limite": "Proficiência efetiva de Forja",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-glowing-mushroom",
+        "ing-spriggan-sap"
+      ]
+    },
+    {
+      "id": "aumentar_forca",
+      "nome": "Aumentar Força",
+      "status": "experimental",
+      "via": "modificador pessoal; alteração permanente",
+      "ciclo": "DG31/DG36",
+      "limite": "Ataque físico, não atributo universal",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 30,
+      "exemplo_fontes": [
+        "ing-bear-claws",
+        "ing-fly-amanita"
+      ]
+    },
+    {
+      "id": "aumentar_furtividade",
+      "nome": "Aumentar Furtividade",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não torna invisível nem silencioso por si só.",
+      "dependencia": "Regra quantitativa de ocultação",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 20,
+      "exemplo_fontes": [
+        "ing-abecean-longfin",
+        "ing-ashen-grass-pod"
+      ]
+    },
+    {
+      "id": "aumentar_ilusao",
+      "nome": "Aumentar Ilusão",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Poção da Fada não concede bônus adicional por nome.",
+      "dependencia": "Executor por escola de magia",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 3,
+      "exemplo_fontes": [
+        "ing-dragon-s-tongue",
+        "ing-nightshade"
+      ]
+    },
+    {
+      "id": "aumentar_inteligencia",
+      "nome": "Aumentar Inteligência",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não concede magia conhecida nem conhecimento instantâneo.",
+      "dependencia": "Atributo e consumidor próprios",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-emperor-parasol-moss",
+        "ing-taproot"
+      ]
+    },
+    {
+      "id": "aumentar_magia",
+      "nome": "Aumentar Magia",
+      "status": "experimental",
+      "via": "modificador pessoal",
+      "ciclo": "DG31",
+      "limite": "PM máximo",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 26,
+      "exemplo_fontes": [
+        "ing-briar-heart",
+        "ing-daedra-heart"
+      ]
+    },
+    {
+      "id": "aumentar_percepcao",
+      "nome": "Aumentar Percepção",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não equivale a visão remota ou alcance ilimitado.",
+      "dependencia": "Percepção mecânica distinta de câmera",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 2,
+      "exemplo_fontes": [
+        "ing-eye-of-sabre-cat",
+        "ing-falmer-ear"
+      ]
+    },
+    {
+      "id": "aumentar_restauracao",
+      "nome": "Aumentar Restauração",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não cura por si só nem multiplica poção automaticamente.",
+      "dependencia": "Executor por escola de magia",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 14,
+      "exemplo_fontes": [
+        "ing-abecean-longfin",
+        "ing-cyrodilic-spadetail"
+      ]
+    },
+    {
+      "id": "aumentar_saude",
+      "nome": "Aumentar Saúde",
+      "status": "experimental",
+      "via": "modificador pessoal",
+      "ciclo": "DG31",
+      "limite": "PV máximo",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-bear-claws",
+        "ing-hanging-moss"
+      ]
+    },
+    {
+      "id": "curar_doenca",
+      "nome": "Curar doença",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não cura PV nem reverte vampirismo automaticamente.",
+      "dependencia": "Diagnóstico e tratamento de doenças",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 0,
+      "exemplo_fontes": null
+    },
+    {
+      "id": "dano_magia",
+      "nome": "Dano à Magia",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não altera máximo nem taxa por padrão.",
+      "dependencia": "PM de criaturas e rota",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 41,
+      "exemplo_fontes": [
+        "ing-butterfly-wing",
+        "ing-glow-dust"
+      ]
+    },
+    {
+      "id": "dano_saude",
+      "nome": "Dano à Saúde",
+      "status": "experimental",
+      "via": "arremesso hostil",
+      "ciclo": "DG34",
+      "limite": "PV inimigo; dano poison provisório",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 165,
+      "exemplo_fontes": [
+        "ing-crimson-nirnroot",
+        "ing-deathbell"
+      ]
+    },
+    {
+      "id": "diminuir_carisma",
+      "nome": "Diminuir Carisma",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não obriga terceiros a hostilidade.",
+      "dependencia": "Atributo/consumidor social de alvo",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-charred-skeever-hide",
+        "ing-namira-s-rot"
+      ]
+    },
+    {
+      "id": "diminuir_constituicao",
+      "nome": "Diminuir Constituição",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não equivale a dano à Saúde nem perda de Stamina.",
+      "dependencia": "Atributo e consumidor próprios",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 59,
+      "exemplo_fontes": [
+        "ing-ancestor-moth-wing",
+        "ing-ash-creep-cluster"
+      ]
+    },
+    {
+      "id": "diminuir_destreza",
+      "nome": "Diminuir Destreza",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não equivale a paralisia ou lentidão.",
+      "dependencia": "Atributo e consumidor próprios",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 47,
+      "exemplo_fontes": [
+        "ing-blue-butterfly-wing",
+        "ing-burnt-spriggan-wood"
+      ]
+    },
+    {
+      "id": "diminuir_forca",
+      "nome": "Diminuir Força",
+      "status": "experimental",
+      "via": "arremesso hostil",
+      "ciclo": "DG34",
+      "limite": "Contribuição de ataque inimigo",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 9,
+      "exemplo_fontes": [
+        "ing-blisterwort",
+        "ing-canis-root"
+      ]
+    },
+    {
+      "id": "diminuir_magia",
+      "nome": "Diminuir Magia",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não confundir com Dano à Magia.",
+      "dependencia": "Capacidade vs eficácia e consumidor",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-hagraven-claw",
+        "ing-orange-dartwing"
+      ]
+    },
+    {
+      "id": "diminuir_regeneracao_magia",
+      "nome": "Diminuir Regeneração de Magia",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não subtrai PM imediatamente; degeneração não decidida.",
+      "dependencia": "Taxa de recuperação do alvo",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 10,
+      "exemplo_fontes": [
+        "ing-blue-butterfly-wing",
+        "ing-chicken-s-egg"
+      ]
+    },
+    {
+      "id": "diminuir_sabedoria",
+      "nome": "Diminuir Sabedoria",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não equivale a perda de memória ou controle mental.",
+      "dependencia": "Atributo e consumidor próprios",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 0,
+      "exemplo_fontes": null
+    },
+    {
+      "id": "diminuir_velocidade",
+      "nome": "Diminuir Velocidade",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não reduz Destreza nem concede imobilidade.",
+      "dependencia": "Estado hostil persistente na movimentação",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 2,
+      "exemplo_fontes": [
+        "ing-deathbell",
+        "ing-trama-root"
+      ]
+    },
+    {
+      "id": "fraqueza_eletricidade",
+      "nome": "Fraqueza à Eletricidade",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não cria dano, nem converte ameaça de outro tipo.",
+      "dependencia": "Ameaça elétrica tipada",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 10,
+      "exemplo_fontes": [
+        "ing-ashen-grass-pod",
+        "ing-bee"
+      ]
+    },
+    {
+      "id": "fraqueza_fogo",
+      "nome": "Fraqueza ao Fogo",
+      "status": "experimental",
+      "via": "arremesso hostil",
+      "ciclo": "DG34",
+      "limite": "Multiplicador de fogo",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 19,
+      "exemplo_fontes": [
+        "ing-bleeding-crown",
+        "ing-burnt-spriggan-wood"
+      ]
+    },
+    {
+      "id": "fraqueza_gelo",
+      "nome": "Fraqueza ao Gelo",
+      "status": "experimental",
+      "via": "arremesso hostil",
+      "ciclo": "DG34",
+      "limite": "Multiplicador de gelo",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 8,
+      "exemplo_fontes": [
+        "ing-abecean-longfin",
+        "ing-ash-hopper-jelly"
+      ]
+    },
+    {
+      "id": "fraqueza_magia",
+      "nome": "Fraqueza à Magia",
+      "status": "experimental",
+      "via": "arremesso hostil",
+      "ciclo": "DG34",
+      "limite": "Multiplicador arcano",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 10,
+      "exemplo_fontes": [
+        "ing-creep-cluster",
+        "ing-rock-warbler-egg"
+      ]
+    },
+    {
+      "id": "fraqueza_veneno",
+      "nome": "Fraqueza a Veneno",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não cria dano, nem converte ameaça de outro tipo.",
+      "dependencia": "Suscetibilidade tipada a dano poison",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 13,
+      "exemplo_fontes": [
+        "ing-chaurus-eggs",
+        "ing-deathbell"
+      ]
+    },
+    {
+      "id": "frenesi",
+      "nome": "Frenesi",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não impor ataque específico sem regra.",
+      "dependencia": "Combate com múltiplos participantes",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 12,
+      "exemplo_fontes": [
+        "ing-blisterwort",
+        "ing-boar-tusk"
+      ]
+    },
+    {
+      "id": "infligir_doenca",
+      "nome": "Infligir Doença",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não é dano imediato nem doença escolhida por nome aleatório.",
+      "dependencia": "Sistema de doenças",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-charred-skeever-hide",
+        "ing-skeever-tail"
+      ]
+    },
+    {
+      "id": "invisibilidade",
+      "nome": "Invisibilidade",
+      "status": "experimental",
+      "via": "tônico",
+      "ciclo": "DG33",
+      "limite": "Visão inimiga, não silêncio/contato",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 14,
+      "exemplo_fontes": [
+        "ing-chaurus-eggs",
+        "ing-crimson-nirnroot"
+      ]
+    },
+    {
+      "id": "medo",
+      "nome": "Medo",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não garante fuga nem obediência.",
+      "dependencia": "Comportamento de fuga inimiga",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 10,
+      "exemplo_fontes": [
+        "ing-blue-dartwing",
+        "ing-cyrodilic-spadetail"
+      ]
+    },
+    {
+      "id": "paralisia",
+      "nome": "Paralisia",
+      "status": "experimental",
+      "via": "arremesso hostil",
+      "ciclo": "DG34",
+      "limite": "Uma reação inimiga",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 19,
+      "exemplo_fontes": [
+        "ing-briar-heart",
+        "ing-canis-root"
+      ]
+    },
+    {
+      "id": "regenerar_magia",
+      "nome": "Regenerar Magia",
+      "status": "experimental",
+      "via": "regeneração",
+      "ciclo": "DG30",
+      "limite": "PM ao longo de 60 min",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 18,
+      "exemplo_fontes": [
+        "ing-dwarven-oil",
+        "ing-fire-salts"
+      ]
+    },
+    {
+      "id": "regenerar_saude",
+      "nome": "Regenerar Saúde",
+      "status": "experimental",
+      "via": "regeneração",
+      "ciclo": "DG30",
+      "limite": "PV ao longo de 60 min",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 24,
+      "exemplo_fontes": [
+        "ing-emperor-parasol-moss",
+        "ing-garlic"
+      ]
+    },
+    {
+      "id": "resistencia_eletricidade",
+      "nome": "Resistência à Eletricidade",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não implica imunidade ou proteção contra tipos não previstos.",
+      "dependencia": "Ameaça elétrica tipada",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 23,
+      "exemplo_fontes": [
+        "ing-ash-hopper-jelly",
+        "ing-blue-dartwing"
+      ]
+    },
+    {
+      "id": "resistencia_fogo",
+      "nome": "Resistência ao Fogo",
+      "status": "experimental",
+      "via": "modificador pessoal; bálsamo",
+      "ciclo": "DG32/DG35",
+      "limite": "Dano de fogo tipado",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 37,
+      "exemplo_fontes": [
+        "ing-ash-creep-cluster",
+        "ing-ashen-grass-pod"
+      ]
+    },
+    {
+      "id": "resistencia_gelo",
+      "nome": "Resistência ao Gelo",
+      "status": "experimental",
+      "via": "modificador pessoal",
+      "ciclo": "DG32",
+      "limite": "Dano de gelo tipado",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 24,
+      "exemplo_fontes": [
+        "ing-frost-mirriam",
+        "ing-frost-salts"
+      ]
+    },
+    {
+      "id": "resistencia_magia",
+      "nome": "Resistência à Magia",
+      "status": "experimental",
+      "via": "modificador pessoal",
+      "ciclo": "DG32",
+      "limite": "Apenas dano arcano",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 41,
+      "exemplo_fontes": [
+        "ing-bleeding-crown",
+        "ing-chicken-s-egg"
+      ]
+    },
+    {
+      "id": "resistencia_veneno",
+      "nome": "Resistência a Veneno",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não implica imunidade ou proteção contra tipos não previstos.",
+      "dependencia": "Ameaça de veneno recebida",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 39,
+      "exemplo_fontes": [
+        "ing-beehive-husk",
+        "ing-charred-skeever-hide"
+      ]
+    },
+    {
+      "id": "respirar_na_agua",
+      "nome": "Respirar na Água",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não equivale a nadar mais rápido ou resistir a pressão.",
+      "dependencia": "Ambiente subaquático e respiração",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 2,
+      "exemplo_fontes": [
+        "ing-histcarp",
+        "ing-nordic-barnacle"
+      ]
+    },
+    {
+      "id": "restaurar_magia",
+      "nome": "Restaurar Magia",
+      "status": "experimental",
+      "via": "restauração imediata",
+      "ciclo": "DG29",
+      "limite": "PM atual",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 75,
+      "exemplo_fontes": [
+        "ing-briar-heart",
+        "ing-creep-cluster"
+      ]
+    },
+    {
+      "id": "restaurar_saude",
+      "nome": "Restaurar Saúde",
+      "status": "experimental",
+      "via": "restauração imediata",
+      "ciclo": "DG29",
+      "limite": "PV atual; não revive",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 31,
+      "exemplo_fontes": [
+        "ing-ash-hopper-jelly",
+        "ing-blisterwort"
+      ]
+    },
+    {
+      "id": "vampirismo",
+      "nome": "Vampirismo",
+      "status": "experimental",
+      "via": "transformação progressiva",
+      "ciclo": "DG36",
+      "limite": "Natureza registrada; fisiologia pendente",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-briar-heart",
+        "ing-vampire-dust"
+      ]
+    },
+    {
+      "id": "velocidade",
+      "nome": "Velocidade",
+      "status": "experimental",
+      "via": "tônico",
+      "ciclo": "DG33",
+      "limite": "Movimento real, sem ações extras",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-blue-dartwing",
+        "ing-hawk-feathers"
+      ]
+    },
+    {
+      "id": "visao_a_distancia",
+      "nome": "Visão à Distância",
+      "status": "experimental",
+      "via": "tônico",
+      "ciclo": "DG33",
+      "limite": "Zoom da câmera",
+      "dependencia": null,
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-eye-of-sabre-cat",
+        "ing-hawk-feathers"
+      ]
+    },
+    {
+      "id": "voar",
+      "nome": "Voar",
+      "status": "bloqueado",
+      "via": null,
+      "ciclo": null,
+      "limite": "Não é teleporte nem imunidade a queda.",
+      "dependencia": "Navegação aérea e pouso",
+      "aprovacao_autoral_numerica": false,
+      "pares_exclusivos": 1,
+      "exemplo_fontes": [
+        "ing-felsaad-tern-feathers",
+        "ing-hawk-feathers"
+      ]
+    }
+  ]
+}
