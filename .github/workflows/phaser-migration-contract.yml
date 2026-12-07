@@ -39,6 +39,24 @@ jobs:
         env:
           PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
         run: bash phaser-lab/scripts/cycle41-release-gate.sh
+      - name: Verificar base e escopo operacional C42
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/prealfa-operacional-c42-20261207'
+        working-directory: .
+        env:
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          test "$(git rev-parse FETCH_HEAD)" = 220a042577d5a5f0130f9a2857dc44e3db8d5477
+          git merge-base --is-ancestor d3b30eb1b94e6370707717fe79bbd5dccab4a7d8 "$PEREN_CANDIDATE_SHA"
+          git diff --exit-code "$PEREN_CANDIDATE_SHA" HEAD --
+          git diff --exit-code FETCH_HEAD "$PEREN_CANDIDATE_SHA" -- data prealfa README.md ROADMAP.md .github/workflows/publicar-prealfa-phaser.yml docs/prealfa-release-trigger.md
+          while IFS= read -r path; do
+            case "$path" in
+              phaser-lab/scripts/prepare-demo.mjs|phaser-lab/scripts/cycle42-release-rehearsal.mjs|.github/workflows/phaser-migration-contract.yml|docs/prealfa-operacional-ciclo42.md|phaser-lab/RELEASE-C42.md) ;;
+              *) echo "Mudança operacional não autorizada: $path"; exit 1 ;;
+            esac
+          done < <(git diff --name-only d3b30eb1b94e6370707717fe79bbd5dccab4a7d8 "$PEREN_CANDIDATE_SHA")
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -124,7 +142,7 @@ jobs:
       - name: Empacotar RC1 com suporte offline
         env:
           PEREN_RC1_PACKAGE: '1'
-          PEREN_PLAYTEST_CYCLE: 'C41'
+          PEREN_PLAYTEST_CYCLE: 'C42'
         run: node scripts/prepare-demo.mjs
       - name: Validar recarga offline RC1 em desktop e mobile
         env:
@@ -134,6 +152,11 @@ jobs:
         run: node scripts/cycle38-offline-browser.mjs
       - name: Validar adaptador Xbox com Gamepad API simulada
         run: node scripts/m1hf-gamepad-browser.mjs
+      - name: Ensaiar publicação local e rollback C42
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/prealfa-operacional-c42-20261207'
+        env:
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/cycle42-release-rehearsal.mjs
       - name: Guardar relatório da auditoria de receitas
         if: always()
         uses: actions/upload-artifact@v4
@@ -153,6 +176,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: peren-prealfa-c41-candidate
+          name: peren-prealfa-c42-candidate
           path: phaser-lab/dist/
           retention-days: 14

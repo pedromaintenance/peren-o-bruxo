@@ -50,7 +50,7 @@ const manifest={
 await writeFile(join(dist,'manifest.webmanifest'),JSON.stringify(manifest,null,2)+'\n');
 await writeFile(join(dist,'.nojekyll'),'');
 html=html.replace(/<\/head>/i,'<link rel="manifest" href="./manifest.webmanifest"></head>');
-html=html.replace(/<\/body>/i,`<script>if('serviceWorker' in navigator && (location.pathname.includes('/${pagePath}/')${rc1?" || ['localhost','127.0.0.1'].includes(location.hostname)":''})){addEventListener('load',()=>navigator.serviceWorker.register('./demo-sw.js',{scope:'./'}).catch(err=>console.warn('Cache offline indisponível:',err)))}</script></body>`);
+html=html.replace(/<\/body>/i,`<script>if('serviceWorker' in navigator && (location.pathname.includes('/${pagePath}/')${rc1?" || location.pathname.includes('/prealfa/') || ['localhost','127.0.0.1'].includes(location.hostname)":''})){addEventListener('load',()=>navigator.serviceWorker.register('./demo-sw.js',{scope:'./'}).catch(err=>console.warn('Cache offline indisponível:',err)))}</script></body>`);
 await writeFile(join(dist,'index.html'),html);
 if(isolated||rc1){
   await copyFile(join(lab,'teste.html'),join(dist,'teste.html'));
@@ -58,7 +58,7 @@ if(isolated||rc1){
   await copyFile(join(lab,'src','gamepad.js'),join(dist,'field-gamepad-adapter.js'));
   await copyFile(join(lab,'field-gamepad.js'),join(dist,'field-gamepad.js'));
 }
-if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));}
+if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(playtestCycle==='C42')await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));}
 const all=await list(dist);
 if(!all.some(p=>p.startsWith('assets/')&&p.endsWith('.js')))throw Error('Missing compiled JS bundle');
 for(const n of ['itens','receitas','magias','monstros','cidades']){
@@ -69,12 +69,12 @@ const build=(process.env.GITHUB_SHA||'local').slice(0,12);
 // A service worker sharing an origin must NOT purge another application's caches.
 const cachePrefix=rc1?'peren-phaser-rc1-':isolated?'peren-phaser-m1hf-preview-':'peren-phaser-demo-';
 const worker=[
- 'const CACHE='+JSON.stringify(cachePrefix+build)+';',
- 'const CACHE_PREFIX='+JSON.stringify(cachePrefix)+';',
+ 'const CACHE_PREFIX='+JSON.stringify(cachePrefix)+'+'+(rc1?"encodeURIComponent(new URL(\'./\',self.location.href).pathname)+\'-\'":"''")+';',
+ 'const CACHE=CACHE_PREFIX+'+JSON.stringify(build)+';',
  'const FILES='+JSON.stringify(precache)+';',
  "self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()))});",
  "self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(CACHE_PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});",
- "self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const url=new URL(req.url),scope=new URL('./',self.location.href);if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;event.respondWith((async()=>{if(req.mode==='navigate'){try{const fresh=await fetch(req);if(fresh.ok)return fresh}catch{}const cachedPage=await caches.match(req,{ignoreSearch:true});if(cachedPage)return cachedPage;const page=url.pathname.slice(scope.pathname.length);if(page===''||page==='index.html')return await caches.match('./index.html')||Response.error();return Response.error()}const cached=await caches.match(req);if(cached)return cached;try{const response=await fetch(req);if(response.ok){const cache=await caches.open(CACHE);await cache.put(req,response.clone())}return response}catch{return Response.error()}})())});"
+ "self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const url=new URL(req.url),scope=new URL('./',self.location.href);if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;event.respondWith((async()=>{if(req.mode==='navigate'){try{const fresh=await fetch(req);if(fresh.ok)return fresh}catch{}const cache=await caches.open(CACHE);const cachedPage=await cache.match(req,{ignoreSearch:true});if(cachedPage)return cachedPage;const page=url.pathname.slice(scope.pathname.length);if(page===''||page==='index.html')return await cache.match('./index.html')||Response.error();return Response.error()}const cache=await caches.open(CACHE);const cached=await cache.match(req);if(cached)return cached;try{const response=await fetch(req);if(response.ok){const cache=await caches.open(CACHE);await cache.put(req,response.clone())}return response}catch{return Response.error()}})())});"
 ].join('\n\n');
 await writeFile(join(dist,'demo-sw.js'),worker+'\n');
 const built=await list(dist);
