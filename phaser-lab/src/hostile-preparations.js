@@ -58,8 +58,10 @@ export function validateHostileReceipts(original,spent,battle){
  const expected=spent.filter(id=>inspectHostilePreparation(original.find(p=>p.id===id)).ok);
  const rows=battle.hostileReceipts??[];
  if(!Array.isArray(rows)||rows.length!==expected.length||new Set(rows.map(r=>r?.id)).size!==rows.length)throw Error('Recibo hostil de combate divergente.');
+ let priorRound=0;
  for(const r of rows){
-  if(!r||Object.keys(r).length!==8||r.model!==HOSTILE_MODEL||!expected.includes(r.id)||r.target!==battle.key||r.enemyId!==battle.enemyId||!Number.isSafeInteger(r.round)||r.round<1||r.round>battle.round||r.outcome!==hostileOutcome(r.hitRoll,r.resistRoll))throw Error('Recibo hostil de combate divergente.');
+  if(!r||Object.keys(r).length!==8||r.model!==HOSTILE_MODEL||!expected.includes(r.id)||r.target!==battle.key||r.enemyId!==battle.enemyId||!Number.isSafeInteger(r.round)||r.round<=priorRound||!Number.isSafeInteger(battle.round)||r.round>battle.round||r.outcome!==hostileOutcome(r.hitRoll,r.resistRoll))throw Error('Recibo hostil de combate divergente.');
+  priorRound=r.round;
  }
  return rows;
 }
