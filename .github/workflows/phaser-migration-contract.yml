@@ -57,6 +57,24 @@ jobs:
               *) echo "Mudança operacional não autorizada: $path"; exit 1 ;;
             esac
           done < <(git diff --name-only d3b30eb1b94e6370707717fe79bbd5dccab4a7d8 "$PEREN_CANDIDATE_SHA")
+      - name: Verificar base e escopo de distribuição C43
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/prealfa-distribuicao-c43-20261207'
+        working-directory: .
+        env:
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          test "$(git rev-parse FETCH_HEAD)" = 220a042577d5a5f0130f9a2857dc44e3db8d5477
+          git merge-base --is-ancestor 0c84adda7b026627b98ced8ee68c456b813a477e "$PEREN_CANDIDATE_SHA"
+          git diff --exit-code "$PEREN_CANDIDATE_SHA" HEAD --
+          git diff --exit-code FETCH_HEAD "$PEREN_CANDIDATE_SHA" -- data prealfa README.md ROADMAP.md .github/workflows/publicar-prealfa-phaser.yml docs/prealfa-release-trigger.md
+          while IFS= read -r path; do
+            case "$path" in
+              phaser-lab/scripts/prepare-demo.mjs|phaser-lab/scripts/cycle42-release-rehearsal.mjs|phaser-lab/scripts/cycle43-package.mjs|phaser-lab/release/rollback-demo-sw.js|.github/workflows/phaser-migration-contract.yml|docs/prealfa-distribuicao-ciclo43.md|phaser-lab/RELEASE-C43.md) ;;
+              *) echo "Mudança de distribuição não autorizada: $path"; exit 1 ;;
+            esac
+          done < <(git diff --name-only 0c84adda7b026627b98ced8ee68c456b813a477e "$PEREN_CANDIDATE_SHA")
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -142,7 +160,8 @@ jobs:
       - name: Empacotar RC1 com suporte offline
         env:
           PEREN_RC1_PACKAGE: '1'
-          PEREN_PLAYTEST_CYCLE: 'C42'
+          PEREN_PLAYTEST_CYCLE: 'C43'
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/prepare-demo.mjs
       - name: Validar recarga offline RC1 em desktop e mobile
         env:
@@ -157,6 +176,21 @@ jobs:
         env:
           PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/cycle42-release-rehearsal.mjs
+      - name: Criar manifesto SHA-256 e provar rejeição de pacote adulterado
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/prealfa-distribuicao-c43-20261207'
+        env:
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/cycle43-package.mjs create
+          node scripts/cycle43-package.mjs selftest
+      - name: Ensaiar publicação e recuperação por service worker C43
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/prealfa-distribuicao-c43-20261207'
+        env:
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PEREN_AUTOMATIC_ROLLBACK: '1'
+        run: |
+          node scripts/cycle42-release-rehearsal.mjs
+          node scripts/cycle43-package.mjs verify
       - name: Guardar relatório da auditoria de receitas
         if: always()
         uses: actions/upload-artifact@v4
@@ -176,6 +210,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: peren-prealfa-c42-candidate
+          name: peren-prealfa-c43-candidate
           path: phaser-lab/dist/
+          include-hidden-files: true
           retention-days: 14
