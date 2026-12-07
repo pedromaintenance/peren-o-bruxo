@@ -6,7 +6,7 @@ import {purchasePrice,salePrice,marketQuote} from './progress.js';
 import {dailyOrder,matchingPreparations,relationInfo,orderReward} from './relations.js';
 import {factionOffers,politicalSnapshot,factionName} from './factions.js';
 import {refugeOffer,huntOffer,huntStatus} from './political-gameplay.js';
-import {merchantStockIds,merchantAccepts,stockAvailable,demandAvailable,merchantDay,preparationValue} from './economy.js';
+import {merchantStockIds,merchantAccepts,stockAvailable,demandAvailable,merchantDay,preparationValue,buyerDirectory} from './economy.js';
 import {inventoryCategory,itemSymbol} from './ui-inventory.js';
 
 // Existing M1d Portomonte trading list, kept byte-for-byte by item ID.
@@ -77,6 +77,7 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
  const isOpen=()=>!root.hidden;
  const orderPanel=el(doc,'section','trade-order-panel');orderPanel.id='tradeOrderPanel';seller.after(orderPanel);
  const politicsPanel=el(doc,'details','trade-order-panel');politicsPanel.id='tradeFactionPanel';const politicsSummary=el(doc,'summary','','Serviços políticos (opcionais)');const politicsContent=el(doc,'div','');politicsPanel.append(politicsSummary,politicsContent);orderPanel.after(politicsPanel);
+ const buyers=el(doc,'details','trade-order-panel');buyers.id='tradeBuyerDirectory';const buyersTitle=el(doc,'summary','','Onde vender meu saque?');const buyersContent=el(doc,'div','');buyers.append(buyersTitle,buyersContent);politicsPanel.after(buyers);
  function render({focusItem=false}={}){
    model=marketplaceViewModel(bridge.state,catalogs,{mode,merchantId,query:search.value,
      selectedId,quantity:Number(amount.value),limit,envelope:bridge.read()});
@@ -92,6 +93,20 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    put(doc,'tradeStockNotice',model.stockNotice);
    orderPanel.replaceChildren();
    const env=bridge.read(),city=catalogs.cidadesById[bridge.state.city],merchant=model.merchant;
+   buyers.hidden=mode!=='sell';
+   if(mode==='sell'){
+    buyersContent.replaceChildren();
+    buyersContent.append(el(doc,'p','','Compradores por mercadoria · demanda de hoje, não garantida após viagem. Itens equipados não são vendidos.'));
+    const equipped=new Set(Object.values(bridge.state.equip));
+    const entries=Object.keys(bridge.state.bag).filter(id=>!equipped.has(id)&&catalogs.itensById[id]).map(id=>({id,rows:buyerDirectory(env,catalogs,id)})).filter(x=>!x.rows.some(r=>r.local&&r.available>0));
+    buyersTitle.textContent='Onde vender meu saque? · '+entries.length+' tipos sem demanda local';
+    for(const x of entries.slice(0,20)){
+     const local=x.rows.filter(r=>r.local),remote=x.rows.filter(r=>!r.local),cities=[...new Set(remote.map(r=>r.cityName))];
+     buyersContent.append(el(doc,'strong','',catalogs.itensById[x.id].nome+' · '+bridge.state.bag[x.id]+' un.'),el(doc,'p','',local.length?'Demanda local esgotada. Alternativas: '+(cities.join(', ')||'aguarde reposição'):cities.length?'Compradores em: '+cities.join(', '):'Nenhum comprador cadastrado.'));
+    }
+    if(entries.length>20)buyersContent.append(el(doc,'p','','Exibindo os 20 primeiros tipos.'));
+    if(!entries.length)buyersContent.append(el(doc,'p','','Todos os itens não equipados possuem demanda local, ou a bolsa está vazia.'));
+   }
    const rel=relationInfo(bridge.state,city,merchant),order=dailyOrder(env,catalogs,merchant?.id);
    const snapshot=politicalSnapshot(env);politicsContent.replaceChildren();
    politicsSummary.textContent='Serviços políticos (opcionais) · '+snapshot.seats.join(', ');
