@@ -48,7 +48,7 @@ try{
  report.steps.isolatedPublish=true;report.changedFiles=changed.length;report.packageFiles=fileCount(join(site,'prealfa'));report.stagedCommit=deploy;
  assert.equal(await version(),'source_commit='+candidate);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__perenProgress?.difficulty==='original');
+ await page.goto(url+'?release=c42',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__perenProgress?.difficulty==='original');
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),old.key),old.bytes);
  assert.equal(await page.evaluate(()=>window.__perenProgress.save.character.gold),old.save.character.gold);
  await page.waitForFunction(async()=>{await navigator.serviceWorker.ready;return !!navigator.serviceWorker.controller;},null,{timeout:90000});
