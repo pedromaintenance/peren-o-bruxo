@@ -1,0 +1,36 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildCatalogs,newClassicState,stageFromClassic,PHASER_KEY} from '../src/progress.js';
+const read=n=>JSON.parse(readFileSync(new URL('../../data/'+n+'.json',import.meta.url)));
+const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(n=>[n,read(n)])));
+const raw=newClassicState(),ids=['ing-vampire-dust','ing-briar-heart'];for(const id of ids)raw.bag[id]=3;
+const initial=stageFromClassic(raw,c);
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));},{key:PHASER_KEY,save:initial});
+ await page.goto(process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ const saved=()=>page.evaluate(()=>window.__perenProgress.save);
+ await page.locator('#showCraft').click();await page.waitForSelector('#alchemySidebar:not([hidden])');
+ await page.locator('#alchemyFreeMode').click();await page.locator('#alchemyA').selectOption(ids[0]);await page.locator('#alchemyB').selectOption(ids[1]);await page.locator('#alchemyBrew').click();
+ await page.waitForFunction(()=>window.__perenProgress.save.character.alchemy.preparations.length===1);
+ const p=(await saved()).character.alchemy.preparations[0];assert.deepEqual(p.effects.map(e=>e.id),['vampirismo']);
+ await page.locator('#craftClose').click();await page.locator('#openBagHub').click();await page.waitForSelector('#inventoryUI:not([hidden])');
+ await page.locator('#invGrid [data-item-id="'+p.id+'"]').click();
+ assert.match(await page.locator('#invEvolution').textContent(),/TRANSFORMAÇÃO VAMPÍRICA/);
+ const before=await saved();
+ page.once('dialog',async d=>{assert.match(d.message(),/180 minutos/);await d.dismiss();});
+ await page.locator('#invEvolution').click();assert.deepEqual(await saved(),before);
+ page.once('dialog',async d=>{assert.match(d.message(),/Não há cura ou reversão/);await d.accept();});
+ await page.locator('#invEvolution').click();await page.waitForFunction(id=>window.__perenProgress.save.ledger['prepared-use:'+id]?.evolution,p.id);
+ const s=await saved(),receipt=s.ledger['prepared-use:'+p.id];
+ assert.equal(s.character.alchemy.preparations.length,0);assert.equal(receipt.evolution.kind,'vampirism');assert.equal(receipt.evolution.end,null);
+ await page.locator('#invClose').click();await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ assert.deepEqual((await saved()).ledger['prepared-use:'+p.id],receipt);
+ await page.locator('#goForest').click();await page.waitForSelector('#controls:not([hidden])');
+ assert.match(await page.locator('#hudEvolution').textContent(),/Transformação vampírica 0\/3/);
+ assert.deepEqual(errors,[]);console.log('DG36 browser: canonical brew, cancel, confirm, receipt, reload, HUD PASS');
+}finally{await browser.close();}
