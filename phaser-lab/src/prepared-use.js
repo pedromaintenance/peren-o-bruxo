@@ -5,6 +5,7 @@
  * Nenhum efeito de um lote pode ser descartado silenciosamente.
  */
 import {RESTORATION_BASE,restorationAmount,validatePotency} from './alchemy-potency.js';
+import {inspectHostilePreparation,validateHostileReceipts} from './hostile-preparations.js';
 import {samePreparation} from './preparation-identity.js';
 export const PREALPHA_RESTORATION=Object.freeze({
  restaurar_saude:{field:'playerHp',maximum:'playerMaxHp',amount:RESTORATION_BASE.restaurar_saude},
@@ -103,8 +104,9 @@ export function reconcileTrackedBattle(original,battle,timeline){
  const spent=original.filter(p=>!remaining.some(r=>r.id===p.id)).map(p=>p.id);
  if(new Set(battle.preparedSpent).size!==battle.preparedSpent.length||
     !samePreparation([...spent].sort(),[...battle.preparedSpent].sort())||
-    spent.some(id=>!inspectBattlePreparation(original.find(p=>p.id===id)).ok))
+    spent.some(id=>{const p=original.find(p=>p.id===id);return !inspectBattlePreparation(p).ok&&!inspectHostilePreparation(p).ok;}))
    throw Error('Consumo de preparados do combate divergente.');
  for(const p of battle.preparations||[])if(!samePreparation(p,original.find(x=>x.id===p.id)))throw Error('Composição de preparado no combate divergente.');
- return {remaining,spent};
+ const hostile=validateHostileReceipts(original,spent,battle);
+ return {remaining,spent,hostile};
 }
