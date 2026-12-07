@@ -21,7 +21,7 @@ export class BattleScene extends Phaser.Scene {
     const profile=this.registry.get('combatProfile')||defaultProfile();
     this.registry.set('combatProfile',profile);
     const {beast,key}=this.config;
-    this.state=newBattle(beast,profile,key);
+    this.state=newBattle(beast,profile,key);this.actions=[];
     this.rng=battleRng(key+':round');
     const w=this.scale.width,h=this.scale.height;
     this.region=this.registry.get('region')||regionFromSeed(this.registry.get('seed'));
@@ -174,7 +174,7 @@ export class BattleScene extends Phaser.Scene {
     if(this.busy||this.resolved||!this.state||this.state.status!=='active')return false;
     const result=stepBattle(this.state,action,this.rng);
     if(result.error){this.game.events.emit('peren-battle-error',result.error);return false;}
-    this.busy=true;this.announce();this.state=result.state;
+    this.actions.push(action);this.busy=true;this.announce();this.state=result.state;
     if(action==='flee'){this.announce();this.busy=false;return true;}
     await this.animatePlayer(action,result.events);
     await this.animateEnemy(result.events);
@@ -191,7 +191,7 @@ export class BattleScene extends Phaser.Scene {
     let next,applied,reward;
     if(bridge){
       let done;
-      try{done=bridge.finishBattle(this.state)}
+      try{done=bridge.finishBattle(this.state,this.actions)}
       catch(err){this.resolved=false;this.game.events.emit('peren-battle-error',`Não foi possível salvar: ${err.message}. Exporte ou libere armazenamento e tente novamente.`);return false;}
       next=bridge.combatProfile();applied=done.applied;reward=this.state.status==='won'?done.result:null;
     }else{
