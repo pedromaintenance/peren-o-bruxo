@@ -22,7 +22,7 @@ function simulate(name,city,work,trained=false){
  function act(command,optional=false){
   const before=JSON.stringify(e),oldGold=e.character.gold,oldTime=now();
   let t;
-  try{t=applyTransaction(e,command,c);}catch(err){
+  try{t=applyTransaction(e,command,c,{verifyBattles:true});}catch(err){
    assert.equal(JSON.stringify(e),before,'rejected transaction mutated input');
    if(!optional||!knownRejection.test(String(err.message)))throw err;
    const key=command.type+': '+err.message;totals.blocked[key]=(totals.blocked[key]||0)+1;return null;
@@ -136,16 +136,8 @@ const scenarios=[
   const world=buildExpedition(ctx.env.worlds.activeSeed);
   const beast=spawnRegionalCreatures(world).find(b=>!ctx.env.ledger['battle:'+encounterKey(world.seed,b.instanceId)]);
   if(!beast||!ctx.env.character.survival.alive)return;
-  const key=encounterKey(world.seed,beast.instanceId),rng=battleRng(key);
-  let b=newBattle(beast,toCombatProfile(ctx.env,c),key);const startPotions=b.potions;
-  for(let turn=0;turn<100&&b.status==='active';turn++){
-   const action=b.playerHp<b.playerMaxHp*.4&&b.potions>0?'potion':b.playerHp<b.playerMaxHp*.2?'flee':'attack';
-   const step=stepBattle(b,action,rng);assert.ok(!step.error,step.error);b=step.state;ctx.battles.turns++;
-  }
-  if(b.status==='active')b=stepBattle(b,'flee',rng).state;
-  const t=ctx.act({type:b.status==='won'?'victory':'escape',battle:b});
-  if(t.applied){ctx.battles[b.status]++;ctx.battles.potions+=startPotions-b.potions;}
-  if(ctx.env.character.survival.alive&&b.status==='won')for(const [id,quantity] of Object.entries(t.result.items||{}))ctx.act({type:'sell',id,quantity},true);
+  const t=fightQA(ctx,c,world,beast);
+  if(ctx.env.character.survival.alive&&t.status==='won')for(const [id,quantity] of Object.entries(t.items))ctx.act({type:'sell',id,quantity},true);
   if(ctx.env.character.survival.alive&&!(ctx.env.character.bag['ger-pocao-restauradora']>0))ctx.act({type:'buy',id:'ger-pocao-restauradora'},true);
  }),
  simulate('coletor-murin-com-risco','portomonte',(ctx,day)=>{
@@ -229,9 +221,9 @@ for(const r of c.receitas){
  if(r.ingredientes?.some(i=>!c.itensById[i.item]))p.missingCatalogInputs++;
 }
 for(const p of Object.values(professions))p.stations=[...p.stations].sort();
-const report={professions,probes,scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Original collection excludes walking and combat; risk variant uses shortest walk, 2 QA minutes per tile, static detection and at most two encounters, aborts on retreat, and pays repair at <=75% condition; hunter uses deterministic real battle turns, sells drops and buys one restorative when empty, without walking or equipment replacement; all policies exclude human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. Four artisan policies train from default skills, acquire materials before accepting weekly orders and produce exact batches. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
+const report={professions,probes,scope:'Actual engine transactions with strict battle replay and live RNG stream; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Original collection excludes walking and combat; risk variant uses shortest walk, 2 QA minutes per tile, static detection and at most two encounters, aborts on retreat, and pays repair at <=75% condition; hunter uses deterministic real battle turns, sells drops and buys one restorative when empty, without walking or equipment replacement; all policies exclude human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. Four artisan policies train from default skills, acquire materials before accepting weekly orders and produce exact batches. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
 mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
-writeFileSync(new URL('../qa/cycle29-artisans.json',import.meta.url),JSON.stringify(report,null,2));
+writeFileSync(new URL('../qa/cycle32-economy.json',import.meta.url),JSON.stringify(report,null,2));
 console.log(JSON.stringify({scenarios:scenarios.map(s=>({name:s.name,snapshots:s.snapshots.map(({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked,battles,income,expense,field})=>({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked,battles,income,expense,field}))})),nonnegativeSameCityResale:resale.length,professions,probes}));
 assert.equal(resale.length,0,'Nonnegative resale spread');
 assert.ok(probes.every(p=>!p.accepted),'Trust-boundary probe accepted');
