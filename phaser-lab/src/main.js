@@ -46,7 +46,7 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
 }
 const catalogs=buildCatalogs(data);
 let bridge;
-try{bridge=createProgressBridge(localStorage,catalogs)}
+try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true})}
 catch(error){
  // Only the isolated M1h-F preview offers recovery: no automatic reset or
  // access to other games' keys. The Phaser renderer has not started yet.
