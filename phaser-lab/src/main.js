@@ -519,6 +519,7 @@ function pollXbox(){
   if(workshop.isOpen()){
     if(key.b||key.menu){workshop.close();return;}
     if(key.x){workshop.cycleStation(1);return;}
+    if(workshop.dynamicPad(key))return;
     if(key.up)workshop.move(-1);
     else if(key.down)workshop.move(1);
     else if(key.a)workshop.make();
