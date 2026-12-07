@@ -5,7 +5,7 @@
 const MAX_IMPORT_BYTES=2_000_000;
 const short=value=>String(value??'').replace(/[\r\n\t]+/g,' ').slice(0,240);
 export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,confirmed,downloaded,validate}){
- if(!key||!key.startsWith('peren_phaser_save_m1hf_preview_'))
+ if(!['peren_phaser_save_m1hf_worlds_prealpha_v2','peren_phaser_save_m1hf_preview_v1'].includes(key))
   throw Error('Chave de prévia não reconhecida; recuperação bloqueada.');
  if(!downloaded)throw Error('Baixe antes uma cópia do save danificado.');
  if(!confirmed)throw Error('Recuperação cancelada sem modificar dados.');
