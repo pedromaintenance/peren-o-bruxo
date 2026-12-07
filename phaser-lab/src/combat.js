@@ -1,4 +1,5 @@
 /** Pure turn-combat engine (Phaser-independent). M1c is a safe sandbox, NOT the classic save. */
+import {incomingDamageType,copyResistances,mitigateIncomingDamage} from './typed-damage.js';
 import {hashSeed} from './world.js';
 import {REGIONAL_BESTIARY,damageFactor} from './bestiary.js';
 import {applyBattlePreparation,reconcileBattlePreparations} from './prepared-use.js';
@@ -24,7 +25,7 @@ export function newBattle(beast,profile,key){
  const m=BATTLE_MONSTERS[beast.type];if(!m)throw Error('Monster not supported: '+beast.type);
  if(!key||typeof key!=='string')throw Error('Battle requires a stable encounter key');
  return {key,enemyId:beast.type,enemyName:beast.name,maxHp:m.hp,hp:m.hp,attack:m.attack,defense:m.defense,
-   playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparationTimeline:profile.preparationTimeline??0,preparationStart:JSON.parse(JSON.stringify(profile.preparations||[])),preparedSpent:[],preparations:JSON.parse(JSON.stringify(profile.preparations||[])),playerAttack:profile.attack||null,playerDefense:profile.defense||null,learned:Array.isArray(profile.learned)?[...profile.learned]:null,
+   playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparationTimeline:profile.preparationTimeline??0,preparationStart:JSON.parse(JSON.stringify(profile.preparations||[])),preparedSpent:[],preparations:JSON.parse(JSON.stringify(profile.preparations||[])),playerAttack:profile.attack||null,playerDefense:profile.defense||null,playerResistances:copyResistances(profile.resistances),learned:Array.isArray(profile.learned)?[...profile.learned]:null,
    round:1,defending:false,frozen:0,burning:0,charged:false,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
 }
 const sample=rng=>clamp(Number(rng()),0,0.999999);
@@ -65,7 +66,7 @@ export function stepBattle(battle,action,rng=Math.random){
  if(b.burning>0){const burn=3;b.hp=Math.max(0,b.hp-burn);b.burning--;events.push({kind:'burn',damage:burn});if(b.hp===0){b.status='won';events.push({kind:'victory'});return {state:b,events}}}
  if(b.frozen>0){b.frozen--;b.charged=false;b.log.unshift(`${b.enemyName} não consegue reagir ao gelo.`);events.push({kind:'frozen'});}
  else if(REGIONAL_BESTIARY[b.enemyId]?.special&&!b.charged&&b.round%3===2){b.charged=true;b.log.unshift(b.enemyName+' prepara '+REGIONAL_BESTIARY[b.enemyId].special+'! Defenda-se ou interrompa com gelo.');events.push({kind:'charge',name:REGIONAL_BESTIARY[b.enemyId].special});}
- else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=b.playerDefense?Math.max(2,strike-Math.floor(b.playerDefense*.22)):strike;const actual=b.defending?Math.ceil(protectedStrike*.48):protectedStrike;b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:'physical'});}
+ else{const powerful=b.charged===true;b.charged=false;const strike=Math.max(2,Math.floor((b.attack*.48+2+Math.floor(roll()*4))*(powerful?1.7:1)));const protectedStrike=b.playerDefense?Math.max(2,strike-Math.floor(b.playerDefense*.22)):strike;const guarded=b.defending?Math.ceil(protectedStrike*.48):protectedStrike;const type=incomingDamageType(b.enemyId,powerful);const mitigated=mitigateIncomingDamage(guarded,type,b.playerResistances),actual=mitigated.damage;if(mitigated.percent)b.log.unshift('Resistência alquímica reduz o dano tipado.');b.playerHp=Math.max(0,b.playerHp-actual);b.log.unshift(`${b.enemyName} ${powerful?'desfere '+REGIONAL_BESTIARY[b.enemyId]?.special:'ataca'}: ${actual} PV.`);events.push({kind:'hit',source:'enemy',damage:actual,effect:type,...(mitigated.percent?{resistancePercent:mitigated.percent}: {})});}
  b.round++;
  if(b.playerHp===0){b.status='lost';events.push({kind:'defeat'});b.log.unshift('Peren cai diante da ameaça.');}
  return {state:b,events};
