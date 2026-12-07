@@ -1,6 +1,7 @@
 /** DG28 — inventory identity, local save validation and settlement.
  * Not a cryptographic seal or server-side anti-cheat. Explicit restore is rollback.
  */
+import {validateHostileReceipts} from './hostile-preparations.js';
 import {validatePotency} from './alchemy-potency.js';
 import {resolveAlchemyPair,validateAdvancedPreparation} from './alchemy.js';
 export const PREPARATION_REGISTRY_SCHEMA=1;
@@ -81,6 +82,8 @@ export function validateRegistry(registry,list,ledger,c){
   if(k.startsWith('battle:')&&r?.preparedSpent!==undefined){
    need(Array.isArray(r.preparedSpent)&&new Set(r.preparedSpent).size===r.preparedSpent.length,'Recibo de combate inválido.');
    for(const id of r.preparedSpent)need(registry.records[id]?.settlement?.reference===k,'Recibo de combate sem liquidação.');
+   const hostile=validateHostileReceipts(r.preparedSpent.map(id=>registry.records[id].source),r.preparedSpent,{key:k.slice(7),enemyId:r.hostileEnemyId,round:r.hostileFinalRound,hostileReceipts:r.hostileReceipts});
+   if(hostile.length)need(Object.hasOwn(c.monstrosById,r.hostileEnemyId)&&Number.isSafeInteger(r.hostileFinalRound)&&r.hostileFinalRound>0&&(r.type!=='victory'||r.monster===r.hostileEnemyId),'Alvo de recibo hostil divergente.');
   }
  }
  return registry;
