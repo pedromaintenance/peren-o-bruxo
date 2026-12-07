@@ -97,7 +97,7 @@ export function reconcileBattlePreparations(original,remaining){
  */
 export function reconcileTrackedBattle(original,battle,timeline){
  const remaining=reconcileBattlePreparations(original,battle.preparations||[]);
- if(!original.length&&battle.preparationStart===undefined&&battle.preparedSpent===undefined)return {remaining,spent:[]};
+ if(!original.length&&battle.preparationStart===undefined&&battle.preparedSpent===undefined){validateHostileReceipts(original,[],battle);return {remaining,spent:[]};}
  if(!Array.isArray(battle.preparationStart)||!Array.isArray(battle.preparedSpent)||
     !samePreparation(battle.preparationStart,original)||battle.preparationTimeline!==timeline)
    throw Error('Snapshot de preparados do combate divergente.');
