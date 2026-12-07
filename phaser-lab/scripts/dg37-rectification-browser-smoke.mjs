@@ -1,0 +1,35 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildCatalogs,newClassicState,stageFromClassic,PHASER_KEY} from '../src/progress.js';
+const read=n=>JSON.parse(readFileSync(new URL('../../data/'+n+'.json',import.meta.url)));
+const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(n=>[n,read(n)])));
+const raw=newClassicState(),ids=['ing-blisterwort','ing-canis-root','ing-daedra-heart','ing-dragon-s-tongue'];raw.skills.alquimia=1400;for(const id of ids)raw.bag[id]=3;
+const initial=stageFromClassic(raw,c);
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));},{key:PHASER_KEY,save:initial});
+ await page.goto(process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ const saved=()=>page.evaluate(()=>window.__perenProgress.save);
+ await page.locator('#showCraft').click();await page.waitForSelector('#alchemySidebar:not([hidden])');
+ await page.locator('#alchemyFreeMode').click();
+ for(const [i,id] of ids.entries())await page.locator('#alchemy'+'ABCD'[i]).selectOption(id);
+ await page.locator('#alchemyBrew').click();
+ await page.waitForFunction(()=>window.__perenProgress.save.character.alchemy.preparations.length===1);
+ const before=await saved(),p=before.character.alchemy.preparations[0];assert.equal(p.classification.kind,'impuro');
+ const select=async()=>{await page.locator('[data-rectify-preserve="'+p.id+'"]').selectOption('diminuir_forca');await page.locator('[data-rectify-remove="'+p.id+'"]').selectOption('aumentar_carisma');};
+ await select();page.once('dialog',async d=>{assert.match(d.message(),/20 ouro e 30 minutos/);await d.dismiss();});
+ await page.locator('[data-rectify="'+p.id+'"]').click();assert.deepEqual(await saved(),before);
+ await select();page.once('dialog',async d=>{assert.match(d.message(),/resíduo apenas registrado/);await d.accept();});
+ await page.locator('[data-rectify="'+p.id+'"]').click();
+ await page.waitForFunction(id=>window.__perenProgress.save.ledger['prepared-use:'+id]?.rectification,p.id);
+ const after=await saved(),product=after.character.alchemy.preparations[0];assert.notEqual(product.id,p.id);
+ assert.equal(product.family,'veneno');assert.equal(after.character.gold,before.character.gold-20);
+ assert.match(await page.locator('#alchemyCreated').textContent(),/Retificado/);
+ await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ assert.deepEqual((await saved()).ledger['prepared-use:'+p.id],after.ledger['prepared-use:'+p.id]);assert.deepEqual(errors,[]);
+ console.log('DG37 browser: Impure quartet, cancel, confirm, lineage and reload PASS');
+}finally{await browser.close();}
