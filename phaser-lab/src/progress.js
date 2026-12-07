@@ -164,7 +164,8 @@ function checkEnvelope(raw,c){
 }
 export function toCombatProfile(env,c){const s=projectArmor(projectedCharacter(env),env),stats=weaponStats(s,c),claims={};
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
- return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
+ const nature=vampireState(env).nature;
+ return {version:1,...(nature!=='natural'?{nature}:{}),level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
   playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,
   resistances:copyResistances({fire:Math.max(modifierBonus(s,'resist_fire'),armorBonus(s,'fire')),ice:modifierBonus(s,'resist_ice'),arcane:modifierBonus(s,'resist_arcane')}),
   potions:s.bag['ger-pocao-restauradora']||0,preparationTimeline:env.preparationTimeline??0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
