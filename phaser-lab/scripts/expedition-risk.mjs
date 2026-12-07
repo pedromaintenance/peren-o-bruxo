@@ -4,6 +4,8 @@ import {canDetect,worldWeather} from '../src/encounters.js';
 import {encounterKey,newBattle,stepBattle,battleRng} from '../src/combat.js';
 import {toCombatProfile} from '../src/progress.js';
 import {gearServiceQuote} from '../src/equipment-condition.js';
+import {clockPosition} from '../src/carcaca-time.js';
+import {routeRenewRemaining} from '../src/ecology.js';
 const key=p=>p.x+','+p.y;
 export function shortestWalk(world,from,to){
  const queue=[from],previous=new Map([[key(from),null]]);
@@ -23,6 +25,16 @@ export function walkQA(ctx,path){
  const steps=path.length-1;ctx.field.tiles+=steps;
  for(let left=steps*2;left>0&&ctx.env.character.survival.alive;left-=60)ctx.act({type:'passTime',minutes:Math.min(60,left)});
  return ctx.env.character.survival.alive;
+}
+// Food can itself complete the cooldown. Re-read before advancing time.
+export function waitForRouteQA(ctx,regionId,food){
+ const remaining=()=>routeRenewRemaining(ctx.env.worlds.routes?.[regionId],clockPosition(ctx.env.worlds.clock));
+ while(ctx.env.character.survival.alive&&remaining()>0){
+  food();if(!ctx.env.character.survival.alive)break;
+  const left=remaining();if(left<=0)break;
+  if(left>=480&&ctx.env.character.survival.rest<75)ctx.act({type:'sleep',hours:8});
+  else ctx.act({type:'passTime',minutes:Math.min(60,left)});
+ }
 }
 export function fightQA(ctx,c,world,beast,{tactic='physical',retreat=true,regionalPilot=false}={}){
  const key=encounterKey(world.seed,beast.instanceId),rng=battleRng(key+':round'),actions=[];
