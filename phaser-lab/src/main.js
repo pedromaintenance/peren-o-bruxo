@@ -229,6 +229,9 @@ function updateNeeds(){
  for(const [id,value] of [['hudHunger',Math.round(bio.hunger)+'%'],['hudRest',Math.round(bio.rest)+'%']])$(id).textContent=value;
  for(const [id,value] of [['hudHungerFill',bio.hunger],['hudRestFill',bio.rest]])$(id).style.width=value+'%';
  $('hudDay').textContent=clock.label;
+ const regen=bridge.regeneration,notice=$('hudRegeneration');
+ notice.hidden=!regen.length;
+ notice.textContent=regen.map(r=>(r.id==='regenerar_saude'?'Regenerar Saúde':'Regenerar Magia')+' · '+r.remaining+' min'+(r.frozen?' (suspensa)':'')).join(' | ');
  const light=lightForClock(bridge.clock),era=regionEpochState(regionFromSeed(app.registry.get('seed')).id,bridge.clock,bridge.historicalFlags);
  $('worldPhaseNotice').dataset.epoch=era.atmosphere;
  $('worldPhaseNotice').textContent=`${light.label} · ${clock.time} · ${era.subtitle||'Céu da Carcaça'}`;
