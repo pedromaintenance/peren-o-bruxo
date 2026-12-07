@@ -5,7 +5,8 @@
  */
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily,resolveAlchemyMix,discoverMix,mixtureFamily,validateAdvancedPreparation} from './alchemy.js';
-import {reconcileBattlePreparations,applyExplorationPreparation} from './prepared-use.js';
+import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use.js';
+import {validatePreparationList,initializeRegistry,validateRegistry,mintPreparationId,registerPreparation,settlePreparation} from './preparation-identity.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
 import {resourceAction,routeRenewRemaining} from './ecology.js';
 import {normalizeMarket,chooseMerchant,merchantDay,stockAvailable,demandAvailable,preparationValue} from './economy.js';
@@ -80,10 +81,8 @@ export function normalizeClassic(raw,catalog){
   const effects=[...new Set(arr.filter(a=>typeof a==='string'&&accepted.has(a)))].sort();
   if(effects.length)known[id]=effects;
  }
- n.alchemy={known,preparations:Array.isArray(rawAlchemy.preparations)?
-  rawAlchemy.preparations.slice(-400).filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.effects)&&Array.isArray(p.ingredients)):[],
+ n.alchemy={known,preparations:validatePreparationList(rawAlchemy.preparations===undefined?[]:rawAlchemy.preparations,catalog),
   failed:integer(rawAlchemy.failed,0,MAX_COUNT)};
- for(const p of n.alchemy.preparations)if(p.provenance==='dg27-preview-v1'||p.ingredients.length>2)validateAdvancedPreparation(p,catalog.curadoria_ingredientes);
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
@@ -146,13 +145,18 @@ function checkEnvelope(raw,c){
  if(!routes[id])routes[id]={seed:active,createdAt:clockPosition(out.worlds.clock)};
  out.worlds.routes=routes;
  out.worlds.market=normalizeMarket(world.market,c);
+ const timeline=raw.preparationTimeline??0;
+ if(!Number.isSafeInteger(timeline)||timeline<0)throw Error('Linha temporal de preparados inválida.');
+ if(raw.preparationTimeline!==undefined)out.preparationTimeline=timeline;
+ if(raw.preparationRegistry!==undefined)out.preparationRegistry=jsonCopy(validateRegistry(raw.preparationRegistry,out.character.alchemy.preparations,out.ledger,c));
+ else initializeRegistry(out.character.alchemy.preparations,out.ledger);
  return out;
 }
 export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
  return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
   playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,
-  potions:s.bag['ger-pocao-restauradora']||0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
+  potions:s.bag['ger-pocao-restauradora']||0,preparationTimeline:env.preparationTimeline??0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
 }
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
 export function inventoryTotal(s){return Object.values(s.bag).reduce((n,c)=>n+c,0)}
@@ -246,6 +250,9 @@ export function applyTransaction(env,command,c){
  if(type==='victory'||type==='escape')key=command.battle?.key?'battle:'+String(command.battle.key):null;
  if(key&&old.ledger[key])return {next:env,result:old.ledger[key],applied:false};
  const next=jsonCopy(old),char=next.character;let result={type};
+ const registry=next.preparationRegistry??initializeRegistry(char.alchemy.preparations,next.ledger);
+ next.preparationRegistry=registry;
+ let battleSpent=[];
  if(!canAct(char.survival))throw Error('Peren morreu. Nenhuma ação é permitida sem uma mecânica de ressurreição.');
  if(type==='collect'){
   const w=command.world,node=w?.nodes?.find(n=>n.id===command.nodeId);
@@ -260,7 +267,10 @@ export function applyTransaction(env,command,c){
   const reward=BATTLE_MONSTERS[b.enemyId];
   // XP and loot from same canonical monster; never from UI-supplied values.
   char.hp=integer(b.playerHp,0,maxClassicHp(char,c));char.mp=integer(b.playerMp,0,maxClassicMp(char));
-  char.alchemy.preparations=reconcileBattlePreparations(char.alchemy.preparations,b.preparations||[]);
+  const settled=reconcileTrackedBattle(char.alchemy.preparations,b,next.preparationTimeline??0);
+  char.alchemy.preparations=settled.remaining;battleSpent=settled.spent;
+  if(battleSpent.length&&!key)throw Error('Liquidação de combate sem identidade.');
+  for(const id of battleSpent)settlePreparation(registry,id,'battle',key);
   const consumed=integer(b.potions,0,MAX_COUNT),before=char.bag['ger-pocao-restauradora']||0;
   if(consumed>before)throw Error('Poções do combate divergentes.');
   if(consumed===0)delete char.bag['ger-pocao-restauradora'];else char.bag['ger-pocao-restauradora']=consumed;
@@ -270,7 +280,10 @@ export function applyTransaction(env,command,c){
   record(char,`Venceu ${mon.nome}: +${mon.ouro} moedas, +${mon.xp} XP.`);
  }else if(type==='escape'){
   const b=command.battle;if(!['fled','lost'].includes(b?.status))throw Error('Retirada inválida.');
-  char.alchemy.preparations=reconcileBattlePreparations(char.alchemy.preparations,b.preparations||[]);
+  const settled=reconcileTrackedBattle(char.alchemy.preparations,b,next.preparationTimeline??0);
+  char.alchemy.preparations=settled.remaining;battleSpent=settled.spent;
+  if(battleSpent.length&&!key)throw Error('Liquidação de combate sem identidade.');
+  for(const id of battleSpent)settlePreparation(registry,id,'battle',key);
   char.hp=b.status==='lost'?Math.max(24,Math.floor(maxClassicHp(char,c)*.5)):integer(b.playerHp,1,maxClassicHp(char,c));
   char.mp=b.status==='lost'?Math.max(12,Math.floor(maxClassicMp(char)*.5)):integer(b.playerMp,0,maxClassicMp(char));
   const remaining=integer(b.potions,0,MAX_COUNT),had=char.bag['ger-pocao-restauradora']||0;
@@ -284,6 +297,7 @@ export function applyTransaction(env,command,c){
   // A transação inteira (frascos, PV, PM, recibo) é gravada em uma revisão.
   char.hp=evaluated.character.hp;char.mp=evaluated.character.mp;
   char.alchemy=evaluated.character.alchemy;
+  settlePreparation(registry,command.id,'exploration',key);
   result={type,id:command.id,quantityConsumed:1,cost:{dailyActions:0},message:evaluated.publicMessage};
   record(char,evaluated.publicMessage);
  }else if(type==='studyIngredient'){
@@ -315,10 +329,9 @@ export function applyTransaction(env,command,c){
     char.alchemy.known=advanced?discoverMix(char.alchemy.known,mix.effects):discoverShared(char.alchemy.known,mix.ingredientIds,mix.effects);
     const focus=typeof command.focusEffect==='string'?mix.effects.find(e=>e.id===command.focusEffect):null;
     const family=advanced?mixtureFamily(mix):focus?.familia||mix.effects[0].familia;
-    let serial=next.revision+1;
-    while(char.alchemy.preparations.some(p=>p.id==='preparo-'+serial)||Object.hasOwn(next.ledger,'prepared-use:preparo-'+serial))serial++;
-    const prep={id:'preparo-'+String(serial),family,
-      ingredients:mix.ingredientIds,effects:mix.effects,createdDay:char.day,...(advanced?{provenance:'dg27-preview-v1',classification:mix.classification}:{})};
+    const prep={id:mintPreparationId(registry,next.revision),family,
+      ingredients:mix.ingredientIds,effects:mix.effects,createdDay:char.day,...(advanced?{provenance:'dg27-preview-v1',classification:mix.classification}:{provenance:'dg28-pair-v1'})};
+    registerPreparation(registry,prep);
     char.alchemy.preparations=[...char.alchemy.preparations,prep];
     char.crafted++;
     result={type,valid:true,preparation:prep,cost:{dailyActions:0,items:mix.ingredientIds.length}};
@@ -340,6 +353,7 @@ export function applyTransaction(env,command,c){
    if(type==='sellPreparation'){
     const prep=char.alchemy.preparations.find(x=>x.id===command.id);
     char.alchemy.preparations=char.alchemy.preparations.filter(x=>x.id!==prep.id);
+    key='prepared-sale:'+prep.id;settlePreparation(registry,prep.id,'sale',key);
     row.preparations++;char.gold+=quote.gold;char.sales++;
     record(char,'Vendeu preparado '+prep.effects.map(e=>e.nome||e.id).join(', ')+' por '+quote.gold+' moedas.');
    }else{
@@ -438,7 +452,9 @@ export function applyTransaction(env,command,c){
  }
  result.cost={...result.cost,dailyActions:0,minutes:next.worlds.clock.dimension==='carcaca'?duration:0};
  result.date=erisianDate(next.worlds.clock).label;
+ if(type==='victory'||type==='escape')result.preparedSpent=battleSpent;
  if(key)next.ledger[key]=result;
+ validateRegistry(registry,char.alchemy.preparations,next.ledger,c);
  next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:result.item||''}].slice(-80);
  return {next,result,applied:true};
 }
@@ -463,7 +479,14 @@ export function createProgressBridge(storage,c){
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
    // Treat import as a new revision, so old writes cannot silently overwrite this state.
-   validated.revision=env.revision+1;storage.setItem(PHASER_KEY,JSON.stringify(validated));env=validated;return read();},
+   const previous=env.preparationRegistry??initializeRegistry(env.character.alchemy.preparations,env.ledger);
+   const incoming=validated.preparationRegistry??initializeRegistry(validated.character.alchemy.preparations,validated.ledger);
+   incoming.nextSerial=Math.max(previous.nextSerial,incoming.nextSerial);
+   validated.preparationRegistry=incoming;
+   validated.preparationTimeline=Math.max(env.preparationTimeline??0,validated.preparationTimeline??0)+1;
+   validated.revision=Math.max(env.revision,validated.revision)+1;
+   validateRegistry(incoming,validated.character.alchemy.preparations,validated.ledger,c);
+   storage.setItem(PHASER_KEY,JSON.stringify(validated));env=validated;return read();},
   finishBattle:b=>execute({type:b.status==='won'?'victory':'escape',battle:b})
  };
 }
