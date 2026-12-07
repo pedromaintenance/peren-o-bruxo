@@ -3,10 +3,12 @@
  * Classic and stable Phaser storage keys must never be accessed here.
  */
 const MAX_IMPORT_BYTES=2_000_000;
+const supportedKeys=new Set(['peren_phaser_save_m1hf_preview_v1',...['peren_phaser_save_worlds_prealpha_v2','peren_phaser_save_m1hf_worlds_prealpha_v2'].flatMap(k=>[k,k+'-calibrated-playtest'])]);
 const short=value=>String(value??'').replace(/[\r\n\t]+/g,' ').slice(0,240);
 export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,confirmed,downloaded,validate}){
- if(!key||!key.startsWith('peren_phaser_save_m1hf_preview_'))
+ if(!supportedKeys.has(key))
   throw Error('Chave de prévia não reconhecida; recuperação bloqueada.');
+ if(typeof expectedRaw!=='string')throw Error('Save original indisponível; recuperação bloqueada.');
  if(!downloaded)throw Error('Baixe antes uma cópia do save danificado.');
  if(!confirmed)throw Error('Recuperação cancelada sem modificar dados.');
  if(storage.getItem(key)!==expectedRaw)throw Error('O save mudou em outra aba. Recarregue antes de continuar.');
@@ -14,6 +16,7 @@ export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,co
   if(typeof backupText!=='string'||new TextEncoder().encode(backupText).length>MAX_IMPORT_BYTES)
    throw Error('Backup inválido ou maior que 2 MB.');
   const valid=validate(backupText);
+  if(!Number.isSafeInteger(valid.revision)||valid.revision<0||valid.revision>=Number.MAX_SAFE_INTEGER)throw Error('Revisão do backup inválida.');
   valid.revision+=1;
   storage.setItem(key,JSON.stringify(valid));
   return {action:'restore',revision:valid.revision};
@@ -25,6 +28,8 @@ export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,co
  throw Error('Operação desconhecida.');
 }
 export function showPreviewSaveRecovery({document,storage,key,catalogs,error,validate,reload=()=>location.reload(),confirmAction=message=>window.confirm(message)}){
+ if(!supportedKeys.has(key))throw Error('Chave de recuperação não reconhecida.');
+ const mode=key.endsWith('-calibrated-playtest')?'calibrado':key.includes('m1hf_preview')?'prévia antiga':'original';
  let original;
  try{original=storage.getItem(key)}catch{original=null}
  let downloaded=false;
@@ -49,18 +54,18 @@ export function showPreviewSaveRecovery({document,storage,key,catalogs,error,val
  section.setAttribute('aria-modal','true');section.setAttribute('aria-labelledby','m1hfRecoveryTitle');
  section.innerHTML=[
  '<div id="m1hfRecoveryCard">',
- '<small>PEREN · CARCAÇA · PRÉVIA M1h-F</small>',
- '<h1 id="m1hfRecoveryTitle">Recuperar progresso experimental</h1>',
- '<p>Não foi possível abrir o save desta prévia. O jogo foi interrompido <strong>antes de modificar qualquer dado</strong>. O progresso clássico e a demo Phaser anterior estão separados.</p>',
+ '<small>PEREN · CARCAÇA · RECUPERAÇÃO</small>',
+ '<h1 id="m1hfRecoveryTitle">Recuperar progresso Phaser</h1>',
+ '<p>Não foi possível abrir o save do modo atual. O jogo foi interrompido <strong>antes de modificar qualquer dado</strong>. O progresso clássico e a demo Phaser anterior estão separados.</p>',
  '<p id="m1hfRecoveryError"></p>',
  '<p><strong>1. Preserve o arquivo atual.</strong> Mesmo danificado, ele pode ajudar na recuperação.</p>',
  '<button id="m1hfRecoveryDownload" type="button">Baixar save danificado (.txt)</button>',
- '<p><strong>2. Escolha como continuar.</strong> Restaure um backup válido ou reinicie apenas o protótipo M1h-F.</p>',
+ '<p><strong>2. Escolha como continuar.</strong> Restaure um backup válido ou reinicie apenas o save do modo atual.</p>',
  '<label for="m1hfRecoveryImport">Restaurar backup Phaser v2 (máximo 2 MB)',
  '<input id="m1hfRecoveryImport" type="file" accept=".json,application/json" disabled></label>',
- '<button id="m1hfRecoveryReset" type="button" disabled>Reiniciar somente o teste M1h-F</button>',
+ '<button id="m1hfRecoveryReset" type="button" disabled>Reiniciar somente este modo</button>',
  '<p id="m1hfRecoveryStatus" role="status" aria-live="polite">Baixe primeiro o arquivo danificado para liberar a recuperação.</p>',
- '<p id="m1hfRecoveryNotice">Nada é enviado automaticamente. Nenhuma opção limpa o cache, o save clássico ou o save da demo estável.</p>',
+ '<p id="m1hfRecoveryNotice">Nada é enviado automaticamente. Nenhuma opção limpa o cache, o save clássico ou o save de outro modo.</p>',
  '</div>'
  ].join('\n');
  document.head.append(style);document.body.append(section);
@@ -68,13 +73,14 @@ export function showPreviewSaveRecovery({document,storage,key,catalogs,error,val
  const button=section.querySelector('#m1hfRecoveryDownload');
  const reset=section.querySelector('#m1hfRecoveryReset');
  const input=section.querySelector('#m1hfRecoveryImport');
+ section.querySelector('#m1hfRecoveryTitle').textContent='Recuperar progresso · '+mode;
  section.querySelector('#m1hfRecoveryError').textContent='Detalhe técnico: '+short(error?.message||error);
  const announce=message=>section.querySelector('#m1hfRecoveryStatus').textContent=message;
  button.addEventListener('click',()=>{
   if(original===null)return announce('Armazenamento ilegível. Não apague dados. Verifique permissões do navegador.');
   try{
    const url=URL.createObjectURL(new Blob([original],{type:'text/plain;charset=utf-8'}));
-   const link=document.createElement('a');link.href=url;link.download='peren-m1hf-save-danificado.txt';
+   const link=document.createElement('a');link.href=url;link.download='peren-'+mode.replaceAll(' ','-')+'-save-danificado.txt';
    document.body.append(link);link.click();link.remove();
    setTimeout(()=>URL.revokeObjectURL(url),1800);
    downloaded=true;reset.disabled=false;input.disabled=false;
@@ -84,8 +90,8 @@ export function showPreviewSaveRecovery({document,storage,key,catalogs,error,val
  const apply=(action,backupText)=>{
   if(!downloaded)return announce('Baixe primeiro o save danificado.');
   const message=action==='reset'?
-   'Reiniciar SOMENTE o progresso experimental M1h-F? Esta ação apaga apenas esse save e não poderá ser desfeita aqui.':
-   'Substituir SOMENTE o save experimental M1h-F pelo backup selecionado?';
+   'Reiniciar SOMENTE o modo '+mode+'? Esta ação apaga apenas esse save e não poderá ser desfeita aqui.':
+   'Substituir SOMENTE o save do modo '+mode+' pelo backup selecionado?';
   if(!confirmAction(message))return announce('Cancelado: o save atual foi preservado.');
   try{
    recoverPreviewSave({storage,key,expectedRaw:original,action,backupText,confirmed:true,downloaded,validate:text=>validate(text,catalogs)});
