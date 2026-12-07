@@ -122,7 +122,7 @@ export function mixtureFamily(mix){
 }
 /** Only the existing restoration slice can be executed, not inferred from a name. */
 export function validateAdvancedPreparation(prep,curadoria){
-  if(prep?.provenance!=='dg27-preview-v1'||!Array.isArray(prep.ingredients)||prep.ingredients.length<3||prep.ingredients.length>4)throw Error('Preparo avançado inválido.');
+  if(!['dg27-preview-v1','dg29-mix-v1'].includes(prep?.provenance)||!Array.isArray(prep.ingredients)||prep.ingredients.length<3||prep.ingredients.length>4)throw Error('Preparo avançado inválido.');
   const m=resolveAlchemyMix(curadoria,prep.ingredients);
   if(!m.valid||JSON.stringify(m.effects)!==JSON.stringify(prep.effects)||JSON.stringify(m.classification)!==JSON.stringify(prep.classification)||mixtureFamily(m)!==prep.family)throw Error('Composição de preparo avançado divergente.');
   return prep;
