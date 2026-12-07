@@ -571,7 +571,8 @@ function updateBattleHint(action,state=app.registry.get('battleState')){
  const target=$('battleCommandHint');
  battleHintAction=action;
  if(action==='prepared'){
-  target.textContent=prepSelect.value?'Use o preparado selecionado. Arremesso hostil pode errar ou ser resistido; consome o frasco em qualquer resultado.':'Crie um preparado na bancada alquímica e selecione-o para testar em combate.';
+  const route=state?.preparations?.find(p=>p.id===prepSelect.value)?.route;
+  target.textContent=prepSelect.value?(route==='hostile'?'Arremessar no inimigo: pode errar ou ser resistido; consome o frasco em qualquer resultado.':'Use o preparado selecionado. Somente efeitos com aplicação disponível serão executados.'):'Crie um preparado na bancada alquímica e selecione-o para testar em combate.';
   target.dataset.status=prepSelect.value?'ready':'unavailable';
   return;
  }
