@@ -43,7 +43,7 @@ export function previewRectification(env,c,skill,id,preserve,remove){
  need(equal(p.effects,q.original.effects)&&equal(p.classification,q.original.classification),'Composição original divergente.');
  need(p.effects.every(e=>e.origens.every(o=>s.alchemy.known[o.ingrediente]?.includes(e.id))),'Identificação integral requerida.');
  const confirmation=JSON.stringify([RECTIFICATION_MODEL,env.revision,env.preparationTimeline??0,s.city,p.id,p.effects,p.potency,preserve,remove]);
- return {preserve,remove,effects:q.effects,residue:q.residue,classification:q.classification,family:q.family,cost:RECTIFICATION_COST,minutes:RECTIFICATION_MINUTES,confirmation};
+ return {preserve,remove,effects:q.effects,residue:q.residue,classification:q.classification,family:q.family,potency:q.potency,cost:RECTIFICATION_COST,minutes:RECTIFICATION_MINUTES,confirmation};
 }
 export function validateRectificationHistory(env,c){
  const records=env.preparationRegistry?.records||{},outputs=new Set();
@@ -53,7 +53,7 @@ export function validateRectificationHistory(env,c){
   need(key==='prepared-use:'+r.id&&r.type==='rectifyPreparation'&&r.quantityConsumed===1&&src?.status==='settled'&&src.settlement?.domain==='rectification'&&src.settlement.reference===key&&src.source?.provenance==='dg29-mix-v1'&&src.source.classification?.kind==='impuro'&&dst?.source?.provenance===RECTIFIED_PROVENANCE&&!outputs.has(t.output),'Recibo de Retificação divergente.');
   need(t&&Object.keys(t).length===8&&t.model===RECTIFICATION_MODEL&&t.gold===RECTIFICATION_COST&&Number.isSafeInteger(t.start)&&t.start>=0&&t.end===t.start+RECTIFICATION_MINUTES&&t.end<=clockPosition(env.worlds.clock),'Custo ou cronologia de Retificação divergente.');
   const q=validateRectified(dst.source,c),link=dst.source.rectification;
-  need(link.parent===r.id&&link.preserve===t.preserve&&link.remove===t.remove&&equal(src.source.ingredients,dst.source.ingredients)&&equal(src.source.effects,q.original.effects)&&equal(src.source.classification,q.original.classification)&&equal(t.residue,q.residue),'Conservação ou vínculo de Retificação divergente.');
+  need(equal(r.preparation,dst.source)&&r.cost?.minutes===RECTIFICATION_MINUTES&&link.parent===r.id&&link.preserve===t.preserve&&link.remove===t.remove&&equal(src.source.ingredients,dst.source.ingredients)&&equal(src.source.effects,q.original.effects)&&equal(src.source.classification,q.original.classification)&&equal(t.residue,q.residue),'Conservação ou vínculo de Retificação divergente.');
   outputs.add(t.output);
  }
  for(const [id,row] of Object.entries(records)){
