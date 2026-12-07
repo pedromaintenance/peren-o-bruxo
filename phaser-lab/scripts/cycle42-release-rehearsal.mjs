@@ -13,7 +13,8 @@ assert.equal(git(root,'rev-parse','FETCH_HEAD'),main);
 assert.equal(git(root,'diff','--name-only',candidate,'HEAD'),'');
 const tmp=mkdtempSync(join(tmpdir(),'peren-c42-')),site=join(tmp,'site'),url='http://127.0.0.1:4174/prealfa/',prefix='peren-phaser-rc1-'+encodeURIComponent('/prealfa/')+'-';
 let server,browser,worktree=false;
-const report={main,previous,candidate,steps:{}};
+const autoRollback=process.env.PEREN_AUTOMATIC_ROLLBACK==='1';
+const report={main,previous,candidate,steps:{},automaticRollback:autoRollback};
 const fileCount=dir=>readdirSync(dir,{withFileTypes:true}).reduce((n,x)=>n+(x.isDirectory()?fileCount(join(dir,x.name)):Number(x.isFile())),0);
 const version=async()=>{const r=await fetch(url+'VERSION.txt',{cache:'no-store'});assert.ok(r.ok);return (await r.text()).trim();};
 try{
@@ -77,11 +78,28 @@ try{
  assert.equal(git(site,'rev-parse','HEAD:prealfa/index.html'),oldIndex);
  assert.equal(await version(),'source_commit='+previous);
  report.steps.rollbackTreeExact=true;
+ if(autoRollback){
+  // Restore the old tracked tree first; add only the recovery worker at the prior URL.
+  cpSync(join(root,'phaser-lab/release/rollback-demo-sw.js'),join(site,'prealfa/demo-sw.js'));
+  const response=await fetch(url+'demo-sw.js',{cache:'no-store'});assert.ok(response.ok);
+  assert.match(await response.text(),/registration.unregister/);
+  await page.evaluate(async scope=>{
+   const r=(await navigator.serviceWorker.getRegistrations()).find(r=>r.scope===scope);
+   if(!r)throw Error('candidate worker registration missing');
+   // Explicit browser update check for deterministic QA; no manual deletion.
+   await r.update();
+  },url);
+  await page.waitForFunction(async({scope,prefix})=>!(await navigator.serviceWorker.getRegistrations()).some(r=>r.scope===scope)&&!(await caches.keys()).some(k=>k.startsWith(prefix)),{scope:url,prefix},{timeout:90000});
+  report.steps.recoveryWorkerActivated=true;
+  await page.goto(url+'VERSION.txt?rollback=c43',{waitUntil:'domcontentloaded'});
+  assert.match(await page.locator('body').innerText(),new RegExp(previous));
+ }else{
  await page.goto(url+'VERSION.txt',{waitUntil:'domcontentloaded'});
  await page.evaluate(async({scope,prefix})=>{
   for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope===scope)await r.unregister();
   for(const k of await caches.keys())if(k.startsWith(prefix))await caches.delete(k);
  },{scope:url,prefix});
+ }
  assert.deepEqual(await page.evaluate(ks=>Object.fromEntries(ks.map(k=>[k,localStorage.getItem(k)])),keys),saves);
  const retained=await page.evaluate(()=>caches.keys());
  assert.ok(retained.includes('peren-classic-c42-sentinel')&&retained.includes('peren-phaser-rc1-%2Fother%2F-sentinel'));
@@ -102,5 +120,5 @@ try{
  if(browser)await browser.close();if(server)server.kill();
  if(worktree)git(root,'worktree','remove','--force',site);
  rmSync(tmp,{recursive:true,force:true});
- mkdirSync(join(root,'phaser-lab/qa'),{recursive:true});writeFileSync(join(root,'phaser-lab/qa/cycle42-release-rehearsal.json'),JSON.stringify(report,null,2));
+ mkdirSync(join(root,'phaser-lab/qa'),{recursive:true});writeFileSync(join(root,autoRollback?'phaser-lab/qa/cycle43-release-rehearsal.json':'phaser-lab/qa/cycle42-release-rehearsal.json'),JSON.stringify(report,null,2));
 }
