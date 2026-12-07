@@ -6,6 +6,7 @@
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily,resolveAlchemyMix,discoverMix,mixtureFamily,validateAdvancedPreparation} from './alchemy.js';
 import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use.js';
+import {copyResistances} from './typed-damage.js';
 import {beginModifier,modifierSchedules,activeModifiers,modifierBonus,projectedCharacter,setModifierProjection,clearModifierProjection} from './alchemy-modifiers.js';
 import {beginRegeneration,regenerationSchedules,activeRegeneration,advanceRegeneration} from './alchemy-regeneration.js';
 import {buildPotency} from './alchemy-potency.js';
@@ -161,6 +162,7 @@ export function toCombatProfile(env,c){const s=projectedCharacter(env),stats=wea
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
  return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
   playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,
+  resistances:copyResistances({fire:modifierBonus(s,'resist_fire'),ice:modifierBonus(s,'resist_ice'),arcane:modifierBonus(s,'resist_arcane')}),
   potions:s.bag['ger-pocao-restauradora']||0,preparationTimeline:env.preparationTimeline??0,preparations:jsonCopy(s.alchemy.preparations),kills:s.kills,bag:{...s.bag},claims,learned:[...s.learned],encounters:0};
 }
 export function recoveredIds(env,seed,kind){const prefix=`${kind}:${encodeURIComponent(String(seed))}::`;return Object.keys(env.ledger).filter(k=>k.startsWith(prefix)).map(k=>decodeURIComponent(k.slice(prefix.length)));}
