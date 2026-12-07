@@ -1,3 +1,4 @@
+import {regionalCombatStats} from './regional-difficulty.js';
 import {relicDamageFactor} from './relics.js';
 import {alchemyLoot,ALCHEMY_LOOT} from './alchemy-sources.js';
 /** Pure turn-combat engine (Phaser-independent). M1c is a safe sandbox, NOT the classic save. */
@@ -27,8 +28,8 @@ export function encounterKey(seed,instanceId){return `${encodeURIComponent(Strin
 export function newBattle(beast,profile,key){
  const m=BATTLE_MONSTERS[beast.type];if(!m)throw Error('Monster not supported: '+beast.type);
  if(!key||typeof key!=='string')throw Error('Battle requires a stable encounter key');
- const enemyBaseMana=m.special?12:0;
- return {key,enemyBaseHp:m.hp,enemyBaseMana,enemyMana:enemyBaseMana,enemyId:beast.type,enemyName:beast.name,maxHp:m.hp,hp:m.hp,attack:m.attack,defense:m.defense,
+ const enemyBaseMana=m.special?12:0,stats=regionalCombatStats(m,profile.regionalDanger);
+ return {key,enemyBaseHp:stats.hp,enemyBaseMana,enemyMana:enemyBaseMana,enemyId:beast.type,enemyName:beast.name,maxHp:stats.hp,hp:stats.hp,attack:stats.attack,defense:stats.defense,
    playerHp:clamp(profile.hp,1,profile.playerMaxHp||maxHp(profile.level)),playerMp:clamp(profile.mp,0,profile.playerMaxMp||maxMp(profile.level)),playerMaxHp:profile.playerMaxHp||maxHp(profile.level),playerMaxMp:profile.playerMaxMp||maxMp(profile.level),potions:profile.potions,preparations:(profile.preparations||[]).map(p=>({...p,effects:p.effects.map(e=>({...e})),ingredients:[...(p.ingredients||[])]})),playerAttack:profile.attack||null,playerDefense:profile.defense||null,learned:Array.isArray(profile.learned)?[...profile.learned]:null,
    weaponId:profile.weaponId||null,relic:profile.relic?{...profile.relic}:null,relicFind:beast.type==='mob-espectro'?profile.relicFind:null,gearIds:{...profile.gearIds},inscriptions:profile.inscriptions?JSON.parse(JSON.stringify(profile.inscriptions)):{},weaponWear:0,armorWear:0,field:profile.field?JSON.parse(JSON.stringify(profile.field)):{},vampireDay:profile.vampireDay===true,alchemyTimed:{},alchemyCoating:null,round:1,defending:false,frozen:0,burning:0,charged:false,timedEffects:{},castPoints:0,status:'active',log:['Uma ameaça da Carcaça se aproxima.'],lastEvent:'start'};
 }
