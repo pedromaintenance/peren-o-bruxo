@@ -52,8 +52,13 @@ test('M1h-F sprite pipeline is opt-in and never writes save code',()=>{
  const exploration=readFileSync(new URL('../src/exploration.js',import.meta.url),'utf8');
  assert.match(exploration,/artVariant==='m1hf'/);
  const sync=readFileSync(new URL('../scripts/sync-assets.mjs',import.meta.url),'utf8');
- assert.match(sync,/murin-m1hf-generator\.mjs/);
- assert.match(sync,/murin-m1hf-botanical-generator\.mjs/);
+ assert.doesNotMatch(sync,/murin-m1hf-(?:botanical-)?generator\.mjs/);
+ assert.ok(sync.includes("const archivedPreview=resolve(lab,'..','phaser-demo-m1hf');"));
+ assert.ok(sync.includes("await cp(join(archivedPreview,variant),join(lab,'public',variant)"));
+ for(const id of species)for(const filename of ['atlas.png','portrait.png']){
+  const path='art-m1hf/monsters/'+id+'/'+filename;
+  assert.deepEqual(readFileSync(new URL(path,root)),readFileSync(new URL('../../phaser-demo-m1hf/'+path,import.meta.url)));
+ }
  const progress=readFileSync(new URL('../src/progress.js',import.meta.url),'utf8');
  assert.doesNotMatch(progress,/art-m1hf/);
  const report=JSON.parse(readFileSync(new URL('art-m1hf/monsters/report.json',root),'utf8'));
