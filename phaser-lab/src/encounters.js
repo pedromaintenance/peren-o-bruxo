@@ -52,7 +52,8 @@ export function hasSight(world,a,b){
   }
   return true;
 }
-export function canDetect(world,monster,player,{sprint=false,sneak=false,weather='sereno'}={}){
+export function canDetect(world,monster,player,{sprint=false,sneak=false,weather='sereno',invisible=false}={}){
+  if(invisible)return dist(monster,player)<TILE*.92&&hasSight(world,monster,player);
   const tile=environmentAt(world,player.x,player.y);
   // Sprint wins when both controls are held; stealth reduces RANGE, not line-of-sight.
   const modifier=(sprint?1.5:0)+(!sprint&&sneak?SNEAK_SIGHT_MODIFIER:0)+(weather==='neblina'?-1.5:0)+(tile.cover?-1.4:0);
@@ -76,13 +77,13 @@ function targetNear(world,beast,step){
   return cellWalkable(world,x,y)?{x:(x+.5)*TILE,y:(y+.5)*TILE}: {x:(center.x+.5)*TILE,y:(center.y+.5)*TILE};
 }
 // Returns intention, never awards experience or kills. The combat transaction belongs to M1c.
-export function monsterDecision(world,monster,player,dt,{sprint=false,sneak=false,noise=false,weather='sereno',time=0}={}){
+export function monsterDecision(world,monster,player,dt,{sprint=false,sneak=false,noise=false,weather='sereno',time=0,invisible=false}={}){
   const distance=dist(monster,player);
   const territory=monster.behavior==='territorial',ambush=monster.behavior==='emboscada';
   const home={x:(monster.spawn.x+.5)*TILE,y:(monster.spawn.y+.5)*TILE};
   const withinTerritory=!territory||dist(player,home)<=TILE*6;
   const withinAmbush=!ambush||distance<=TILE*3||monster.state==='perseguicao';
-  const detected=withinTerritory&&withinAmbush&&canDetect(world,monster,player,{sprint,sneak,weather});
+  const detected=withinTerritory&&withinAmbush&&canDetect(world,monster,player,{sprint,sneak,weather,invisible});
   // Noise can invite an investigation without visual detection.
   // Only the M1h-F scene supplies noise; old AI calls retain defaults.
   const heard=withinTerritory&&!detected&&canHearFootsteps(monster,player,{running:noise});
