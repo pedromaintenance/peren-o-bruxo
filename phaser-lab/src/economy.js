@@ -78,3 +78,11 @@ export function stockAvailable(env,merchant,item){return Math.max(0,stockCapacit
 export const ARTISAN_RETAIL_DEMAND=Object.freeze({'food-pao-de-mel-da-foz':8,'eq-bolsa-de-coleta-de-couro-curtido':3,'eq-anel-de-ferrugem':2,'scroll-amizade':2});
 export function demandAvailable(env,merchant,item){return Math.max(0,(ARTISAN_RETAIL_DEMAND[item.id]??ingredientDemand(item))-(merchantDay(env,merchant.id).sold[item.id]||0));}
 export function preparationValue(prep,c,sold=0){return Math.max(1,Math.round(preparationBase(prep,c)*preparationDemandFactor(sold)));}
+
+// Read-only directory: acceptance is exactly the same as chooseMerchant.
+// Demand is a current-day snapshot, never a promise after travel.
+export function buyerDirectory(env,c,itemId){
+ const item=c.itensById[itemId];if(!item)return [];
+ return c.cidades.flatMap(city=>city.mercadores.filter(m=>merchantAccepts(m,item)||merchantStockIds(city,m,c).includes(itemId)).map(m=>({cityId:city.id,cityName:city.nome,merchantId:m.id,merchantName:m.nome,profile:m.perfil,local:city.id===env.character.city,available:demandAvailable(env,m,item)})))
+ .sort((a,b)=>Number(b.local)-Number(a.local)||b.available-a.available||a.cityId.localeCompare(b.cityId)||a.merchantId.localeCompare(b.merchantId));
+}
