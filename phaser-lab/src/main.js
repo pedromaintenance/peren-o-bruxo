@@ -168,7 +168,7 @@ if(M1HF_PREVIEW){
  document.getElementById('m1hfDiagSave')?.addEventListener('click',save);
 }
 
-const workshop=createWorkshopScreen({document,bridge,catalogs,onChange:()=>{
+const workshop=createWorkshopScreen({document,bridge,catalogs,canPlan:()=>!$('hub').hidden&&$('battleUI').hidden&&$('encounterModal').hidden&&$('deathOverlay').hidden&&$('worldEventOverlay').hidden,onChange:()=>{
   app.registry.set('combatProfile',bridge.combatProfile());renderHub();
 }});
 const marketplace=createMarketplaceScreen({document,bridge,catalogs,onChange:()=>{
