@@ -20,3 +20,6 @@ ID | Plataforma/dispositivo | Navegador/versão | Commit VERSION | Save novo | P
 Critérios de bloqueio: perda/duplicação de itens, save corrompido, travamento, perda de controle, consumo injustificado, impossibilidade de sair da região. Arte antiga/guia: registrar separadamente; não decidir visualmente sem revisão autoral.
 ## Próximo passo
 DG27: bancada jogável de 2–4 fontes em branch isolada e fatia mínima de efeitos já executáveis, mantendo tempo/potência provisórios explicitamente revisáveis, após validação técnica do DG26 e autorização de escopo. 51 efeitos seguem sem executor jogável homologado. Não afirmar playtest humano concluído. Nenhum deploy, release, publicação Pages ou merge.
+
+## Correção DG26.1
+Run 47742047422 reproduziu as 11 falhas anteriores e revelou a décima segunda: a recuperação recusava a chave atual peren_phaser_save_m1hf_worlds_prealpha_v2. Corrigida a lista explícita de duas chaves de prévia (atual e legada v1), sem aceitar a chave estável ou clássica. O teste novo permanece inalterado. Escopo agora inclui somente essa alteração funcional. Reexecutar gate antes de liberar pacote. As 11 falhas antigas permanecem visíveis.
