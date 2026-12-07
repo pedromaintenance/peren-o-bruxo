@@ -19,7 +19,7 @@ const deny=(s,fn,pattern)=>{const before=JSON.stringify(s);assert.throws(fn,patt
 class Store{constructor(){this.map=new Map();this.fail=false;}getItem(k){return this.map.get(k)??null;}setItem(k,v){if(this.fail)throw Error('QuotaExceededError');this.map.set(k,String(v));}}
 test('DG28: two identical recipes mint different instances; provenance and origins survive consumption',()=>{
  const a=brew(fresh()),b=brew(a.next),p=a.result.preparation,q=b.result.preparation;
- assert.notEqual(p.id,q.id);assert.deepEqual(p.effects,q.effects);assert.equal(p.provenance,'dg28-pair-v1');
+ assert.notEqual(p.id,q.id);assert.deepEqual(p.effects,q.effects);assert.equal(p.provenance,'dg29-pair-v1');
  assert.deepEqual(b.next.preparationRegistry.records[p.id],{status:'available',source:p,settlement:null});
  const spent=apply(b.next,use(p.id)),s=load(spent.next);
  assert.deepEqual(s.character.alchemy.preparations,[q]);assert.equal(s.preparationRegistry.records[p.id].status,'settled');
