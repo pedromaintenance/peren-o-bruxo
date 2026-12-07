@@ -1,0 +1,12 @@
+# Ciclo 28 — Risco econômico, encantamento e ofícios
+Base PR #133, CI 103 aprovado (593 testes, zero falhas). Comparativo C26/C27, saldo ao dia 90 ou morte: alquimista 7/916, ferreiro experiente 5/484, comerciante 1/2387, caçador 134/1567, coletor 8635/8635, sem renda 0/0. Aprendiz C27 464. Todas as seis políticas remuneradas C27 sobreviveram; controle sem renda morreu. Políticas de comércio e caça também mudaram; não isolar efeito do preço.
+
+## Exploração
+Preserva as sete políticas C27 e acrescenta duas comparativas: coleta com risco e caça com manutenção. BFS por células não bloqueadas, custo hipotético de 2 minutos por tile via passTime, percepção real da engine sobre criaturas estáticas e clima determinístico; até dois encontros por expedição de coleta. A batalha usa turnos e liquidação reais; interrompe coleta ao fugir/perder. Caminho até saída, poção comprada quando vazia. Manutenção a 75% ou menos, viagem a Thargrid e retorno via selectRegion, custo e tempo de repairGear real, um dia de trabalho reservado. Não simula IA em movimento, perseguição, clique humano, deslocamento pixel a pixel ou preço de reposição; não muda relógio de exploração real. Estoque, caixa, idade, fome e sono auditados. Não contabiliza venda de drops da variante de coleta; caça comercializa os drops. Sem gate de sobrevivência novo para variantes de risco: resultado ruim é diagnóstico. Gates anteriores permanecem.
+
+## Encantamento
+113 receitas: nível 32 (87) com cristal maior zero, nível 48 (15) com cristal maior zero, nível 64 (11) com cristal maior 1. Todas têm outros insumos positivos. Interpretado como ausência de requisito do cristal maior, não fabricação gratuita; engine já ignorava zero. Interface deixa de mostrar zero como ingrediente necessário. Catálogos intactos; regras de artefatos singulares preservadas. Testes verificam consumo positivo e requisito de cristal maior.
+
+## Diversificação
+Auditoria estática de joalheria, curtume, cozinha, escrita e encantamento. Para cada receita e cidade alcançável, cruza estoque suficiente para um lote, compradores existentes, restrições, margem com Comércio inicial e avançado. Não presume proficiência nem demanda disponível após sucessivos lotes; não simula ainda sobrevivência dessas cinco profissões. Nenhum preço alterado antes dos resultados.
+Quatro regressões novas; relatórios qa/cycle28-risk.json e qa/cycle28-professions.json; candidata peren-prealfa-c28-candidate condicionada ao CI completo. Sem merge, Pages, alteração canônica ou chave de save. Playtest humano pendente.
