@@ -1,0 +1,30 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildCatalogs,newClassicState,stageFromClassic,PHASER_KEY} from '../src/progress.js';
+const read=n=>JSON.parse(readFileSync(new URL('../../data/'+n+'.json',import.meta.url)));
+const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(n=>[n,read(n)])));
+const state=newClassicState();state.hp=30;
+const ids=['ing-emperor-parasol-moss','ing-luna-moth-wing'];for(const id of ids)state.bag[id]=3;
+const initial=stageFromClassic(state,c),url=process.env.PEREN_PREVIEW_URL||'http://127.0.0.1:4173/';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ await page.addInitScript(({key,save})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));},{key:PHASER_KEY,save:initial});
+ await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),PHASER_KEY);
+ await page.locator('#showCraft').click();await page.waitForSelector('#alchemySidebar:not([hidden])');
+ await page.locator('#alchemyFreeMode').click();await page.locator('#alchemyA').selectOption(ids[0]);await page.locator('#alchemyB').selectOption(ids[1]);await page.locator('#alchemyBrew').click();
+ await page.waitForFunction(()=>document.getElementById('alchemyCreated').textContent.includes('Regeneração provisória: +24 PV'));
+ const crafted=await saved(),id=crafted.character.alchemy.preparations[0].id;
+ await page.locator('#craftClose').click();await page.locator('#openBagHub').click();await page.waitForSelector('#inventoryUI:not([hidden])');
+ await page.locator('#invGrid [data-item-id="'+id+'"]').click();await page.locator('#invUsePreparation').click();
+ await page.waitForFunction(({key,id})=>!!JSON.parse(localStorage.getItem(key)).ledger['prepared-use:'+id]?.regeneration,{key:PHASER_KEY,id});
+ const used=await saved();assert.equal(used.character.hp,30);assert.equal(used.character.alchemy.preparations.length,0);
+ await page.locator('#invClose').click();await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__perenProgress?.save);
+ assert.deepEqual((await saved()).ledger['prepared-use:'+id],used.ledger['prepared-use:'+id]);
+ await page.locator('#goForest').click();await page.waitForSelector('#controls:not([hidden])');
+ assert.match(await page.locator('#hudRegeneration').textContent(),/Regenerar Saúde/);
+ assert.deepEqual(errors,[]);console.log('DG30 browser: brew, use, persistent schedule, reload, HUD PASS');
+}finally{await browser.close();}
