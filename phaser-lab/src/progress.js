@@ -9,6 +9,7 @@ import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use
 import {mobilityProjection} from './exploration-mobility.js';
 import {copyResistances} from './typed-damage.js';
 import {initializeArmor,validateArmor,balmTarget,beginBalm,moveArmor,reconcileArmorStock,armorView,projectArmor,armorBonus,clearArmorProjection} from './armor-treatments.js';
+import {productionForecast,confirmedProductionStep} from './production-planning.js';
 import {WAREHOUSE_MINUTES,warehouseBalances,previewWarehouse,warehouseReplay,warehouseView,loadReport} from './material-logistics.js';
 import {RECTIFICATION_MODEL,RECTIFIED_PROVENANCE,RECTIFICATION_MINUTES,previewRectification,validateRectificationHistory} from './alchemy-rectification.js';
 import {beginEvolution,previewEvolution,evolutionRecords,permanentRows,vampireState} from './alchemy-evolution.js';
@@ -573,6 +574,8 @@ export function createProgressBridge(storage,c){
  return {
   read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectArmor(projectedCharacter(env),env)},get warehouse(){return warehouseView(env,c)},get load(){return loadReport(env.character,c)},previewWarehouse:(type,item,quantity)=>previewWarehouse(env,c,type,item,quantity),get balmTarget(){return balmTarget(env)},get armorTreatments(){return armorView(env)},previewRectification:(id,preserve,remove)=>previewRectification(env,c,skillLevel(env.character.skills.alquimia),id,preserve,remove),previewEvolution:(id,kind)=>previewEvolution(env,id,kind),get evolution(){return evolutionRecords(env)},get vampire(){return vampireState(env)},get mobility(){return mobility()},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
+  previewProduction:(orders,allowWithdraw=false)=>productionForecast(env,c,orders,allowWithdraw,applyTransaction),
+  executeProductionStep:request=>{sync();const step=confirmedProductionStep(env,c,request,applyTransaction);return {...execute(step.command),productionAction:step.action};},
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
    // Treat import as a new revision, so old writes cannot silently overwrite this state.
