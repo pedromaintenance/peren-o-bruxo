@@ -68,10 +68,13 @@ const inventory=createInventoryScreen({
    app.scene.resume('ExplorationScene');
  },
  canUsePreparation:()=>!app.registry.get('battleState')&&$('battleUI').hidden&&$('encounterModal').hidden,
+ canWarehouse:()=>!$('hub').hidden&&bridge.clock.dimension==='carcaca',
  canItemAction:()=>!app.registry.get('battleState')&&$('battleUI').hidden&&$('encounterModal').hidden&&$('deathOverlay').hidden&&$('worldEventOverlay').hidden,
  onItemAction:command=>{
   if(! $('battleUI').hidden||! $('encounterModal').hidden||! $('deathOverlay').hidden||! $('worldEventOverlay').hidden||app.registry.get('battleState'))throw Error('Ação indisponível neste momento.');
-  const tx=bridge.execute({...command,context:'exploration'});
+  const warehouse=['depositMaterial','withdrawMaterial'].includes(command.type);
+  if(warehouse&&$('hub').hidden)throw Error('Retorne à cidade para acessar o armazém.');
+  const tx=bridge.execute({...command,context:warehouse?'city':'exploration'});
   if(tx.applied){
    app.registry.set('combatProfile',bridge.combatProfile());
    app.registry.set('status','Inventário atualizado.');
