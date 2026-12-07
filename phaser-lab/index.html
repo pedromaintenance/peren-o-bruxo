@@ -195,6 +195,7 @@
    <section class="inv-paperdoll ui-panel" aria-label="Equipamentos atuais">
     <div class="ui-kicker">Equipamentos reais</div><h3>TRAJES E RELÍQUIAS</h3>
     <div class="inv-sprite-stage"><canvas id="invSprite" width="48" height="64" aria-label="Sprite real de Peren"></canvas></div>
+    <p id="invLoad" class="epoch-readout" aria-live="polite"></p>
     <div id="invEquipment" class="inv-equipped-list"></div>
     <small class="inv-art-note">Apenas arma, armadura e relíquia existem no save atual. Trocar equipamentos ainda não está disponível nesta versão Phaser.</small>
    </section>
@@ -215,6 +216,14 @@
       <button id="invUsePreparation" class="ui-button ui-button--primary" type="button" hidden>⚗ USAR PREPARO FORA DO COMBATE</button>
       <button id="invApplyBalm" class="ui-button" type="button" hidden>APLICAR BÁLSAMO NO PEITORAL</button>
       <button id="invEvolution" class="ui-button" type="button" hidden>ALTERAÇÃO ALQUÍMICA EXPERIMENTAL</button>
+      <section id="invWarehouse" hidden aria-label="Armazém local">
+        <h4 id="invWarehouseCity">Armazém local</h4>
+        <small id="invWarehouseElsewhere"></small>
+        <label for="invTransferQty">Quantidade (1–100)</label><input id="invTransferQty" type="number" min="1" max="100" step="1" value="1">
+        <button id="invDeposit" class="ui-button" type="button">DEPOSITAR ITEM SELECIONADO</button>
+        <label for="invStoredMaterial">Materiais guardados nesta cidade</label><select id="invStoredMaterial"></select>
+        <button id="invWithdraw" class="ui-button" type="button">RETIRAR MATERIAL</button>
+      </section>
       <output id="invPrepFeedback" class="inv-prep-feedback" role="status" aria-live="polite"></output>
      </div>
     </section>
