@@ -24,6 +24,7 @@ for(const region of REGIONS)for(const kit of Object.keys(kits))for(const tactic 
   return t;
  }};
  const initialStats=weaponStats(e.character,c);
+ if(region.id==='murin')ctx.act({type:'selectSeed',seed:'murin-c32-'+sample+'-1'});
  const food=()=>{if(e.character.survival.alive&&e.character.survival.hunger<=65&&e.character.bag[ration])ctx.act({type:'eat'});};
  const tick=()=>{while(e.character.survival.alive&&routeRenewRemaining(e.worlds.routes?.[region.id],clockPosition(e.worlds.clock))>0){
   food();if(!e.character.survival.alive)break;const left=routeRenewRemaining(e.worlds.routes?.[region.id],clockPosition(e.worlds.clock));
@@ -32,12 +33,13 @@ for(const region of REGIONS)for(const kit of Object.keys(kits))for(const tactic 
  for(let day=1;day<=3&&!stopped;day++){
   const prior=e.worlds.routes?.[region.id],renew=Boolean(prior)&&routeRenewRemaining(prior,clockPosition(e.worlds.clock))===0;
   ctx.act({type:'selectRegion',regionId:region.id,seed:region.id+'-c32-'+sample+'-'+day,renew});
+  if(!e.character.survival.alive){stopped='physiology';break;}
   const w=buildExpedition(e.worlds.activeSeed),beasts=spawnRegionalCreatures(w);let pos=w.entry;
   const before={...battles},pvStart=e.character.hp,pmStart=e.character.mp;
   for(const b of beasts){
    if(!e.character.survival.alive){stopped='physiology';break;}
    if(e.ledger['battle:'+encounterKey(w.seed,b.instanceId)])continue;
-   food();if(!walkQA(ctx,shortestWalk(w,pos,b.spawn))){stopped='path-or-physiology';break;}
+   food();if(!e.character.survival.alive||!walkQA(ctx,shortestWalk(w,pos,b.spawn))){stopped='path-or-physiology';break;}
    pos=b.spawn;
    const result=fightQA(ctx,c,w,b,{tactic,retreat:true});
    if(result.status!=='won'){stopped=result.status;break;}
