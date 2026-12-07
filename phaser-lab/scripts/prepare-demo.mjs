@@ -20,7 +20,7 @@ const playtestCycle=rc1&&/^C\d+$/.test(process.env.PEREN_PLAYTEST_CYCLE||'')?pro
 const pagePath=rc1?'peren-rc1':isolated?'phaser-demo-m1hf':'phaser-demo';
 let html=await readFile(join(dist,'index.html'),'utf8');
 if(!rc1&&!html.includes('DEMONSTRAÇÃO PHASER M1d'))throw Error('Missing preview banner');
-if(rc1){html=html.replace('</title>',c30?' · C30 Playtest</title>':' · RC1</title>').replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');}
+if(rc1){html=html.replace('</title>',playtestCycle?' · '+playtestCycle+' Playtest</title>':' · RC1</title>').replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');}
 if(isolated){
   // Explicit experimental-label banner inside the city hub; all assets stay relative.
   html=html.replace('Exportar backup Phaser','Baixar backup do teste M1h-F');
@@ -58,7 +58,7 @@ if(isolated||rc1){
   await copyFile(join(lab,'src','gamepad.js'),join(dist,'field-gamepad-adapter.js'));
   await copyFile(join(lab,'field-gamepad.js'),join(dist,'field-gamepad.js'));
 }
-if(playtestCycle)await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));
+if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));}
 const all=await list(dist);
 if(!all.some(p=>p.startsWith('assets/')&&p.endsWith('.js')))throw Error('Missing compiled JS bundle');
 for(const n of ['itens','receitas','magias','monstros','cidades']){

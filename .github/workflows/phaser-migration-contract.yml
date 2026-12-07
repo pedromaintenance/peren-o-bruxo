@@ -60,6 +60,10 @@ jobs:
         run: node scripts/cycle37-supply.mjs
       - name: Simular logística comercial e progressão para mitral
         run: node scripts/cycle38-logistics.mjs
+      - name: Comparar três políticas comerciais com reservas iguais
+        env:
+          PEREN_MATCHED_LOGISTICS: '1'
+        run: node scripts/cycle38-logistics.mjs
       - name: Compilar Phaser com catálogos da raiz
         run: npm run build
       - name: Instalar Chromium para a prova da bancada real
@@ -101,10 +105,12 @@ jobs:
         run: node scripts/cycle30-gamepad-browser.mjs
       - name: Validar escolha de dificuldade e isolamento de saves
         run: node scripts/cycle37-playtest-browser.mjs
+      - name: Validar diretório comercial na interface real
+        run: node scripts/cycle39-market-browser.mjs
       - name: Empacotar RC1 com suporte offline
         env:
           PEREN_RC1_PACKAGE: '1'
-          PEREN_PLAYTEST_CYCLE: 'C38'
+          PEREN_PLAYTEST_CYCLE: 'C39'
         run: node scripts/prepare-demo.mjs
       - name: Validar recarga offline RC1 em desktop e mobile
         env:
@@ -133,6 +139,6 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: peren-prealfa-c38-candidate
+          name: peren-prealfa-c39-candidate
           path: phaser-lab/dist/
           retention-days: 14

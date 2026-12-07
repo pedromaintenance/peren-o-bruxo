@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
-import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,validatePhaserBackup,skillLevel,marketQuote,craftable,maxClassicHp,maxClassicMp} from '../src/progress.js';
+import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,validatePhaserBackup,skillLevel,marketQuote,salePrice,craftable,maxClassicHp,maxClassicMp} from '../src/progress.js';
 import {buildExpedition,spawnRegionalCreatures} from '../src/regions.js';
 import {clockPosition} from '../src/carcaca-time.js';
 import {routeRenewRemaining} from '../src/ecology.js';
@@ -13,10 +13,11 @@ import {gearServiceQuote,activeGear} from '../src/equipment-condition.js';
 const get=k=>JSON.parse(readFileSync(new URL('../../data/'+k+'.json',import.meta.url)));
 const c=buildCatalogs(Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(k=>[k,get(k)])));
 const ration='ger-racoes-de-viagem',restorative='ger-pocao-restauradora',pair=['ing-blue-mountain-flower','ing-butterfly-wing'];
+const matched=process.env.PEREN_MATCHED_LOGISTICS==='1';
 const known=/indisponível|insuficiente|estoque|demanda|não negocia|não possui|faltam|requer|já realizada|não precisa|saciedade completa|24 horas|quantidade/i;
 function journey(regionalPilot,policy,sample){
  const init=newClassicState();let e=stageFromClassic(init,c),start=clockPosition(e.worlds.clock),income=0,expense=0;
- const logistics={sold:0,gold:0,retained:0};
+ const logistics={sold:0,gold:0,retained:0,inventoryReference:0};
  const field={tiles:0},battles={won:0,lost:0,fled:0,potions:0,turns:0},counts={},blocked={},milestones={},snapshots=[],regions={};
  const now=()=>clockPosition(e.worlds.clock),alive=()=>e.character.survival.alive,dayNow=()=>Math.floor((now()-start)/1440)+1;
  const mark=(id)=>{milestones[id]??={day:dayNow(),gold:e.character.gold,level:e.character.level};};
@@ -78,12 +79,14 @@ function journey(regionalPilot,policy,sample){
    if(alive()&&craftable(e.character,r,c)){act({type:'craft',id:r.id});if(alive()){act({type:'equip',id:r.resultado,context:'exploration'});mark(material+'-'+part);}}
   }
  }
- function liquidate(){
+ function liquidate(loot=null,firstOnly=false){
   const reserve=new Set([...pair,ration,restorative,'ger-pocao-de-foco','mat-agua-purificada','mat-minerio-de-prata','mat-minerio-de-mitral','mat-couro-curtido','mat-ferro-bruto','mat-carvao-de-forja','mat-tinta-runica','mat-cristal-de-alma-menor',...Object.values(e.character.equip)]);
-  for(const [id,n] of Object.entries(e.character.bag)){
+  for(const [id,n] of Object.entries(loot||e.character.bag)){
    if(!alive())break;if(reserve.has(id)||!['ingrediente','material'].includes(c.itensById[id]?.categoria))continue;
-   let left=n;
-   for(const b of buyerDirectory(e,c,id).filter(x=>x.local&&x.available>0)){
+   let left=Math.min(n,e.character.bag[id]||0);
+   let buyers=buyerDirectory(e,c,id).filter(x=>x.local&&x.available>0);
+   if(firstOnly){const first=c.cidadesById[e.character.city].mercadores.find(m=>buyers.some(b=>b.merchantId===m.id));buyers=buyers.filter(b=>b.merchantId===first?.id);}
+   for(const b of buyers){
     if(!alive()||left<=0)break;const quantity=Math.min(left,b.available,99);
     const t=act({type:'sell',id,quantity,merchantId:b.merchantId},true);
     if(t?.applied){left-=quantity;logistics.sold+=quantity;logistics.gold+=t.result.gold;}
@@ -135,7 +138,8 @@ function journey(regionalPilot,policy,sample){
   // Sell only after walking to exit; after defeat the engine models rescue.
   if(alive()&&walkQA(ctx,shortestWalk(w,pos,w.exit))){
    r.returned++;
-   if(policy==='logistics'){liquidate();}
+   if(matched){liquidate(policy==='logistics'?null:loot,policy==='first');}
+   else if(policy==='logistics'){liquidate();}
    else for(const [item,n] of Object.entries(loot)){
     if(!alive())break;
     // Keep alchemical inputs and smithing materials for the integrated progression.
@@ -147,7 +151,7 @@ function journey(regionalPilot,policy,sample){
   if(abort)mark('first-aborted-route');
  }
  act({type:'selectSeed',seed:'murin-c36-'+sample+'-first'});
- for(let day=1;day<=90&&alive();day++){
+ for(let day=1;day<=(matched?30:90)&&alive();day++){
   const deadline=start+day*1440;food();if(!alive())break;
   // Scheduled opportunities, not forced unlocks: weaker characters keep training.
   let region=day<=7?'murin':day<=49?(day%7===0?'murin':'thargrid'):skillLevel(e.character.skills.forja)>=48?'garganta':(day%7===0?'murin':'thargrid');
@@ -172,16 +176,19 @@ function journey(regionalPilot,policy,sample){
   if([7,15,30,45,60,90].includes(day)||!alive())snapshots.push({day,alive:alive(),gold:e.character.gold,level:e.character.level,forge:skillLevel(e.character.skills.forja),alchemy:skillLevel(e.character.skills.alquimia),hp:e.character.hp,mp:e.character.mp,contracts:e.character.contractCount,equip:{...e.character.equip},weaponCondition:activeGear(e.character,'weapon')?.condition,armorCondition:activeGear(e.character,'armor')?.condition,income,expense});
  }
  assert.equal(e.character.gold,init.gold+income-expense);
- logistics.retained=Object.entries(e.character.bag).filter(([id])=>['ingrediente','material'].includes(c.itensById[id]?.categoria)).reduce((n,[,q])=>n+q,0);
+ const stock=Object.entries(e.character.bag).filter(([id])=>['ingrediente','material'].includes(c.itensById[id]?.categoria));
+ logistics.retained=stock.reduce((n,[,q])=>n+q,0);
+ logistics.inventoryReference=stock.reduce((n,[id,q])=>n+q*salePrice(e.character,c.itensById[id],c.cidadesById[e.character.city]),0);
  return {curve:regionalPilot?'calibrated':'baseline',policy,sample,alive:alive(),deathCause:e.character.survival.causeOfDeath,elapsedMinutes:now()-start,gold:e.character.gold,level:e.character.level,forge:skillLevel(e.character.skills.forja),alchemy:skillLevel(e.character.skills.alquimia),equip:e.character.equip,milestones,snapshots,regions,counts,blocked,field,battles,income,expense,logistics};
 }
 const rows=[];
-for(const policy of ['prepared','logistics'])for(let sample=0;sample<3;sample++)rows.push(journey('calibrated',policy,sample));
-assert.equal(rows.length,6);
-const summary=['prepared','logistics'].map(policy=>{
+const policies=matched?['first','fresh','logistics']:['prepared','logistics'];
+for(const policy of policies)for(let sample=0;sample<3;sample++)rows.push(journey('calibrated',policy,sample));
+assert.equal(rows.length,policies.length*3);
+const summary=policies.map(policy=>{
  const a=rows.filter(x=>x.policy===policy),mean=k=>Math.round(a.reduce((n,x)=>n+x[k],0)/a.length*10)/10;
- return {policy,n:a.length,survived:a.filter(x=>x.alive).length,meanGold:mean('gold'),meanForge:mean('forge'),mithralWeapon:a.filter(x=>x.milestones['mitral-adaga']).length,mithralArmor:a.filter(x=>x.milestones['mitral-peitoral']).length,saleRejections:a.reduce((n,x)=>n+(x.blocked['sell: Este mercador não negocia esse tipo de item.']||0),0),liquidationGold:a.reduce((n,x)=>n+x.logistics.gold,0)};
+ return {policy,n:a.length,survived:a.filter(x=>x.alive).length,meanGold:mean('gold'),meanForge:mean('forge'),mithralWeapon:a.filter(x=>x.milestones['mitral-adaga']).length,mithralArmor:a.filter(x=>x.milestones['mitral-peitoral']).length,saleRejections:a.reduce((n,x)=>n+(x.blocked['sell: Este mercador não negocia esse tipo de item.']||0),0),liquidationGold:a.reduce((n,x)=>n+x.logistics.gold,0),meanRetained:a.reduce((n,x)=>n+x.logistics.retained,0)/a.length,meanInventoryReference:a.reduce((n,x)=>n+x.logistics.inventoryReference,0)/a.length};
 });
-const report={scope:'Six paired 90-day nominal journeys from default save, calibrated curve, same route policy and seeds, control sells only fresh loot, logistics liquidates accumulated ingredients/materials at eligible merchants in visited towns, excluding reserves, using actual daily demand. Training and commissions in Thargrid to forge 48, periodic Portomonte restock/liquidation, Garganta purchases up to two mithral ores per recipe attempt under current stock, fabrication and equip. No granted materials, skill, gear or gold. Not optimized or proof of universal affordability. Record unsuccessful progress, costs, retained stock and cash reconciliation.',summary,rows};
-mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});writeFileSync(new URL('../qa/cycle38-logistics.json',import.meta.url),JSON.stringify(report,null,2));
+const report={scope:matched?'Nine paired 30-day journeys: identical material reserves, same route/seed policy, first available eligible buyer for fresh loot vs all eligible buyers for fresh loot vs liquidation of accumulated stock on arrival and return. Same paid progression; nominal inventory reference is not liquid wealth. Differences in commerce XP, time and demand are downstream consequences; not identical realized routes.':'Six paired 90-day nominal journeys from default save, calibrated curve, same route policy and seeds, control sells only fresh loot, logistics liquidates accumulated ingredients/materials at eligible merchants in visited towns, excluding reserves, using actual daily demand. Training and commissions in Thargrid to forge 48, periodic Portomonte restock/liquidation, Garganta purchases up to two mithral ores per recipe attempt under current stock, fabrication and equip. No granted materials, skill, gear or gold. Not optimized or proof of universal affordability. Record unsuccessful progress, costs, retained stock and cash reconciliation.',summary,rows};
+mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});writeFileSync(new URL(matched?'../qa/cycle39-matched-logistics.json':'../qa/cycle38-logistics.json',import.meta.url),JSON.stringify(report,null,2));
 console.log(JSON.stringify({logistics:summary,rows:rows.map(({policy,sample,alive,gold,forge,milestones,logistics,blocked})=>({policy,sample,alive,gold,forge,milestones,logistics,blocked}))}));
