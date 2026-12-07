@@ -556,7 +556,7 @@ export function applyTransaction(env,command,c){
 }
 /** Storage adapter. Commit verifies latest revision and atomically writes first. */
 export function createProgressBridge(storage,c){
- let env;const staged=storage.getItem(PHASER_KEY);
+ let env;const staged=storage.getItem(PHASER_KEY);let confirmedRaw=staged;
  if(staged){env=checkEnvelope(JSON.parse(staged),c)}
  else{
   // Pré-alfa: nunca importar automaticamente progresso da edição clássica.
@@ -566,13 +566,19 @@ export function createProgressBridge(storage,c){
  let mobilityEnv,mobilityCache;
  const mobility=()=>{if(mobilityEnv!==env){mobilityCache=mobilityProjection(projectedCharacter(env));mobilityEnv=env;}return mobilityCache;};
  const read=()=>jsonCopy(env);
+ // Compare the exact previously observed bytes, not merely the revision.
+ // Same-revision restores, resets and external edits must not be overwritten.
  const sync=()=>{const latest=storage.getItem(PHASER_KEY);
-  if(latest){const other=JSON.parse(latest);if(other.revision!==env.revision)throw Error('Progresso mudou em outra aba. Recarregue antes de salvar.');}
-  else if(env.revision!==0)throw Error('Save Phaser foi removido por outra aba.');};
+  if(latest!==confirmedRaw)throw Error('Progresso mudou em outra aba ou foi modificado. Recarregue antes de salvar.');};
+ const commit=next=>{
+  const raw=JSON.stringify(next);
+  // Recheck immediately before writing; localStorage is not a transactional CAS.
+  sync();storage.setItem(PHASER_KEY,raw);confirmedRaw=raw;env=next;
+ };
  function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
-  storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
+  commit(jsonCopy(tx.next));return tx;}
  return {
-  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectArmor(projectedCharacter(env),env)},get warehouse(){return warehouseView(env,c)},get load(){return loadReport(env.character,c)},previewWarehouse:(type,item,quantity)=>previewWarehouse(env,c,type,item,quantity),get balmTarget(){return balmTarget(env)},get armorTreatments(){return armorView(env)},previewRectification:(id,preserve,remove)=>previewRectification(env,c,skillLevel(env.character.skills.alquimia),id,preserve,remove),previewEvolution:(id,kind)=>previewEvolution(env,id,kind),get evolution(){return evolutionRecords(env)},get vampire(){return vampireState(env)},get mobility(){return mobility()},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectArmor(projectedCharacter({...env,character:jsonCopy(env.character)}),env)},get warehouse(){return warehouseView(env,c)},get load(){return loadReport(env.character,c)},previewWarehouse:(type,item,quantity)=>previewWarehouse(env,c,type,item,quantity),get balmTarget(){return balmTarget(env)},get armorTreatments(){return armorView(env)},previewRectification:(id,preserve,remove)=>previewRectification(env,c,skillLevel(env.character.skills.alquimia),id,preserve,remove),previewEvolution:(id,kind)=>previewEvolution(env,id,kind),get evolution(){return evolutionRecords(env)},get vampire(){return vampireState(env)},get mobility(){return mobility()},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   previewProduction:(orders,allowWithdraw=false)=>productionForecast(env,c,orders,allowWithdraw,applyTransaction),
   executeProductionStep:request=>{sync();const step=confirmedProductionStep(env,c,request,applyTransaction);return {...execute(step.command),productionAction:step.action};},
@@ -592,7 +598,7 @@ export function createProgressBridge(storage,c){
     validateArmor(validated,c);
    }
    validateRegistry(incoming,validated.character.alchemy.preparations,validated.ledger,c);
-   storage.setItem(PHASER_KEY,JSON.stringify(validated));env=validated;return read();},
+   commit(validated);return read();},
   finishBattle:b=>execute({type:b.status==='won'?'victory':'escape',battle:b})
  };
 }
