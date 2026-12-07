@@ -1,5 +1,6 @@
 // M1g-B — consulta de itens e uso contextual explícito de preparados na pré-alfa.
 // Toda alteração passa pelo progress bridge; nunca sintetiza equipamento.
+import {evolutionPlan} from './alchemy-evolution.js';
 import {balmPlan} from './armor-treatments.js';
 import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview} from './progress.js';
 
@@ -79,7 +80,7 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   if(!root||!grid||!tablist||!queryInput)throw Error('Estrutura do inventário M1g-B ausente.');
   let category='all',selectedId=null,lastFocus=null,model=null,lastItemAction=-Infinity;
   const useButton=doc.getElementById('invUsePreparation'),useStatus=doc.getElementById('invPrepFeedback');
-  const itemButton=doc.getElementById('invItemAction'),balmButton=doc.getElementById('invApplyBalm');
+  const itemButton=doc.getElementById('invItemAction'),balmButton=doc.getElementById('invApplyBalm'),evolutionButton=doc.getElementById('invEvolution');
   if(!itemButton)throw Error('Controle de item ausente.');
   if(!useButton||!useStatus)throw Error('Controles de preparados da pré-alfa ausentes.');
   const isOpen=()=>!root.hidden;
@@ -164,6 +165,10 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       balmButton.hidden=!(target&&balmPlan(p));balmButton.disabled=!onItemAction||!canItemAction();
       if(!balmButton.hidden)balmButton.textContent='APLICAR BÁLSAMO EM '+catalogs.itensById[target.model].nome.toUpperCase();
     }
+    if(evolutionButton){const p=bridge.state.alchemy.preparations.find(p=>p.id===selected?.id),plan=evolutionPlan(p);
+      evolutionButton.hidden=!plan;evolutionButton.disabled=!onItemAction||!canItemAction();
+      if(plan)evolutionButton.textContent=plan.kind==='elixir'?'ALTERAÇÃO PERMANENTE DE FORÇA (EXPERIMENTAL)':'INICIAR TRANSFORMAÇÃO VAMPÍRICA (EXPERIMENTAL)';
+    }
     useButton.hidden=!selected?.isPreparation;
     useButton.disabled=!selected?.isPreparation||!onUsePreparation||!canUsePreparation();
     const gear=selected&&!selected.isPreparation?equipmentPreview(bridge.state,catalogs,selected.id):null;
@@ -229,6 +234,15 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   // equipment-slot removal or the selected item. L/R selection uses grid.
   itemButton.addEventListener('click',useSelectedItem);
   useButton.addEventListener('click',useSelectedPreparation);
+  evolutionButton?.addEventListener('click',()=>{
+    const p=bridge.state.alchemy.preparations.find(p=>p.id===model?.selected?.id),plan=evolutionPlan(p);if(!plan)return;
+    try{
+      const preview=bridge.previewEvolution(p.id,plan.kind);
+      const warning=plan.kind==='elixir'?'Aplicar alteração permanente de Força (+'+plan.amount+' ataque físico)?':'Iniciar transformação vampírica progressiva? A natureza de Peren mudará após 180 minutos da Carcaça.';
+      if(!doc.defaultView.confirm(warning+' O frasco será consumido. Não há cura ou reversão nesta prévia.'))return;
+      performItemAction({type:plan.kind==='elixir'?'applyElixir':'embraceVampirism',id:p.id,target:'peren',confirmed:true,confirmation:preview.confirmation});
+    }catch(error){useStatus.textContent=String(error?.message||error);}
+  });
   balmButton?.addEventListener('click',()=>{const p=model?.selected,target=bridge.balmTarget;if(p?.isPreparation&&target)performItemAction({type:'applyBalm',id:p.id,target:target.id});});
   function setCategory(next){
     if(!INVENTORY_TABS.some(t=>t.id===next))return;
