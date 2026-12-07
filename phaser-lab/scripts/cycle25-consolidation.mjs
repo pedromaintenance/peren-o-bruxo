@@ -4,7 +4,7 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {buildCatalogs,newClassicState,stageFromClassic,applyTransaction,purchasePrice,salePrice,validatePhaserBackup,skillLevel,toCombatProfile} from '../src/progress.js';
 import {merchantStockIds,merchantAccepts} from '../src/economy.js';
 import {clockPosition} from '../src/carcaca-time.js';
-import {professionalOffers,professionalStatus} from '../src/professional-orders.js';
+import {professionalOffers,professionalStatus,ARTISAN_ORDERS} from '../src/professional-orders.js';
 import {buildExpedition,spawnRegionalCreatures} from '../src/regions.js';
 import {newBattle,stepBattle,battleRng,encounterKey} from '../src/combat.js';
 import {shortestWalk,exposureOnPath,walkQA,fightQA,maintainQA} from './expedition-risk.mjs';
@@ -85,8 +85,29 @@ const smithWork=(ctx)=>{
    if(active?.allowed)ctx.act({type:'deliverProfessional',id:active.id});
   }
  };
+function artisanWork(kind){
+ const p=ARTISAN_ORDERS[kind],r=c.receitasById[p.recipe];
+ return ctx=>{
+  if(skillLevel(ctx.env.character.skills[r.pericia])<r.nivel){
+   ctx.act({type:'urbanService',id:'train-'+r.pericia},true);return;
+  }
+  let offer=professionalOffers(ctx.env,c).find(x=>x.kind===kind&&x.allowed);
+  if(!offer)return;
+  for(const i of r.ingredientes){
+   const missing=i.quantidade*p.batches-(ctx.env.character.bag[i.item]||0);
+   if(missing>0&&!ctx.act({type:'buy',id:i.item,quantity:missing},true))return;
+  }
+  offer=professionalOffers(ctx.env,c).find(x=>x.kind===kind&&x.allowed);
+  if(!offer||!ctx.env.character.survival.alive)return;
+  ctx.act({type:'acceptProfessional',id:offer.id});
+  for(let i=0;i<p.batches&&ctx.env.character.survival.alive;i++)ctx.act({type:'craft',id:r.id});
+  const q=professionalStatus(ctx.env,c);
+  if(ctx.env.character.survival.alive&&q?.allowed)ctx.act({type:'deliverProfessional',id:q.id});
+ };
+}
 const scenarios=[
  simulate('subsistencia-sem-renda','portomonte',()=>{}),
+ ...Object.entries(ARTISAN_ORDERS).map(([kind,p])=>simulate('artesao-'+kind,p.city,artisanWork(kind))),
  simulate('alquimista-urbano','portomonte',(ctx)=>{
   for(const id of ['ing-blue-mountain-flower','ing-butterfly-wing'])if(!ctx.env.character.bag[id])ctx.act({type:'buy',id},true);
   const t=ctx.act({type:'brewPair',ingredients:['ing-blue-mountain-flower','ing-butterfly-wing']},true);
@@ -208,14 +229,15 @@ for(const r of c.receitas){
  if(r.ingredientes?.some(i=>!c.itensById[i.item]))p.missingCatalogInputs++;
 }
 for(const p of Object.values(professions))p.stations=[...p.stations].sort();
-const report={professions,probes,scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Original collection excludes walking and combat; risk variant uses shortest walk, 2 QA minutes per tile, static detection and at most two encounters, aborts on retreat, and pays repair at <=75% condition; hunter uses deterministic real battle turns, sells drops and buys one restorative when empty, without walking or equipment replacement; all policies exclude human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
+const report={professions,probes,scope:'Actual engine transactions; fixed policies, not optimal play. 7/30/90 elapsed calendar days unless death or action overshoot. Original collection excludes walking and combat; risk variant uses shortest walk, 2 QA minutes per tile, static detection and at most two encounters, aborts on retreat, and pays repair at <=75% condition; hunter uses deterministic real battle turns, sells drops and buys one restorative when empty, without walking or equipment replacement; all policies exclude human input; inventory value is a reference, not liquid wealth. Trained smith begins with 300 forge XP. Other scenarios use default skill and gold, with stated starting city. Four artisan policies train from default skills, acquire materials before accepting weekly orders and produce exact batches. No canonical data changes.',scenarios,nonnegativeSameCityResale:resale};
 mkdirSync(new URL('../qa/',import.meta.url),{recursive:true});
-writeFileSync(new URL('../qa/cycle28-risk.json',import.meta.url),JSON.stringify(report,null,2));
+writeFileSync(new URL('../qa/cycle29-artisans.json',import.meta.url),JSON.stringify(report,null,2));
 console.log(JSON.stringify({scenarios:scenarios.map(s=>({name:s.name,snapshots:s.snapshots.map(({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked,battles,income,expense,field})=>({day,alive,gold,netGold,elapsedMinutes,food,contracts,saveBytes,blocked,battles,income,expense,field}))})),nonnegativeSameCityResale:resale.length,professions,probes}));
 assert.equal(resale.length,0,'Nonnegative resale spread');
 assert.ok(probes.every(p=>!p.accepted),'Trust-boundary probe accepted');
 // A dead baseline without income is intended; experimental professions must remain solvent.
-for(const name of ['alquimista-urbano','ferreiro-encomendas','ferreiro-aprendiz','comerciante-prata']){
+for(const name of ['alquimista-urbano','ferreiro-encomendas','ferreiro-aprendiz','comerciante-prata',...Object.keys(ARTISAN_ORDERS).map(k=>'artesao-'+k)]){
  const last=scenarios.find(x=>x.name===name).snapshots.at(-1);
  assert.ok(last.alive&&last.gold>0,name+' failed 90-day solvency gate');
+ if(name.startsWith('artesao-'))assert.ok(last.contracts>=10,name+' failed professional activity gate');
 }
