@@ -3,7 +3,7 @@
  */
 export const POTENCY_MODEL='marginal-preview-v1';
 export const RESTORATION_BASE=Object.freeze({restaurar_saude:24,restaurar_magia:12});
-export const POTENCY_PROVENANCES=Object.freeze(['dg29-pair-v1','dg29-mix-v1']);
+export const POTENCY_PROVENANCES=Object.freeze(['dg29-pair-v1','dg29-mix-v1','dg37-rectified-v1']);
 const need=(x,m)=>{if(!x)throw Error(m)};
 export function marginalPowerEighths(origins){
  need(Array.isArray(origins)&&origins.length>=2&&origins.length<=4,'Fontes de potência inválidas.');
