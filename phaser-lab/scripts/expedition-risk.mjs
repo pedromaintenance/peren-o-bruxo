@@ -24,9 +24,9 @@ export function walkQA(ctx,path){
  for(let left=steps*2;left>0&&ctx.env.character.survival.alive;left-=60)ctx.act({type:'passTime',minutes:Math.min(60,left)});
  return ctx.env.character.survival.alive;
 }
-export function fightQA(ctx,c,world,beast,{tactic='physical',retreat=true}={}){
+export function fightQA(ctx,c,world,beast,{tactic='physical',retreat=true,regionalPilot=false}={}){
  const key=encounterKey(world.seed,beast.instanceId),rng=battleRng(key+':round'),actions=[];
- let b=newBattle(beast,toCombatProfile(ctx.env,c),key);const potions=b.potions;
+ let b=newBattle(beast,toCombatProfile(ctx.env,c,{regionalPilot}),key);const potions=b.potions;
  for(let turn=0;turn<100&&b.status==='active';turn++){
   const action=b.playerHp<b.playerMaxHp*.4&&b.potions>0?'potion':retreat&&b.playerHp<b.playerMaxHp*.2?'flee':tactic==='tactical'&&b.charged?'defend':tactic==='tactical'&&b.playerMp>=3&&b.learned.includes('mag-raio-de-gelo')?'spell:mag-raio-de-gelo':'attack';
   actions.push(action);
