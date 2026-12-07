@@ -41,7 +41,7 @@ export function fightQA(ctx,c,world,beast,{tactic='physical',retreat=true,region
  let b=newBattle(beast,toCombatProfile(ctx.env,c,{regionalPilot}),key);const potions=b.potions;
  for(let turn=0;turn<100&&b.status==='active';turn++){
   const poison=usePoison&&!b.alchemyCoating&&poisonFactor(b.enemyId)>0&&b.preparations.find(p=>p.family==='veneno'&&p.effects.every(e=>e.id==='dano_saude'));
-  const action=b.playerHp<b.playerMaxHp*.4&&b.potions>0?'potion':retreat&&b.playerHp<b.playerMaxHp*.2?'flee':poison?'prepared:'+poison.id:tactic==='tactical'&&b.charged?'defend':tactic==='tactical'&&b.playerMp>=3&&b.learned.includes('mag-raio-de-gelo')?'spell:mag-raio-de-gelo':'attack';
+  const action=b.playerHp<b.playerMaxHp*.4&&b.potions>0?'potion':retreat&&b.playerHp<b.playerMaxHp*.2?'flee':poison?'prepared:'+poison.id:usePoison&&b.alchemyCoating?'attack':tactic==='tactical'&&b.charged?'defend':tactic==='tactical'&&b.playerMp>=3&&b.learned.includes('mag-raio-de-gelo')?'spell:mag-raio-de-gelo':'attack';
   actions.push(action);
   const next=stepBattle(b,action,rng);if(next.error)throw Error(next.error);b=next.state;ctx.battles.turns++;
  }

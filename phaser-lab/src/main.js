@@ -45,16 +45,26 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
   data[name]=await response.json();
 }
 const catalogs=buildCatalogs(data);
+const regionalPilot=new URLSearchParams(location.search).get('difficulty')==='calibrated'?'calibrated':false;
+const activeSaveKey=regionalPilot?PHASER_KEY+'-calibrated-playtest':PHASER_KEY;
 let bridge;
-try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true})}
+try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot})}
 catch(error){
  // Only the isolated M1h-F preview offers recovery: no automatic reset or
  // access to other games' keys. The Phaser renderer has not started yet.
  if(!M1HF_PREVIEW)throw error;
- showPreviewSaveRecovery({document,storage:localStorage,key:PHASER_KEY,catalogs,error,validate:validatePhaserBackup});
+ showPreviewSaveRecovery({document,storage:localStorage,key:activeSaveKey,catalogs,error,validate:validatePhaserBackup});
  return;
 }
 // Experimental visual flag only. Existing game and save remain unchanged by default.
+const difficultyLink=document.getElementById('difficultyPlaytest');
+if(difficultyLink){
+ const next=new URL(location.href);next.searchParams.delete('seed');
+ if(regionalPilot)next.searchParams.delete('difficulty');else next.searchParams.set('difficulty','calibrated');
+ difficultyLink.href=next.href;
+ difficultyLink.textContent=regionalPilot?'Dificuldade calibrada experimental · voltar ao modo original':'Dificuldade original · experimentar curva calibrada';
+ document.getElementById('difficultyNotice').textContent=regionalPilot?'PLAYTEST · save experimental separado.':'Modo original · seu progresso permanece separado do playtest.';
+}
 const chosenArt=new URLSearchParams(location.search).get('art');
 if(['m1h','m1hb','m1hc','m1hd'].includes(chosenArt)){
   const dir=({'m1h':'art-m1h','m1hb':'art-m1hb','m1hc':'art-m1hc','m1hd':'art-m1hd'})[chosenArt];
@@ -911,7 +921,7 @@ $('deathImport').addEventListener('change',async event=>{
   hub(true);renderHub();updateHud();
  }catch(err){$('deathStatus').textContent='Não foi possível restaurar: '+(err?.message||String(err));}
 });
-window.__perenProgress={get save(){return bridge.read()},get key(){return PHASER_KEY},get classicKey(){return CLASSIC_KEY}};
+window.__perenProgress={get save(){return bridge.read()},get difficulty(){return regionalPilot||'original'},get key(){return bridge.key},get classicKey(){return CLASSIC_KEY}};
 renderHub();
 
 }

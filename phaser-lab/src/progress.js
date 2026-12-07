@@ -722,8 +722,9 @@ export function applyTransaction(env,command,c,{verifyBattles=false,regionalPilo
  return {next,result,applied:true};
 }
 /** Storage adapter. Commit verifies latest revision and atomically writes first. */
-export function createProgressBridge(storage,c,{verifyBattles=false}={}){
- let env;const staged=storage.getItem(PHASER_KEY);
+export function createProgressBridge(storage,c,{verifyBattles=false,regionalPilot=false}={}){
+ const key=regionalPilot==='calibrated'?PHASER_KEY+'-calibrated-playtest':PHASER_KEY;
+ let env;const staged=storage.getItem(key);
  if(staged){env=checkEnvelope(JSON.parse(staged),c)}
  else{
   // Pré-alfa: nunca importar automaticamente progresso da edição clássica.
@@ -731,18 +732,18 @@ export function createProgressBridge(storage,c,{verifyBattles=false}={}){
   env=newEnvelope(newClassicState(),c,M1HF_PREVIEW?'m1hf-preview':'new-game');
  }
  const read=()=>jsonCopy(env);
- const sync=()=>{const latest=storage.getItem(PHASER_KEY);
+ const sync=()=>{const latest=storage.getItem(key);
   if(latest){const other=JSON.parse(latest);if(other.revision!==env.revision)throw Error('Progresso mudou em outra aba. Recarregue antes de salvar.');}
   else if(env.revision!==0)throw Error('Save Phaser foi removido por outra aba.');};
- function execute(command){sync();const tx=applyTransaction(env,command,c,{verifyBattles});if(!tx.applied)return tx;
-  storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
+ function execute(command){sync();const tx=applyTransaction(env,command,c,{verifyBattles:verifyBattles||regionalPilot==='calibrated',regionalPilot});if(!tx.applied)return tx;
+  storage.setItem(key,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
-  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(!dungeonForSeed(env.worlds.activeSeed)&&regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,key,regionalPilot,routeInfo:id=>{const route=env.worlds.routes?.[id]||(!dungeonForSeed(env.worlds.activeSeed)&&regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c,{regionalPilot}),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
    // Treat import as a new revision, so old writes cannot silently overwrite this state.
-   validated.revision=env.revision+1;storage.setItem(PHASER_KEY,JSON.stringify(validated));env=validated;return read();},
+   validated.revision=env.revision+1;storage.setItem(key,JSON.stringify(validated));env=validated;return read();},
   finishBattle:(b,actions)=>execute({type:b.status==='won'?'victory':'escape',battle:b,actions})
  };
 }
