@@ -20,7 +20,7 @@ export function workshopViewModel(s,c,{station='all',search='',selectedId=null,l
     const result=c.itensById[rec.resultado];
     const owned=Number(s.bag[rec.resultado]||0);
     const skill=effectiveCraftSkill(s,rec.pericia);
-    const requires=(rec.ingredientes||[]).map(ing=>{
+    const requires=(rec.ingredientes||[]).filter(ing=>ing.quantidade>0).map(ing=>{
       const item=c.itensById[ing.item];
       const have=Number(s.bag[ing.item]||0);
       return {id:ing.item,name:item?.nome||ing.item,have,need:ing.quantidade,ready:have>=ing.quantidade};
