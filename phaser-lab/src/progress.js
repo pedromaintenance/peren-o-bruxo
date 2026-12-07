@@ -6,6 +6,7 @@
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily,resolveAlchemyMix,discoverMix,mixtureFamily,validateAdvancedPreparation} from './alchemy.js';
 import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use.js';
+import {beginModifier,modifierSchedules,activeModifiers,modifierBonus,projectedCharacter,setModifierProjection,clearModifierProjection} from './alchemy-modifiers.js';
 import {beginRegeneration,regenerationSchedules,activeRegeneration,advanceRegeneration} from './alchemy-regeneration.js';
 import {buildPotency} from './alchemy-potency.js';
 import {validatePreparationList,initializeRegistry,validateRegistry,mintPreparationId,registerPreparation,settlePreparation} from './preparation-identity.js';
@@ -88,11 +89,12 @@ export function normalizeClassic(raw,catalog){
  n.achievements=Array.isArray(n.achievements)?n.achievements:[];
  return n;
 }
-export function maxClassicHp(s,c){const relic=c.itensById[s.equip?.relic];return 100+s.level*14+Math.floor(skillLevel(s.skills?.combate)*.8)+((relic?.nome||'').toUpperCase().includes('SAÚDE')?15:0)}
-export function maxClassicMp(s){return 58+s.level*10+Math.floor(skillLevel(s.skills?.arcanismo)*.5)}
+export const effectiveSkillLevel=(s,key)=>skillLevel(s.skills?.[key])+modifierBonus(s,key);
+export function maxClassicHp(s,c){const relic=c.itensById[s.equip?.relic];return 100+s.level*14+Math.floor(skillLevel(s.skills?.combate)*.8)+((relic?.nome||'').toUpperCase().includes('SAÚDE')?15:0)+modifierBonus(s,'maxHp')}
+export function maxClassicMp(s){return 58+s.level*10+Math.floor(skillLevel(s.skills?.arcanismo)*.5)+modifierBonus(s,'maxMp')}
 export function weaponStats(s,c){const w=c.itensById[s.equip?.weapon],a=c.itensById[s.equip?.armor],r=c.itensById[s.equip?.relic];return {
- attack:10+s.level*2+Math.floor(skillLevel(s.skills?.combate)*.3)+(w?.ataque||0)+((r?.nivel||0)*2),
- defense:3+Math.floor(s.level/2)+(a?.defesa||0)+(r?.nivel||0)+((r?.nome||'').toUpperCase().includes('PROTEÇÃO')?3:0)
+ attack:10+s.level*2+Math.floor(skillLevel(s.skills?.combate)*.3)+(w?.ataque||0)+((r?.nivel||0)*2)+modifierBonus(s,'attack'),
+ defense:3+Math.floor(s.level/2)+(a?.defesa||0)+(r?.nivel||0)+((r?.nome||'').toUpperCase().includes('PROTEÇÃO')?3:0)+modifierBonus(s,'defense')
 }}
 // Preserve the classic three-slot contract until the body equipment design is approved.
 export function equipmentSlot(item){return ({arma:'weapon',armadura:'armor',escudo:'armor',reliquia:'relic',acessorio:'relic'})[item?.categoria]||null}
@@ -152,10 +154,10 @@ function checkEnvelope(raw,c){
  if(raw.preparationTimeline!==undefined)out.preparationTimeline=timeline;
  if(raw.preparationRegistry!==undefined)out.preparationRegistry=jsonCopy(validateRegistry(raw.preparationRegistry,out.character.alchemy.preparations,out.ledger,c));
  else initializeRegistry(out.character.alchemy.preparations,out.ledger);
- regenerationSchedules(out);
+ regenerationSchedules(out);modifierSchedules(out);
  return out;
 }
-export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
+export function toCombatProfile(env,c){const s=projectedCharacter(env),stats=weaponStats(s,c),claims={};
  for(const [key,row] of Object.entries(env.ledger))if(key.startsWith('battle:'))claims[key.slice(7)]=row;
  return {version:1,level:s.level,xp:s.exp,gold:s.gold,hp:Math.min(maxClassicHp(s,c),s.hp),mp:Math.min(maxClassicMp(s),s.mp),
   playerMaxHp:maxClassicHp(s,c),playerMaxMp:maxClassicMp(s),attack:stats.attack,defense:stats.defense,
@@ -237,11 +239,11 @@ export function marketQuote(env,c,command){
  if(quantity>available)throw Error(type==='buy'?'Estoque insuficiente até a próxima reposição.':'Demanda diária deste mercador esgotada.');
  return {...quote,merchantId:merchant.id,available};
 }
-export function craftable(s,recipe,c){const city=c.cidadesById[s.city];return Boolean(recipe&&city?.estacoes?.includes(recipe.estacao)&&skillLevel(s.skills[recipe.pericia])>=recipe.nivel&&recipe.ingredientes.every(x=>(s.bag[x.item]||0)>=x.quantidade));}
+export function craftable(s,recipe,c){const city=c.cidadesById[s.city];return Boolean(recipe&&city?.estacoes?.includes(recipe.estacao)&&effectiveSkillLevel(s,recipe.pericia)>=recipe.nivel&&recipe.ingredientes.every(x=>(s.bag[x.item]||0)>=x.quantidade));}
 const ledgerKey=(category,seed,id)=>`${category}:${encounterKey(seed,id)}`;
 /** Returns {next,result,applied}; does not mutate the previous envelope. */
 export function applyTransaction(env,command,c){
- const old=checkEnvelope(env,c),s=old.character;
+ const old=checkEnvelope(env,c),s=projectedCharacter(old);
  const type=command?.type;
  let key=null;
  if(type==='collect')key=ledgerKey('collect',command.seed,command.nodeId);
@@ -255,6 +257,8 @@ export function applyTransaction(env,command,c){
  const next=jsonCopy(old),char=next.character;let result={type};
  const registry=next.preparationRegistry??initializeRegistry(char.alchemy.preparations,next.ledger);
  next.preparationRegistry=registry;
+ const modifiers=modifierSchedules(old);
+ setModifierProjection(char,modifiers,clockPosition(next.worlds.clock));
  let battleSpent=[];
  if(!canAct(char.survival))throw Error('Peren morreu. Nenhuma ação é permitida sem uma mecânica de ressurreição.');
  if(type==='collect'){
@@ -296,8 +300,14 @@ export function applyTransaction(env,command,c){
  }else if(type==='usePreparation'){
   if(command.context!=='exploration')throw Error('Uso fora de combate exige contexto de exploração.');
   const preparation=char.alchemy.preparations.find(p=>p.id===command.id);
-  const regeneration=beginRegeneration(next,preparation);
-  if(regeneration){
+  const modifier=beginModifier(next,preparation);
+  const regeneration=modifier?null:beginRegeneration(next,preparation);
+  if(modifier){
+   char.alchemy.preparations=char.alchemy.preparations.filter(p=>p.id!==command.id);
+   settlePreparation(registry,command.id,'exploration',key);
+   result={type,id:command.id,quantityConsumed:1,modifier,cost:{dailyActions:0},message:'Peren iniciou um aprimoramento alquímico.'};
+   record(char,result.message);
+  }else if(regeneration){
    char.alchemy.preparations=char.alchemy.preparations.filter(p=>p.id!==command.id);
    settlePreparation(registry,command.id,'exploration',key);
    result={type,id:command.id,quantityConsumed:1,regeneration,cost:{dailyActions:0},message:'Peren iniciou uma regeneração alquímica.'};
@@ -446,7 +456,17 @@ export function applyTransaction(env,command,c){
   const moved=advanceWorldClock(next.worlds.clock,duration);
   next.worlds.clock=moved.clock;
   if(moved.elapsed){
-   advanceRegeneration(char,regenerationSchedules(old).filter(r=>r.end>from),from,clockPosition(moved.clock),{sleeping:result.type==='sleep',maximumHp:maxClassicHp(char,c),maximumMp:maxClassicMp(char)});
+   const to=clockPosition(moved.clock),regen=regenerationSchedules(old).filter(r=>r.end>from);
+   const boundaries=[...new Set(modifiers.filter(r=>r.end>from&&r.end<to).map(r=>r.end).concat(to))].sort((a,b)=>a-b);
+   let cursor=from;
+   for(const end of boundaries){
+    setModifierProjection(char,modifiers,cursor);
+    advanceRegeneration(char,regen,cursor,end,{sleeping:result.type==='sleep',maximumHp:maxClassicHp(char,c),maximumMp:maxClassicMp(char)});
+    setModifierProjection(char,modifiers,end);
+    // Expiration preserves current resources unless they exceed the new cap.
+    char.hp=Math.min(char.hp,maxClassicHp(char,c));char.mp=Math.min(char.mp,maxClassicMp(char));
+    cursor=end;
+   }
    char.fatigue=Math.round(100-char.survival.rest);
    char.day=Math.floor(clockPosition(moved.clock)/1440)-Math.floor(clockPosition(newWorldClock())/1440)+1;
    if(result.type==='sleep'&&char.survival.alive){
@@ -467,7 +487,8 @@ export function applyTransaction(env,command,c){
  if(type==='victory'||type==='escape')result.preparedSpent=battleSpent;
  if(key)next.ledger[key]=result;
  validateRegistry(registry,char.alchemy.preparations,next.ledger,c);
- regenerationSchedules(next);
+ regenerationSchedules(next);modifierSchedules(next);
+ clearModifierProjection(char);
  next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:result.item||''}].slice(-80);
  return {next,result,applied:true};
 }
@@ -487,7 +508,7 @@ export function createProgressBridge(storage,c){
  function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
   storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
-  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return projectedCharacter(env)},get modifiers(){return activeModifiers(env)},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
