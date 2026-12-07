@@ -119,8 +119,8 @@ if(journal){
  $('showJournal').hidden=false;
  $('showJournal').addEventListener('click',()=>journal.open());
 }
-const guide=M1HF_PREVIEW?createGuideScreen({document}):null;
-if(guide)$('showGuide').hidden=false;
+const guide=createGuideScreen({document,experimentalPreview:M1HF_PREVIEW});
+$('showGuide').hidden=false;
 const app=new Phaser.Game({type:Phaser.AUTO,parent:'phaser',backgroundColor:'#101b1b',
   scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH,width:390,height:844},
   render:{pixelArt:true,antialias:false},input:{gamepad:true},physics:{default:'arcade',arcade:{debug:false}},
