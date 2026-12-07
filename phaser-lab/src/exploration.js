@@ -11,6 +11,7 @@ import {installBestiaryArt} from './bestiary-art.js';
 import {REGIONAL_BESTIARY} from './bestiary.js';
 import {trailOrientation} from './trail-orientation.js';
 import {RETREAT_GRACE_MS,tickRetreatGrace,retreatGraceActive} from './retreat-grace.js';
+import {NO_MOBILITY,boostedSpeed,explorationZoom,playerVisibility} from './exploration-mobility.js';
 import {sneakActive,travelSpeed} from './stealth.js';
 const ISOLATED_PREVIEW=import.meta.env?.VITE_PEREN_M1HF_PREVIEW!=='0';
 
@@ -94,7 +95,7 @@ export class ExplorationScene extends Phaser.Scene {
     this.physics.add.collider(this.player,colliders);this.physics.add.collider(this.player,blockers);
     this.createBeasts(colliders,blockers);
     this.cameras.main.startFollow(this.player,true,.10,.10);
-    this.cameras.main.setZoom(1.4);
+    this.mobility=NO_MOBILITY;this.refreshMobility();
     this.key=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,SPACE,ESC,C');
     // A joystick is drawn in fixed HTML, outside the zoomed camera.
     this.joy={x:0,y:0,active:false};this.gamepadInput={move:{x:0,y:0},sprint:false,sneak:false};
@@ -181,6 +182,14 @@ export class ExplorationScene extends Phaser.Scene {
       for(const beast of this.beasts){beast.sprite?.destroy();beast.bar?.destroy();}
     });
   }
+  refreshMobility(){
+    const next=this.registry.get('progressBridge')?.mobility||NO_MOBILITY;
+    if(this.mobility===next&&this.cameras.main.zoom===explorationZoom(next))return;
+    this.mobility=next;
+    this.player.setMaxVelocity(boostedSpeed(210,next));
+    this.player.setAlpha(playerVisibility(next));
+    this.cameras.main.setZoom(explorationZoom(next));
+  }
   updateBeasts(delta,time){
     if(!this.beasts||this.activeEncounter)return;
     const player={x:this.player.x,y:this.player.y};
@@ -192,7 +201,7 @@ export class ExplorationScene extends Phaser.Scene {
     let highest=0,investigating=0,heardCount=0;
     for(let i=0;i<this.beasts.length;i++){
       const beast=this.beasts[i];const spr=beast.sprite;
-      const decision=monsterDecision(this.world,beast,player,Math.min(100,delta),{sprint:running,sneak:sneaking,noise,weather:this.weather,time});
+      const decision=monsterDecision(this.world,beast,player,Math.min(100,delta),{sprint:running,sneak:sneaking,noise,weather:this.weather,time,invisible:this.mobility.invisible});
       Object.assign(beast,decision.next);
       if(decision.detected)highest++;
       if(decision.heard)heardCount++;
@@ -219,7 +228,7 @@ export class ExplorationScene extends Phaser.Scene {
     if(this.registry.get('threat')!==label)this.registry.set('threat',label);
     // Uses precisely the environment and sprint boolean passed to canDetect().
     const env=environmentAt(this.world,player.x,player.y);
-    const signals={cover:env.cover,wet:env.wet,sprint:Boolean(running),sneak:Boolean(sneaking),weather:this.weather,detected:highest,investigating,heard:heardCount};
+    const signals={cover:env.cover,wet:env.wet,sprint:Boolean(running),sneak:Boolean(sneaking),weather:this.weather,detected:highest,investigating,heard:heardCount,...(this.mobility.invisible?{invisible:true}:{})};
     const signature=JSON.stringify(signals);
     if(signature!==this.fieldSignature){this.fieldSignature=signature;this.registry.set('fieldSignals',signals);}
   }
@@ -354,6 +363,7 @@ export class ExplorationScene extends Phaser.Scene {
         this.registry.set('retreatGrace',this.retreatGraceMs);
       }
     }
+    this.refreshMobility();
     this.updateHarvestCue();
     this.updateTrailCue();
     if(this.isGathering||this.activeEncounter)return;
@@ -371,7 +381,8 @@ export class ExplorationScene extends Phaser.Scene {
     }
     // Crouch costs movement speed and reduces the real AI detection range.
     const env=environmentAt(this.world,this.player.x,this.player.y);
-    const speed=ISOLATED_PREVIEW?travelSpeed({sprint,sneak,wet:env.wet}):(sprint?205:135)*(env.wet?.78:1);
+    const baseSpeed=ISOLATED_PREVIEW?travelSpeed({sprint,sneak,wet:env.wet}):(sprint?205:135)*(env.wet?.78:1);
+    const speed=boostedSpeed(baseSpeed,this.mobility);
     const vx=n>0?x/n*speed:0,vy=n>0?y/n*speed:0;
     // Accelerator keeps movement fluid without grid snapping.
     const k=Math.min(1,delta*.012);
