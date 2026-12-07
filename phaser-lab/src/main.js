@@ -232,7 +232,7 @@ function updateNeeds(){
  const regen=bridge.regeneration,notice=$('hudRegeneration');
  const mods=bridge.modifiers;
  notice.hidden=!regen.length&&!mods.length;
- notice.textContent=[...regen.map(r=>(r.id==='regenerar_saude'?'Regenerar Saúde':'Regenerar Magia')+' · '+r.remaining+' min'+(r.frozen?' (suspensa)':'')),...mods.map(r=>r.label+' +'+r.amount+' · '+r.remaining+' min'+(r.frozen?' (suspenso)':''))].join(' | ');
+ notice.textContent=[...regen.map(r=>(r.id==='regenerar_saude'?'Regenerar Saúde':'Regenerar Magia')+' · '+r.remaining+' min'+(r.frozen?' (suspensa)':'')),...mods.map(r=>r.label+' +'+r.amount+(r.percent?'%':'')+' · '+r.remaining+' min'+(r.frozen?' (suspenso)':''))].join(' | ');
  const light=lightForClock(bridge.clock),era=regionEpochState(regionFromSeed(app.registry.get('seed')).id,bridge.clock,bridge.historicalFlags);
  $('worldPhaseNotice').dataset.epoch=era.atmosphere;
  $('worldPhaseNotice').textContent=`${light.label} · ${clock.time} · ${era.subtitle||'Céu da Carcaça'}`;
