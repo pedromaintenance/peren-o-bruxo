@@ -1,5 +1,6 @@
 // M1g-B — consulta de itens e uso contextual explícito de preparados na pré-alfa.
 // Toda alteração passa pelo progress bridge; nunca sintetiza equipamento.
+import {storable,MAX_TRANSFER} from './material-logistics.js';
 import {evolutionPlan} from './alchemy-evolution.js';
 import {balmPlan} from './armor-treatments.js';
 import {maxClassicHp,maxClassicMp,weaponStats,inventoryTotal,equipmentPreview,consumablePreview} from './progress.js';
@@ -74,13 +75,14 @@ function element(doc,tag,className,content){
   const el=doc.createElement(tag);if(className)el.className=className;if(content!==undefined)el.textContent=text(content);return el;
 }
 
-export function createInventoryScreen({document:doc,bridge,catalogs,onUsePreparation=null,canUsePreparation=()=>true,onItemAction=null,canItemAction=()=>true,onOpen=()=>{},onClose=()=>{}}){
+export function createInventoryScreen({document:doc,bridge,catalogs,onUsePreparation=null,canUsePreparation=()=>true,onItemAction=null,canItemAction=()=>true,canWarehouse=()=>false,onOpen=()=>{},onClose=()=>{}}){
   const root=doc.getElementById('inventoryUI'),grid=doc.getElementById('invGrid'),tablist=doc.getElementById('invTabs');
   const queryInput=doc.getElementById('invSearch');
   if(!root||!grid||!tablist||!queryInput)throw Error('Estrutura do inventário M1g-B ausente.');
   let category='all',selectedId=null,lastFocus=null,model=null,lastItemAction=-Infinity;
   const useButton=doc.getElementById('invUsePreparation'),useStatus=doc.getElementById('invPrepFeedback');
   const itemButton=doc.getElementById('invItemAction'),balmButton=doc.getElementById('invApplyBalm'),evolutionButton=doc.getElementById('invEvolution');
+  const depot=doc.getElementById('invWarehouse'),deposit=doc.getElementById('invDeposit'),withdraw=doc.getElementById('invWithdraw'),stored=doc.getElementById('invStoredMaterial'),quantity=doc.getElementById('invTransferQty');
   if(!itemButton)throw Error('Controle de item ausente.');
   if(!useButton||!useStatus)throw Error('Controles de preparados da pré-alfa ausentes.');
   const isOpen=()=>!root.hidden;
@@ -149,6 +151,19 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
       grid.append(btn);
     }
     const selected=model.selected;
+    const weight=bridge.load;
+    if(weight)setText(doc,'invLoad','Carga conhecida: '+weight.knownWeight.toLocaleString('pt-BR')+' (peso do catálogo) · '+weight.unknownUnits+' un. sem peso');
+    if(depot&&bridge.warehouse){
+      depot.hidden=!canWarehouse();
+      const w=bridge.warehouse,previous=stored.value;
+      setText(doc,'invWarehouseCity','Armazém local · '+catalogs.cidadesById[w.city].nome);
+      setText(doc,'invWarehouseElsewhere',w.cities.filter(x=>x.id!==w.city).map(x=>x.name+': '+x.quantity+' un.').join(' · ')||'Nenhum material guardado em outras cidades.');
+      stored.replaceChildren(element(doc,'option','','Selecione material guardado'));stored.firstChild.value='';
+      for(const row of w.rows){const option=element(doc,'option','',row.name+' ×'+row.quantity);option.value=row.id;stored.append(option);}
+      if(w.rows.some(row=>row.id===previous))stored.value=previous;
+      deposit.disabled=!canWarehouse()||!onItemAction||!canItemAction()||!storable(catalogs.itensById[selected?.id]);
+      withdraw.disabled=!canWarehouse()||!onItemAction||!canItemAction()||!stored.value;
+    }
     setText(doc,'invSelectedName',selected?.name||'Nenhum item selecionado');
     setText(doc,'invSelectedCategory',selected?.type||'—');
     setText(doc,'invSelectedDescription',selected?.description||'Os itens disponíveis aparecerão aqui após coleta, compra ou criação.');
@@ -233,6 +248,14 @@ export function createInventoryScreen({document:doc,bridge,catalogs,onUsePrepara
   // Controller uses X to cycle tabs and Y to act; A activates a focused
   // equipment-slot removal or the selected item. L/R selection uses grid.
   itemButton.addEventListener('click',useSelectedItem);
+  stored?.addEventListener('change',()=>{withdraw.disabled=!stored.value||!canWarehouse()||!canItemAction();});
+  const transfer=(type,id)=>{
+    if(!canWarehouse()||!bridge.previewWarehouse)return;
+    try{const q=bridge.previewWarehouse(type,id,Number(quantity.value));performItemAction({type:q.type,item:q.item,quantity:q.quantity,city:q.city,txId:q.txId});}
+    catch(error){useStatus.textContent=String(error?.message||error);}
+  };
+  deposit?.addEventListener('click',()=>transfer('depositMaterial',model?.selected?.id));
+  withdraw?.addEventListener('click',()=>transfer('withdrawMaterial',stored.value));
   useButton.addEventListener('click',useSelectedPreparation);
   evolutionButton?.addEventListener('click',()=>{
     const p=bridge.state.alchemy.preparations.find(p=>p.id===model?.selected?.id),plan=evolutionPlan(p);if(!plan)return;
