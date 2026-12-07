@@ -464,7 +464,9 @@ export function applyTransaction(env,command,c){
     advanceRegeneration(char,regen,cursor,end,{sleeping:result.type==='sleep',maximumHp:maxClassicHp(char,c),maximumMp:maxClassicMp(char)});
     setModifierProjection(char,modifiers,end);
     // Expiration preserves current resources unless they exceed the new cap.
-    char.hp=Math.min(char.hp,maxClassicHp(char,c));char.mp=Math.min(char.mp,maxClassicMp(char));
+    if(modifiers.some(r=>r.end===end&&(r.stat==='maxHp'||r.stat==='maxMp'))){
+     char.hp=Math.min(char.hp,maxClassicHp(char,c));char.mp=Math.min(char.mp,maxClassicMp(char));
+    }
     cursor=end;
    }
    char.fatigue=Math.round(100-char.survival.rest);
