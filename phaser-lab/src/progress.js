@@ -6,6 +6,7 @@
 import {BATTLE_MONSTERS,encounterKey} from './combat.js';
 import {resolveAlchemyPair,nextStudyEffect,discoverShared,effectFamily,resolveAlchemyMix,discoverMix,mixtureFamily,validateAdvancedPreparation} from './alchemy.js';
 import {reconcileTrackedBattle,applyExplorationPreparation} from './prepared-use.js';
+import {beginRegeneration,regenerationSchedules,activeRegeneration,advanceRegeneration} from './alchemy-regeneration.js';
 import {buildPotency} from './alchemy-potency.js';
 import {validatePreparationList,initializeRegistry,validateRegistry,mintPreparationId,registerPreparation,settlePreparation} from './preparation-identity.js';
 import {REGION_BY_ID,regionFromSeed} from './regions.js';
@@ -151,6 +152,7 @@ function checkEnvelope(raw,c){
  if(raw.preparationTimeline!==undefined)out.preparationTimeline=timeline;
  if(raw.preparationRegistry!==undefined)out.preparationRegistry=jsonCopy(validateRegistry(raw.preparationRegistry,out.character.alchemy.preparations,out.ledger,c));
  else initializeRegistry(out.character.alchemy.preparations,out.ledger);
+ regenerationSchedules(out);
  return out;
 }
 export function toCombatProfile(env,c){const s=env.character,stats=weaponStats(s,c),claims={};
@@ -293,6 +295,14 @@ export function applyTransaction(env,command,c){
   result={type,status:b.status,key:b.key||null};record(char,b.status==='fled'?'Escapou de uma batalha.':'Foi resgatado após uma derrota.');
  }else if(type==='usePreparation'){
   if(command.context!=='exploration')throw Error('Uso fora de combate exige contexto de exploração.');
+  const preparation=char.alchemy.preparations.find(p=>p.id===command.id);
+  const regeneration=beginRegeneration(next,preparation);
+  if(regeneration){
+   char.alchemy.preparations=char.alchemy.preparations.filter(p=>p.id!==command.id);
+   settlePreparation(registry,command.id,'exploration',key);
+   result={type,id:command.id,quantityConsumed:1,regeneration,cost:{dailyActions:0},message:'Peren iniciou uma regeneração alquímica.'};
+   record(char,result.message);
+  }else{
   const evaluated=applyExplorationPreparation(char,command.id,maxClassicHp(char,c),maxClassicMp(char));
   if(evaluated.error)throw Error(evaluated.error);
   // A transação inteira (frascos, PV, PM, recibo) é gravada em uma revisão.
@@ -301,6 +311,7 @@ export function applyTransaction(env,command,c){
   settlePreparation(registry,command.id,'exploration',key);
   result={type,id:command.id,quantityConsumed:1,cost:{dailyActions:0},message:evaluated.publicMessage};
   record(char,evaluated.publicMessage);
+  }
  }else if(type==='studyIngredient'){
   if(!c.curadoria_ingredientes||!c.cidadesById[char.city]?.estacoes?.includes('alquimia'))
    throw Error('Estudo alquímico exige uma bancada e a curadoria canônica.');
@@ -431,11 +442,11 @@ export function applyTransaction(env,command,c){
  const duration=result.type==='sleep'?result.hours*60:
   actionMinutes(type,type==='craft'?{...command,recipeLevel:c.receitasById[command.id]?.nivel}:command);
  if(duration>0){
+  const from=clockPosition(next.worlds.clock);
   const moved=advanceWorldClock(next.worlds.clock,duration);
   next.worlds.clock=moved.clock;
   if(moved.elapsed){
-   const biology=advanceSurvival(char.survival,moved.elapsed,{sleeping:result.type==='sleep',hp:char.hp,maximumHp:maxClassicHp(char,c)});
-   char.survival=biology.survival;char.hp=biology.hp;
+   advanceRegeneration(char,regenerationSchedules(old).filter(r=>r.end>from),from,clockPosition(moved.clock),{sleeping:result.type==='sleep',maximumHp:maxClassicHp(char,c),maximumMp:maxClassicMp(char)});
    char.fatigue=Math.round(100-char.survival.rest);
    char.day=Math.floor(clockPosition(moved.clock)/1440)-Math.floor(clockPosition(newWorldClock())/1440)+1;
    if(result.type==='sleep'&&char.survival.alive){
@@ -456,6 +467,7 @@ export function applyTransaction(env,command,c){
  if(type==='victory'||type==='escape')result.preparedSpent=battleSpent;
  if(key)next.ledger[key]=result;
  validateRegistry(registry,char.alchemy.preparations,next.ledger,c);
+ regenerationSchedules(next);
  next.revision++;next.history=[...(next.history||[]),{rev:next.revision,type,description:result.type==='victory'?result.monster:result.item||''}].slice(-80);
  return {next,result,applied:true};
 }
@@ -475,7 +487,7 @@ export function createProgressBridge(storage,c){
  function execute(command){sync();const tx=applyTransaction(env,command,c);if(!tx.applied)return tx;
   storage.setItem(PHASER_KEY,JSON.stringify(tx.next));env=tx.next;return tx;}
  return {
-  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
+  read,routeInfo:id=>{const route=env.worlds.routes?.[id]||(regionFromSeed(env.worlds.activeSeed).id===id?{seed:env.worlds.activeSeed,createdAt:clockPosition(env.worlds.clock)}:null);return route?{...route,remaining:routeRenewRemaining(route,clockPosition(env.worlds.clock))}:null},get state(){return env.character},get regeneration(){return activeRegeneration(env)},get clock(){return {...env.worlds.clock}},get historicalFlags(){return {...env.worlds.historicalFlags}},get historicalEvents(){return [...env.worlds.eventLog]},get source(){return env.origin},combatProfile:()=>toCombatProfile(env,c),
   committed:key=>Boolean(env.ledger[key]),collectedIds:seed=>recoveredIds(env,seed,'collect'),
   execute,export:()=>JSON.stringify(env,null,2),
   restore:text=>{const validated=checkEnvelope(JSON.parse(text),c);sync();
