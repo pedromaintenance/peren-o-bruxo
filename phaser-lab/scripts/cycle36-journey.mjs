@@ -157,6 +157,12 @@ function journey(regionalPilot,policy,sample){
 const rows=[];
 for(const curve of [false,'calibrated'])for(const policy of ['plain','prepared'])for(let sample=0;sample<3;sample++)rows.push(journey(curve,policy,sample));
 assert.equal(rows.length,12);
+// Paired curves must produce the same starter experience before the first departure.
+for(const a of rows.filter(x=>x.curve==='baseline')){
+ const b=rows.find(x=>x.curve==='calibrated'&&x.policy===a.policy&&x.sample===a.sample);
+ assert.deepEqual(a.snapshots.find(x=>x.day===7),b.snapshots.find(x=>x.day===7),'danger 1 journey changed');
+}
+assert.ok(rows.every(r=>r.gold===180+r.income-r.expense),'cash reconciliation');
 const summary=[];
 for(const curve of ['baseline','calibrated'])for(const policy of ['plain','prepared']){
  const a=rows.filter(x=>x.curve===curve&&x.policy===policy),mean=k=>Math.round(a.reduce((n,x)=>n+x[k],0)/a.length*10)/10;
