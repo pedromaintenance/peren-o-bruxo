@@ -74,5 +74,7 @@ export function merchantDay(env,id){
  return saved?.day===day?{day,bought:{...saved.bought},sold:{...saved.sold},preparations:saved.preparations||0}:{day,bought:{},sold:{},preparations:0};
 }
 export function stockAvailable(env,merchant,item){return Math.max(0,stockCapacity(item)+stockBonus(env.character,merchant,item)-(merchantDay(env,merchant.id).bought[item.id]||0));}
-export function demandAvailable(env,merchant,item){return Math.max(0,ingredientDemand(item)-(merchantDay(env,merchant.id).sold[item.id]||0));}
+// Pilot retail demand by specific finished product; commissions have their own weekly limits.
+export const ARTISAN_RETAIL_DEMAND=Object.freeze({'food-pao-de-mel-da-foz':8,'eq-bolsa-de-coleta-de-couro-curtido':3,'eq-anel-de-ferrugem':2,'scroll-amizade':2});
+export function demandAvailable(env,merchant,item){return Math.max(0,(ARTISAN_RETAIL_DEMAND[item.id]??ingredientDemand(item))-(merchantDay(env,merchant.id).sold[item.id]||0));}
 export function preparationValue(prep,c,sold=0){return Math.max(1,Math.round(preparationBase(prep,c)*preparationDemandFactor(sold)));}
