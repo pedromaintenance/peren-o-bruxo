@@ -70,6 +70,7 @@ export function merchantDay(env,id){
 export function stockAvailable(env,merchant,item){return Math.max(0,stockCapacity(item)-(merchantDay(env,merchant.id).bought[item.id]||0));}
 export function demandAvailable(env,merchant,item){return Math.max(0,30-(merchantDay(env,merchant.id).sold[item.id]||0));}
 export function preparationValue(prep,c){
+ if(prep.provenance==='dg37-rectified-v1')throw Error('Comércio de preparados retificados ainda não definido.');
  if(prep.provenance==='dg27-preview-v1'||prep.ingredients?.length>2)throw Error('Comércio de preparados avançados ainda não definido.');
  const ingredients=prep.ingredients||[],effects=prep.effects||[];
  if(ingredients.length<2||!effects.length||!ingredients.every(id=>c.itensById[id]))throw Error('Preparado sem composição válida.');
