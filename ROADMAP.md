@@ -6,6 +6,8 @@
 
 ## Reforged — C62: entrega desbloqueada (07/12/2026 BRT)
 
+**Promoção confirmada no Git:** commit de distribuição `ed86e36b88ec83adf04eb1b8bcdbd899c22efff9`, `reforged/VERSION.txt` com `37e6d8319edc95de5ace5711df2f8c9cf6b8a967` (Alpha 1 C60). A verificação HTTP do Pages está em andamento na execução [C62](https://github.com/pedromaintenance/peren-o-bruxo/actions/runs/47966069539). [Jogar Reforged](https://pedromaintenance.github.io/peren-o-bruxo/reforged/). Próximo ciclo: C63, playtest real e correções P0/P1.
+
 **Fato verificado:** C60 integralmente aprovado (659/659 testes, oito verificações de resolução, offline e recuperação; Actions #47964064941). O pacote `reforged-alpha1-c60-candidata` (artefato #16124073474, SHA de origem `37e6d8319edc95de5ace5711df2f8c9cf6b8a967`) foi obtido e os 125 arquivos foram conferidos contra seu manifesto SHA-256. Na abertura do C62, produção permanecia C50 e o workflow C61 aguardava runner. Logo o problema observado é de entrega, não ausência das funcionalidades.
 
 **Decisão:** não exigir novo build para publicar o pacote já aprovado. C62 verifica a conclusão, a identidade do artefato e o manifesto, prepara staging e promove somente `reforged/` e `ROADMAP.md` se a base C50 permanecer intacta. Qualquer alteração concorrente interrompe a promoção. O pacote C60 é imutável; C62 modifica a entrega, não o código de gameplay. A publicação só é confirmada após verificar VERSION.txt público. Não confundir job enfileirado com publicação concluída.
