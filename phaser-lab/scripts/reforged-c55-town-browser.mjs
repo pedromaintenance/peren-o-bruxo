@@ -73,6 +73,10 @@ try{
    assert.equal(await page.evaluate(()=>localStorage.getItem('peren_phaser_save_m1hf_worlds_prealpha_v2')),'C43 sentinel');
    assert.deepEqual(errors,[]);
    console.log('C56 town PASS '+width+'x'+height+' — NPC dialogue, canonical market, movement, workshop, return, save unchanged');
+  }catch(error){
+   const page=context.pages()[0];
+   if(page){console.error('Town QA failure:',width,height,await page.evaluate(()=>{const s=window.__perenLab?.scene.getScene('PortomonteScene');return {active:s?.scene.isActive(),tile:s?.player?s.tile():null,pressed:[...(s?.pressed||[])],hint:document.getElementById('townHint')?.textContent,talking:s?.talking};}).catch(()=>null));await page.screenshot({path:'qa/reforged/'+width+'x'+height+'-town-failure.png'}).catch(()=>{});}
+   throw error;
   }finally{await context.close();}
  }
 }finally{await browser.close();}
