@@ -134,3 +134,16 @@ html[data-zero-scroll="1"] #hub .zs-tools-body>*{max-width:100%}
 html[data-zero-scroll="1"] #craftUI .zs-recipe-heading{margin:4px 0;font-size:11px}
 html[data-zero-scroll="1"] #hub #hubNav{grid-auto-rows:max-content}
 html[data-zero-scroll="1"] #hub #hubNav+.zs-pager{position:absolute;bottom:8px;right:8px}
+
+html[data-zero-scroll="1"] #tradeUI .zs-merchant-sections{display:flex;flex:1 1 0;min-height:0;flex-direction:column;overflow:hidden}
+html[data-zero-scroll="1"] #tradeUI :is(.zs-merchant-who,.zs-merchant-offers){display:flex;flex:1 1 0;flex-direction:column;min-height:0;gap:4px;overflow:hidden}
+html[data-zero-scroll="1"] #tradeUI .zs-merchant-who .trade-merchants{flex:none}
+html[data-zero-scroll="1"] #tradeUI :is(#tradeBuyerDirectory>div,#tradeFactionPanel>div){max-height:160px;overflow:hidden}
+html[data-zero-scroll="1"] #tradeUI #tradeOrderPanel{max-height:150px;overflow:hidden}
+html[data-zero-scroll="1"] #battleCommands{min-height:0;flex:1 1 0;overflow:hidden}
+html[data-zero-scroll="1"] #battleCommands .battle-spells .battle-actions{max-height:120px}
+html[data-zero-scroll="1"] #battleCommands .battle-preparation{margin:0}
+html[data-zero-scroll="1"] #battleCommands .battle-preparation small{font-size:10px}
+html[data-zero-scroll="1"] #battleCommandHint{margin:2px 0}
+html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button{min-height:32px}
+html[data-zero-scroll="1"] #hub #hubNav.m1g-hubnav{grid-auto-rows:minmax(32px,max-content)}
