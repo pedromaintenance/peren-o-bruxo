@@ -1,0 +1,163 @@
+/* Single viewport, zero document scroll. All lists turn real pages. */
+html[data-zero-scroll="1"],html[data-zero-scroll="1"] body{width:100%;height:var(--zs-height,100dvh);min-height:0;overflow:hidden!important;overscroll-behavior:none;margin:0}
+html[data-zero-scroll="1"] body{position:fixed;inset:0}
+html[data-zero-scroll="1"] #phaser{height:var(--zs-height,100dvh)}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI,#battlePanel){overflow:hidden!important;overscroll-behavior:none}
+html[data-zero-scroll="1"] :is(#hub #city.m1g-city,#inventoryUI .inv-shell,#craftUI .craft-shell,#tradeUI .trade-shell,#journalUI .journal-shell,#guideUI .guide-shell){width:min(100%,1480px);max-width:none;height:100%;min-height:0;max-height:100%;display:flex;flex-direction:column;overflow:hidden;gap:6px;padding:8px;margin:auto}
+html[data-zero-scroll="1"] :is(#journalUI,#guideUI){padding:6px}
+html[data-zero-scroll="1"] :is(.m1g-masthead,.m1g-city-title,.inv-masthead,.craft-masthead,.trade-masthead,.guide-head,#journalUI header){flex:none;padding:8px 12px!important;gap:5px!important}
+html[data-zero-scroll="1"] :is(#hub #city h1,#inventoryUI h2,#craftUI h2,#tradeUI h2,#guideUI .guide-head h2,#journalUI header h2){font-size:clamp(18px,2.6vw,32px);line-height:1.05;margin:0}
+html[data-zero-scroll="1"] :is(.inv-masthead p,.craft-masthead p,.trade-masthead p,.m1g-city-title>p,.guide-head p){margin:2px 0;font-size:11px}
+html[data-zero-scroll="1"] :is(.m1g-footer,.inv-footer,.craft-footer,.trade-footer,.guide-foot){font-size:10px;line-height:1.15;padding:2px!important;flex:none;margin:0}
+html[data-zero-scroll="1"] .zs-tabs:not([hidden]),html[data-zero-scroll="1"] .zs-pager:not([hidden]){display:flex;align-items:center;gap:5px;flex:none;min-height:32px;flex-wrap:wrap}
+html[data-zero-scroll="1"] :is(.zs-tabs,.zs-pager) button{flex:1;min-width:0;min-height:32px;padding:5px 7px;font:700 12px system-ui;border-radius:3px}
+html[data-zero-scroll="1"] .zs-tabs button[aria-pressed=true]{background:#75613e;color:#ffe5b0;border-color:#edcb8c}
+html[data-zero-scroll="1"] .zs-pager span{font:700 12px system-ui;text-align:center;min-width:48px}
+html[data-zero-scroll="1"] :is(.zs-offpage,.zs-offtab,.zs-tabs[hidden],.zs-pager[hidden]){display:none!important}
+html[data-zero-scroll="1"] :is(.zs-page-root){overflow:hidden!important;overscroll-behavior:none;min-height:0!important;align-content:start;grid-auto-rows:max-content;flex-shrink:1}
+html[data-zero-scroll="1"] :is(#hub .m1g-stage,#inventoryUI .inv-layout,#craftUI .craft-main,#tradeUI .trade-layout){flex:1 1 0;min-height:0;max-height:100%;overflow:hidden;gap:8px}
+html[data-zero-scroll="1"] #hub .m1g-stage{display:flex;flex-direction:column}
+html[data-zero-scroll="1"] #hub .m1g-stage>*{flex:1 1 0;min-height:0;overflow:hidden}
+html[data-zero-scroll="1"] .zs-hub-home{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.6fr) minmax(240px,1fr);gap:8px}
+html[data-zero-scroll="1"] #hub .m1g-scenery{min-height:0;max-height:none}
+html[data-zero-scroll="1"] #hub .m1g-portrait-image{height:clamp(64px,20vh,220px);object-fit:contain}
+html[data-zero-scroll="1"] #hub .m1g-portrait{gap:5px;padding:8px;min-height:0}
+html[data-zero-scroll="1"] #hub .m1g-metrics{gap:4px}
+html[data-zero-scroll="1"] #hub #hubNav.m1g-hubnav{display:grid;grid-template-columns:1fr;gap:4px;align-content:start;grid-auto-rows:minmax(32px,1fr);min-height:0;padding:6px}
+html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button{min-height:32px;padding:5px 20px 5px 8px;gap:1px}
+html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button b{font-size:14px}
+html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button small{font-size:10px}
+html[data-zero-scroll="1"] #hub .m1g-content,html[data-zero-scroll="1"] #hub .m1g-tools{display:flex;flex-direction:column;gap:4px;padding:9px}
+html[data-zero-scroll="1"] #hub #hubPanel{flex:1 1 0;min-height:0;max-height:none}
+html[data-zero-scroll="1"] #hub .m1g-content p{margin:2px 0}
+html[data-zero-scroll="1"] #hub .m1g-tools .ui-button{min-height:34px;padding:5px}
+html[data-zero-scroll="1"] #hub .sleep-options{margin:2px 0}
+html[data-zero-scroll="1"] #hub .m1g-tools{flex-wrap:wrap;align-content:stretch}
+html[data-zero-scroll="1"] #hub .m1g-tools>*{max-width:100%}
+html[data-zero-scroll="1"] #inventoryUI .inv-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr) minmax(0,.85fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+html[data-zero-scroll="1"] #inventoryUI .inv-items-panel{grid-column:1;grid-row:1/3}
+html[data-zero-scroll="1"] #inventoryUI .zs-inspector{grid-column:2;grid-row:1/3;display:flex;flex-direction:column}
+html[data-zero-scroll="1"] #inventoryUI .inv-paperdoll{grid-column:3;grid-row:1;gap:3px}
+html[data-zero-scroll="1"] #inventoryUI .inv-character{grid-column:3;grid-row:2;gap:3px}
+html[data-zero-scroll="1"] #inventoryUI :is(.inv-layout>*,.inv-detail){min-height:0;min-width:0;padding:7px;overflow:hidden}
+html[data-zero-scroll="1"] #inventoryUI .inv-portrait-wrap{height:clamp(36px,10vh,110px)}
+html[data-zero-scroll="1"] #inventoryUI .inv-stats{gap:3px;margin-top:2px}
+html[data-zero-scroll="1"] #inventoryUI .inv-sprite-stage{min-height:0;height:60px;flex:none}
+html[data-zero-scroll="1"] #inventoryUI #invSprite{width:48px;height:64px}
+html[data-zero-scroll="1"] #inventoryUI .inv-equipped{min-height:38px;padding:3px;gap:4px}
+html[data-zero-scroll="1"] #inventoryUI .inv-equipped-list{flex:1 1 0;gap:4px}
+html[data-zero-scroll="1"] #inventoryUI .inv-items-panel{gap:5px}
+html[data-zero-scroll="1"] #inventoryUI .inv-tabs{flex-wrap:wrap;gap:3px;padding:0;max-height:80px}
+html[data-zero-scroll="1"] #inventoryUI .inv-tab{min-height:30px;min-width:0;padding:4px 6px;font-size:11px;flex:1}
+html[data-zero-scroll="1"] #inventoryUI .inv-grid{flex:1 1 0;min-height:0;max-height:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows: minmax(60px,max-content);gap:4px;padding:4px}
+html[data-zero-scroll="1"] #inventoryUI .inv-item{min-height:62px;padding:4px;gap:2px}
+html[data-zero-scroll="1"] #inventoryUI .inv-item-icon{font-size:23px}
+html[data-zero-scroll="1"] #inventoryUI .inv-detail{display:block;background:transparent;border:0}
+html[data-zero-scroll="1"] #inventoryUI .inv-detail-icon{min-height:38px;height:44px;font-size:28px}
+html[data-zero-scroll="1"] #inventoryUI .inv-detail-body{display:flex;flex-direction:column;gap:4px}
+html[data-zero-scroll="1"] #inventoryUI .inv-art-note{display:none}
+html[data-zero-scroll="1"] #craftUI .craft-main{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}
+html[data-zero-scroll="1"] #craftUI .craft-main>*,html[data-zero-scroll="1"] #tradeUI .trade-layout>*{min-height:0;overflow:hidden;padding:7px;gap:4px}
+html[data-zero-scroll="1"] #craftUI .craft-art{height:clamp(38px,10vh,100px);min-height:0;flex:none}
+html[data-zero-scroll="1"] #craftUI .craft-art-caption{padding:3px 6px}
+html[data-zero-scroll="1"] #craftUI .craft-art-caption strong{font-size:16px}
+html[data-zero-scroll="1"] #craftUI :is(.craft-workbench,.alchemy-workbench,#craftLegacyBrowser,.alchemy-sidebar){flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+html[data-zero-scroll="1"] #craftUI :is(.craft-list,.alchemy-effects,.alchemy-created){flex:1 1 0;min-height:0;max-height:none;overflow:hidden}
+html[data-zero-scroll="1"] #craftUI :is(.craft-station,.alchemy-family,.alchemy-effect,.craft-recipe){min-height:36px;padding:4px 6px}
+html[data-zero-scroll="1"] #craftUI :is(.alchemy-selection,.alchemy-actions){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+html[data-zero-scroll="1"] #craftUI :is(.alchemy-selection select,.alchemy-actions button,.alchemy-modes button){min-height:34px;padding:4px;font-size:11px}
+html[data-zero-scroll="1"] #craftUI .alchemy-workbench p{margin:2px 0;line-height:1.3}
+html[data-zero-scroll="1"] #craftUI .craft-preview{height:70px;min-height:0;grid-row:auto}
+html[data-zero-scroll="1"] #craftUI .craft-preview-symbol{font-size:36px}
+html[data-zero-scroll="1"] #tradeUI .trade-layout{grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr) minmax(0,1fr)}
+html[data-zero-scroll="1"] #tradeUI .trade-portrait-stage{height:clamp(56px,12vh,125px);min-height:0;flex:none}
+html[data-zero-scroll="1"] #tradeUI .trade-item-preview{height:64px;min-height:0;flex:none}
+html[data-zero-scroll="1"] #tradeUI #tradeDetailIcon{font-size:36px}
+html[data-zero-scroll="1"] #tradeUI .trade-items{flex:1 1 0;min-height:0;max-height:none}
+html[data-zero-scroll="1"] #tradeUI .trade-item{min-height:43px;padding:4px;gap:4px}
+html[data-zero-scroll="1"] #tradeUI .trade-merchant{min-height:34px;padding:4px}
+html[data-zero-scroll="1"] #tradeUI .trade-merchants{flex:1 1 0;min-height:0}
+html[data-zero-scroll="1"] #tradeUI .trade-meta,html[data-zero-scroll="1"] #tradeUI .trade-merchant-note{font-size:10px;margin:0!important}
+html[data-zero-scroll="1"] #journalUI .journal-card{min-height:0;overflow:hidden;padding:7px;gap:4px}
+html[data-zero-scroll="1"] #journalUI .journal-summary{gap:4px}
+html[data-zero-scroll="1"] #journalUI .journal-metric{padding:5px;gap:2px}
+html[data-zero-scroll="1"] #journalUI .journal-metric strong{font-size:15px}
+html[data-zero-scroll="1"] #journalUI #journalTabs,html[data-zero-scroll="1"] #guideUI #guideTabs{flex-wrap:wrap;gap:3px;margin:2px 0;overflow:hidden}
+html[data-zero-scroll="1"] #journalUI .journal-tab,html[data-zero-scroll="1"] #guideUI .guide-tab{min-width:0;min-height:30px;flex:1 1 auto;padding:4px 6px;font-size:11px}
+html[data-zero-scroll="1"] #journalUI #journalEntries,html[data-zero-scroll="1"] #guideUI #guideContent{flex:1 1 0;min-height:0;max-height:none}
+html[data-zero-scroll="1"] #journalUI .journal-bottom{margin-top:3px}
+html[data-zero-scroll="1"] #journalUI .journal-entry{padding:6px;gap:5px}
+html[data-zero-scroll="1"] #guideUI #guideContent{padding:10px}
+html[data-zero-scroll="1"] #guideUI .guide-note{padding:6px 0}
+html[data-zero-scroll="1"] #guideUI .guide-note p{line-height:1.35}
+html[data-zero-scroll="1"] #battlePanel{max-height:55dvh;display:flex;flex-direction:column;gap:3px}
+html[data-zero-scroll="1"] #battlePanel[hidden]{display:none!important}
+html[data-zero-scroll="1"] #battlePanel button{min-height:32px;padding:4px}
+html[data-zero-scroll="1"] #battlePanel .battle-spells{margin:2px 0;padding:3px}
+html[data-zero-scroll="1"] #battleTranscriptList{max-height:90px;overflow:hidden}
+@media(max-width:1049px),(max-height:549px){
+ html[data-zero-scroll="1"] :is(#inventoryUI .inv-layout,#craftUI .craft-main,#tradeUI .trade-layout){display:flex;flex-direction:column}
+ html[data-zero-scroll="1"] :is(#inventoryUI .inv-layout>*,#craftUI .craft-main>*,#tradeUI .trade-layout>*){flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+ html[data-zero-scroll="1"] #inventoryUI .inv-portrait-wrap{height:clamp(60px,24vh,200px)}
+ html[data-zero-scroll="1"] #inventoryUI .inv-sprite-stage{height:clamp(60px,20vh,180px)}
+ html[data-zero-scroll="1"] #tradeUI .trade-portrait-stage{height:clamp(60px,19vh,200px)}
+ html[data-zero-scroll="1"] #tradeUI .trade-item-preview{height:60px}
+ html[data-zero-scroll="1"] #craftUI .craft-art{display:none}
+ html[data-zero-scroll="1"] #hub .zs-hub-home{grid-template-columns:minmax(110px,.65fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ html[data-zero-scroll="1"] #hub .m1g-portrait{display:flex}
+ html[data-zero-scroll="1"] #hub .m1g-portrait-image{height:70px;width:100%}
+ html[data-zero-scroll="1"] #hub .m1g-scenery{min-height:0;max-height:none}
+ html[data-zero-scroll="1"] #hub #hubNav.m1g-hubnav{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(40px,auto)}
+ html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button b{font-size:12px}
+ html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button small{display:none}
+ html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button::after{display:none}
+ html[data-zero-scroll="1"] :is(.inv-footer,.craft-footer,.trade-footer,.guide-foot){display:none}
+ html[data-zero-scroll="1"] #craftUI .craft-wallet{font-size:10px;white-space:normal}
+ html[data-zero-scroll="1"] #hub .m1g-footer{font-size:9px;gap:2px}
+}
+@media(max-height:520px){
+ html[data-zero-scroll="1"] :is(#hub .m1g-portrait-image,#hub .m1g-scenery,.m1g-city-title .m1g-subtitle,.m1g-brand small){display:none}
+ html[data-zero-scroll="1"] #hub .zs-hub-home{grid-template-columns:minmax(120px,.7fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ html[data-zero-scroll="1"] #hub #hubNav.m1g-hubnav{grid-column:2;grid-template-columns:repeat(3,minmax(0,1fr))}
+ html[data-zero-scroll="1"] #hub .m1g-portrait{grid-column:1}
+ html[data-zero-scroll="1"] :is(.inv-masthead p,.craft-masthead p,.guide-head p,#journalUI header p,.m1g-footer){display:none!important}
+ html[data-zero-scroll="1"] #journalUI .journal-summary{display:none}
+}
+
+html[data-zero-scroll="1"] .zs-tools-body,html[data-zero-scroll="1"] .zs-inspector-body{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:5px;overflow:hidden}
+html[data-zero-scroll="1"] #inventoryUI .inv-detail,html[data-zero-scroll="1"] #inventoryUI .inv-detail-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+html[data-zero-scroll="1"] #hub #hubPanel{display:flex;flex-direction:column}
+html[data-zero-scroll="1"] #hub #hubPanel .market-list{flex:1 1 0;min-height:0;overflow:hidden}
+html[data-zero-scroll="1"] #hub .m1g-stage>.zs-pager{flex:none!important}
+html[data-zero-scroll="1"] #hub .m1g-tools{flex-wrap:nowrap}
+html[data-zero-scroll="1"] #hub .zs-tools-body>*{max-width:100%}
+html[data-zero-scroll="1"] #craftUI .zs-recipe-heading{margin:4px 0;font-size:11px}
+html[data-zero-scroll="1"] #hub #hubNav{grid-auto-rows:max-content}
+html[data-zero-scroll="1"] #hub #hubNav+.zs-pager{position:absolute;bottom:8px;right:8px}
+
+html[data-zero-scroll="1"] #tradeUI .zs-merchant-sections{display:flex;flex:1 1 0;min-height:0;flex-direction:column;overflow:hidden}
+html[data-zero-scroll="1"] #tradeUI :is(.zs-merchant-who,.zs-merchant-offers){display:flex;flex:1 1 0;flex-direction:column;min-height:0;gap:4px;overflow:hidden}
+html[data-zero-scroll="1"] #tradeUI .zs-merchant-who .trade-merchants{flex:none}
+html[data-zero-scroll="1"] #tradeUI :is(#tradeBuyerDirectory>div,#tradeFactionPanel>div){max-height:160px;overflow:hidden}
+html[data-zero-scroll="1"] #tradeUI #tradeOrderPanel{max-height:150px;overflow:hidden}
+html[data-zero-scroll="1"] #battleCommands{min-height:0;flex:1 1 0;overflow:hidden}
+html[data-zero-scroll="1"] #battleCommands .battle-spells .battle-actions{max-height:120px}
+html[data-zero-scroll="1"] #battleCommands .battle-preparation{margin:0}
+html[data-zero-scroll="1"] #battleCommands .battle-preparation small{font-size:10px}
+html[data-zero-scroll="1"] #battleCommandHint{margin:2px 0}
+html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button{min-height:32px}
+html[data-zero-scroll="1"] #hub #hubNav.m1g-hubnav{grid-auto-rows:minmax(32px,max-content)}
+
+html[data-zero-scroll="1"] .zs-page-root>*{flex-shrink:0}
+html[data-zero-scroll="1"] #hub .m1g-content>details{flex:none}
+html[data-zero-scroll="1"] #hub :is(#worldChronicleList,#hubBattleReceiptList){max-height:120px;overflow:hidden}
+html[data-zero-scroll="1"] #inventoryUI #invTabs{min-height:0;overflow:hidden}
+html[data-zero-scroll="1"] #craftUI #craftStations{flex:none}
+html[data-zero-scroll="1"] #craftUI .alchemy-families{gap:3px}
+html[data-zero-scroll="1"] #craftUI .alchemy-family{min-height:36px}
+html[data-zero-scroll="1"] #craftUI :is(#craftResultLegacy,#alchemyResult):not([hidden]){display:flex;flex-direction:column;gap:4px;grid-column:auto}
+html[data-zero-scroll="1"] #tradeUI .trade-checkout-panel{display:flex;flex-direction:column;gap:3px}
+html[data-zero-scroll="1"] #tradeUI :is(.trade-checkout-values,.trade-feedback){padding:4px;min-height:0}
+html[data-zero-scroll="1"] #tradeUI :is(.trade-reason,#tradeDetailDescription){margin:2px 0}
+html[data-zero-scroll="1"] #tradeUI #tradeConfirm{min-height:40px}
+html[data-zero-scroll="1"] :is(#bagPanel,#worldEventOverlay,#deathOverlay){overflow:hidden!important}

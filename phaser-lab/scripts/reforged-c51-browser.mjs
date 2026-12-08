@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {readFileSync,mkdirSync} from 'node:fs';
+import {buildCatalogs,newClassicState,stageFromClassic,validatePhaserBackup} from '../src/progress.js';
+const data=Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(k=>[k,JSON.parse(readFileSync(new URL('../../data/'+k+'.json',import.meta.url)))]));
+const c=buildCatalogs(data),state=newClassicState();
+for(const item of data.itens.filter(i=>i.id?.startsWith('ing-')).slice(0,65))state.bag[item.id]=4;
+const save=validatePhaserBackup(JSON.stringify(stageFromClassic(state,c)),c),key='peren_phaser_save_reforged_v1',old='peren_phaser_save_m1hf_worlds_prealpha_v2';
+mkdirSync('qa/reforged',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const sizes=[[1366,768],[390,844],[320,640],[844,390]];
+try{
+ for(const [width,height] of sizes){
+  const context=await browser.newContext({viewport:{width,height},hasTouch:width<1050});
+  try{
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.addInitScript(({key,save,old})=>{localStorage.setItem(key,JSON.stringify(save));localStorage.setItem(old,'C43 sentinel');},{key,save,old});
+   await page.goto('http://127.0.0.1:4173/reforged/',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>document.documentElement.dataset.zeroScroll==='1'&&!!window.__perenProgress?.save);
+   const compact=width<1050||height<550;
+   const check=async (screen,required)=>{
+    await page.waitForTimeout(120);
+    assert.equal(await page.evaluate(()=>window.scrollX+window.scrollY),0);
+    const dims=await page.evaluate(()=>({w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight,iw:innerWidth,ih:innerHeight}));
+    assert.ok(dims.w<=dims.iw+1&&dims.h<=dims.ih+1,screen+JSON.stringify(dims));
+    for(const selector of required){
+     const loc=page.locator(selector).first();assert.ok(await loc.isVisible(),screen+' hidden '+selector);
+     const box=await loc.boundingBox();assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=width+1&&box.y+box.height<=height+1,screen+' outside '+selector+' '+JSON.stringify(box));
+    }
+    await page.screenshot({path:'qa/reforged/'+width+'x'+height+'-'+screen+'.png'});
+   };
+   const tab=async (screen,label)=>page.locator(screen+' .zs-tabs button').filter({hasText:new RegExp('^'+label+'$')}).first().click();
+   await check('cidade',['#goForest','#showCraft','#showShop','#openBagHub','#showGuide']);
+   await page.locator('#openBagHub').click();
+   await check('bolsa',['#invClose','#invGrid .inv-item:not(.zs-offpage)']);
+   const grid=page.locator('#invGrid'),pager=page.locator('#invGrid + .zs-pager');
+   await pager.waitFor({state:'visible'});
+   const ids=()=>grid.locator('.inv-item:not(.zs-offpage)').evaluateAll(items=>items.map(x=>x.dataset.itemId));
+   const first=await ids();assert.ok(first.length>0);
+   await pager.getByRole('button',{name:'Próxima ▶'}).click();
+   assert.ok((await ids()).length>0&&!(await ids()).some(x=>first.includes(x)));
+   await pager.getByRole('button',{name:'◀ Anterior'}).click();assert.deepEqual(await ids(),first);
+   await grid.locator('.inv-item:not(.zs-offpage)').first().click();
+   if(compact)await tab('#inventoryUI','Detalhes');
+   await check('detalhes',['#invClose','#invSelectedName']);
+   if(compact){await tab('#inventoryUI','Equipamentos');await check('equipamentos',['#invClose','#invEquipment']);}
+   await page.locator('#invClose').click();
+   await tab('#hub','Cidade');
+   await page.locator('#showCraft').click();
+   if(compact)await tab('#craftUI','Bancada');
+   await page.locator('#alchemyFreeMode').click();
+   await check('alquimia',['#craftClose','#alchemyA','#alchemyB','#alchemyBrew']);
+   await page.locator('#craftClose').click();
+   await tab('#hub','Cidade');
+   await page.locator('#showShop').click();
+   if(compact)await tab('#tradeUI','Mercadorias');
+   await check('mercadorias',['#tradeClose','#tradeSearch','#tradeItems .trade-item:not(.zs-offpage)']);
+   await page.locator('#tradeItems .trade-item:not(.zs-offpage)').first().click();
+   if(compact)await tab('#tradeUI','Negociar');
+   await check('negociar',['#tradeClose','#tradeQuantity','#tradeConfirm']);
+   await page.locator('#tradeClose').click();await tab('#hub','Cidade');
+   await page.locator('#showGuide').click();
+   await check('manual',['#guideClose','#guideTabs','#guideContent']);
+   await page.locator('#guideClose').click();await tab('#hub','Cidade');
+   await page.locator('#showJournal').click();
+   await check('diario',['#journalClose','#journalSearch','#journalExport']);
+   await page.locator('#journalClose').click();
+   await tab('#hub','Viagem e progresso');
+   await check('viagem',['#regionSelect','#travelRegion']);
+   assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),save);
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),old),'C43 sentinel');
+   assert.deepEqual(errors,[]);
+   console.log('C51 viewport PASS '+width+'x'+height+' — menus, paginação e save intacto');
+  }finally{await context.close();}
+ }
+}finally{await browser.close();}
