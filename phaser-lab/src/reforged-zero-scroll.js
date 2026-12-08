@@ -24,7 +24,7 @@ export function initReforgedZeroScroll(doc=document,win=window){
  function select(s,i){s.index=i;paintTabs(s);schedule();}
  function paintTabs(s){
   const enabled=!s.compactOnly||compact();
-  s.nav.hidden=!enabled;
+  s.nav.hidden=!enabled||s.container.hidden;
   // A panel with a native hidden attribute must never be exposed by our tabs.
   if(s.panels[s.index]?.hidden){const next=s.panels.findIndex(p=>!p.hidden);if(next>=0)s.index=next;}
   s.panels.forEach((p,i)=>{p.classList.toggle('zs-offtab',enabled&&i!==s.index);s.buttons[i].hidden=p.hidden;s.buttons[i].setAttribute('aria-pressed',String(i===s.index));});
@@ -58,7 +58,11 @@ export function initReforgedZeroScroll(doc=document,win=window){
   const s=makeTabs(q('.trade-shell'),trade,[q('.trade-merchant-panel'),q('.trade-goods-panel'),q('.trade-checkout-panel')],['Mercadores','Mercadorias','Negociar'],1,true);
   q('#tradeItems').addEventListener('click',e=>{if(compact()&&e.target.closest('[data-item-id],.trade-item'))select(s,2)});
  }
- const lists=['#hubNav','#hubPanel .market-list','.zs-tools-body','.zs-inspector-body','#invGrid','#invEquipment','#invTabs','#craftList','#alchemyEffectList','#alchemyCreated','#tradeItems','#tradeMerchants','#tradeBuyerDirectory>div','#tradeFactionPanel>div','#tradeOrderPanel','#journalEntries','#journalTabs','#guideContent','#worldChronicleList','#hubBattleReceiptList','#battleTranscriptList'];
+ const commands=q('#battleCommands');
+ if(commands)makeTabs(q('#battlePanel'),commands,[...commands.children],['Ações','Preparados','Magias']);
+ const merchant=q('.trade-merchant-panel');
+ if(merchant){const holder=doc.createElement('div');holder.className='zs-merchant-sections';const who=doc.createElement('div'),offers=doc.createElement('div');who.className='zs-merchant-who';offers.className='zs-merchant-offers';for(const child of [...merchant.children])(['tradeOrderPanel','tradeFactionPanel','tradeBuyerDirectory'].includes(child.id)?offers:who).append(child);holder.append(who,offers);merchant.append(holder);makeTabs(merchant,holder,[who,offers],['Mercador','Acordos']);}
+ const lists=['#hubPanel .market-list','.zs-tools-body','.zs-inspector-body','#invGrid','#invEquipment','#invTabs','#craftList','#alchemyEffectList','#alchemyCreated','#tradeItems','#tradeMerchants','#tradeBuyerDirectory>div','#tradeFactionPanel>div','#tradeOrderPanel','.zs-merchant-who','.zs-merchant-offers','#battlePanel .battle-spells .battle-actions','#journalEntries','#journalTabs','#guideContent','#worldChronicleList','#hubBattleReceiptList','#battleTranscriptList'];
  // The compact inspector uses its own panel. Lists paginate based on actual height.
  function make(el){
   const bar=doc.createElement('nav');bar.className='zs-pager';bar.setAttribute('aria-label','Paginação');
