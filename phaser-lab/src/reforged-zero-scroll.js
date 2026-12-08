@@ -29,18 +29,19 @@ export function initReforgedZeroScroll(doc=document,win=window){
   if(s.panels[s.index]?.hidden){const next=s.panels.findIndex(p=>!p.hidden);if(next>=0)s.index=next;}
   s.panels.forEach((p,i)=>{p.classList.toggle('zs-offtab',enabled&&i!==s.index);s.buttons[i].hidden=p.hidden;s.buttons[i].setAttribute('aria-pressed',String(i===s.index));});
  }
+ function wrapChildren(el,cls){const body=doc.createElement('div');body.className=cls;while(el.firstChild)body.append(el.firstChild);el.append(body);return body;}
  const city=q('#city'),stage=q('.m1g-stage'),consolePanel=q('.m1g-console');
  if(city&&stage&&consolePanel){
   const landing=doc.createElement('div');landing.className='zs-hub-home';
   while(stage.firstChild)landing.append(stage.firstChild);
   const content=consolePanel.querySelector('.m1g-content'),tools=consolePanel.querySelector('.m1g-tools');
-  stage.append(landing,content,tools);consolePanel.remove();
+  wrapChildren(tools,'zs-tools-body');stage.append(landing,content,tools);consolePanel.remove();
   makeTabs(city,stage,[landing,content,tools],['Cidade','Serviços e crônicas','Viagem e progresso']);
  }
  const inventory=q('.inv-layout');
  if(inventory){
   const detail=q('.inv-detail'),items=q('.inv-items-panel'),inspector=doc.createElement('section');
-  inspector.className='zs-inspector ui-panel';inspector.append(detail);inventory.append(inspector);
+  inspector.className='zs-inspector ui-panel';inspector.append(detail);wrapChildren(detail.querySelector('.inv-detail-body'),'zs-inspector-body');inventory.append(inspector);
   const s=makeTabs(q('.inv-shell'),inventory,[items,inspector,q('.inv-paperdoll'),q('.inv-character')],['Bolsa','Detalhes','Equipamentos','Ficha'],0,true);
   q('#invGrid').addEventListener('click',e=>{if(compact()&&e.target.closest('[data-item-id]'))select(s,1)});
  }
@@ -57,7 +58,7 @@ export function initReforgedZeroScroll(doc=document,win=window){
   const s=makeTabs(q('.trade-shell'),trade,[q('.trade-merchant-panel'),q('.trade-goods-panel'),q('.trade-checkout-panel')],['Mercadores','Mercadorias','Negociar'],1,true);
   q('#tradeItems').addEventListener('click',e=>{if(compact()&&e.target.closest('[data-item-id],.trade-item'))select(s,2)});
  }
- const lists=['#invGrid','#invEquipment','#invTabs','#craftList','#alchemyEffectList','#alchemyCreated','#tradeItems','#tradeMerchants','#tradeBuyerDirectory','#journalEntries','#journalTabs','#guideContent','#hubPanel','#worldChronicleList','#hubBattleReceiptList','#battleTranscriptList'];
+ const lists=['#hubNav','#hubPanel .market-list','.zs-tools-body','.zs-inspector-body','#invGrid','#invEquipment','#invTabs','#craftList','#alchemyEffectList','#alchemyCreated','#tradeItems','#tradeMerchants','#tradeBuyerDirectory>div','#tradeFactionPanel>div','#tradeOrderPanel','#journalEntries','#journalTabs','#guideContent','#worldChronicleList','#hubBattleReceiptList','#battleTranscriptList'];
  // The compact inspector uses its own panel. Lists paginate based on actual height.
  function make(el){
   const bar=doc.createElement('nav');bar.className='zs-pager';bar.setAttribute('aria-label','Paginação');
@@ -79,14 +80,21 @@ export function initReforgedZeroScroll(doc=document,win=window){
   if(refreshing)return;refreshing=true;
   try{
    tabs.forEach(paintTabs);
+   // Flatten long recipe groups into category headings and original buttons.
+   // render() recreates these nodes; no transaction or listener is replaced.
+   for(const group of doc.querySelectorAll('#craftList details.craft-group')){
+    const heading=doc.createElement('h4');heading.className='zs-recipe-heading';heading.textContent=group.querySelector('summary')?.textContent||'Receitas';
+    group.replaceWith(heading,...[...group.children].filter(n=>n.tagName!=='SUMMARY'));
+   }
    for(const s of states.values())if(!s.el.isConnected){s.bar.remove();states.delete(s.el)}
    for(const selector of lists){
-    const el=q(selector);if(!visible(el))continue;
+    const el=q(selector);if(!visible(el)){const old=states.get(el);if(old)old.bar.hidden=true;continue;}
     const s=states.get(el)||make(el);
     const nodes=[...el.children].filter(n=>!n.hidden&&!n.classList.contains('hidden'));
     const sig=[el.clientWidth,el.clientHeight,...nodes.map(n=>n.textContent)].join('\u0001');
     const selected=nodes.find(n=>n.matches('.pad-selected,.is-selected')||n.contains(doc.activeElement));
     if(sig===s.sig&&nodes.length===s.nodes.length&&nodes.every((n,i)=>n===s.nodes[i])){
+     s.bar.hidden=s.pages.length<=1;
      if(selected&&selected!==s.selected){const p=s.pages.findIndex(pg=>pg.includes(selected));if(p>=0){s.page=p;paint(s);}}s.selected=selected;continue;
     }
     const anchor=selected||s.pages[s.page]?.[0];s.nodes=nodes;s.selected=selected;
@@ -109,11 +117,13 @@ export function initReforgedZeroScroll(doc=document,win=window){
   for(const s of states.values()){const i=s.pages.findIndex(p=>p.some(n=>n===node||n.contains(node)));if(i>=0&&i!==s.page){s.page=i;paint(s);}}
  }
  // Existing gamepad selection uses scrollIntoView. In this UI it means turn page.
+ q('#showUrbanServices')?.addEventListener('click',()=>select(tabs[0],1));
  const native=win.HTMLElement.prototype.scrollIntoView;
  win.HTMLElement.prototype.scrollIntoView=function(...args){if(root.dataset.zeroScroll==='1'){reveal(this);return;}return native?.apply(this,args)};
  doc.addEventListener('focusin',e=>reveal(e.target));
  const observer=new win.MutationObserver(rs=>{
-  if(rs.some(r=>!r.target.closest?.('.zs-pager,.zs-tabs')&&!(r.type==='attributes'&&r.attributeName==='class'&&r.target.classList.contains('zs-offpage'))))schedule();
+  for(const r of rs)if(r.type==='attributes'&&r.attributeName==='class'&&r.target.classList?.contains('pad-selected')&&r.target.closest('#hub:not([hidden])'))reveal(r.target);
+  if(rs.some(r=>!(r.target.nodeType===1?r.target:r.target.parentElement)?.closest?.('.zs-pager,.zs-tabs')&&!(r.type==='attributes'&&r.attributeName==='class'&&r.target.classList.contains('zs-offpage'))))schedule();
  });
  observer.observe(doc.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden','open']});
  const resize=()=>{root.style.setProperty('--zs-height',Math.floor(win.visualViewport?.height||win.innerHeight)+'px');schedule()};
