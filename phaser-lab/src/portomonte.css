@@ -1,0 +1,16 @@
+/* C55 — optional town exploration overlay, only active in Reforged. */
+html[data-zero-scroll="1"] #openPortomonte{flex:none;min-height:36px;padding:6px 10px;color:#f0d4a0;border:1px solid #bd9b60;background:#302d20;text-align:center;white-space:normal}
+html[data-zero-scroll="1"] #hub .m1g-city-title:has(#openPortomonte:not([hidden])){align-items:center;gap:6px}
+html[data-zero-scroll="1"] #hub .m1g-city-title:has(#openPortomonte:not([hidden]))>p{display:none}
+#portomonteHUD[hidden]{display:none!important}
+#portomonteHUD{position:fixed;inset:0;z-index:12;pointer-events:none;color:#eee3cd;font:13px/1.4 system-ui,sans-serif}
+#portomonteHUD header,#portomonteHUD .town-help{position:absolute;left:8px;right:8px;max-width:460px;background:linear-gradient(145deg,#292b21ef,#141a16f5);border-color:#a88b56;padding:8px;display:grid;gap:4px;pointer-events:auto}
+#portomonteHUD header{top:calc(8px + env(safe-area-inset-top));grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#portomonteHUD header strong{font:600 18px Georgia,serif;color:#f0d4a0}
+#portomonteHUD header small{grid-column:1;grid-row:2;color:#c4bda9}
+#portomonteHUD #townMenu{grid-column:2;grid-row:1/3;min-height:36px;padding:5px 12px}
+#portomonteHUD .town-help{bottom:calc(8px + env(safe-area-inset-bottom))}
+#portomonteHUD #townInteract{min-height:40px;padding:6px;text-align:center}
+#portomonteHUD .town-help small{font-size:11px;color:#c4bda9}
+@media(max-width:390px){html[data-zero-scroll="1"] #openPortomonte{font-size:11px;max-width:94px;min-height:34px;padding:3px 6px}}
+@media(max-height:520px) and (min-width:600px){#portomonteHUD header,#portomonteHUD .town-help{max-width:310px}#portomonteHUD .town-help{left:auto}}
