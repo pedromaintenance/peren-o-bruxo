@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "sourceCommit": "76f57a68ad4e553c45835e704547dacdbad45eb1",
+  "sourceCommit": "37e6d8319edc95de5ace5711df2f8c9cf6b8a967",
   "files": [
     {
       "path": ".nojekyll",
@@ -33,9 +33,14 @@
       "sha256": "e6cae7ba3bc46f36e2a7d252c614a97971ae79d2546d01d243ddc1aea9189a3a"
     },
     {
+      "path": "RELEASE-C60.md",
+      "bytes": 2516,
+      "sha256": "134b55209a895bf02f1557c9cff071df2aefd53534d7c479f04879e36b368798"
+    },
+    {
       "path": "VERSION.txt",
       "bytes": 55,
-      "sha256": "65cad0dae61c9b2f30d2f40b8f06c16c870c09c0caab5a7e97a5f16e27ba4dc4"
+      "sha256": "4523a5d483caa3ba540b52f152b6f23c329b896754a3ac3bc92b92009716b733"
     },
     {
       "path": "art-m1h/characters/peren/peren-atlas.png",
@@ -478,14 +483,14 @@
       "sha256": "1abf782540793154c98e029a15d5f86b9386970364a152adc67a9d98e6a0c62f"
     },
     {
-      "path": "assets/game-BPQyeGEq.js",
-      "bytes": 1946304,
-      "sha256": "b1e0fcf96bdecfdefe41317b3e6c16fd0710c952900dc772a2fa222084d85662"
+      "path": "assets/game-CQOULsax.css",
+      "bytes": 106007,
+      "sha256": "7c4cf23b9a3f08b4cef51a050f9af05785e34a153f3450b0c9f03a7768526664"
     },
     {
-      "path": "assets/game-jZEJi5FT.css",
-      "bytes": 71029,
-      "sha256": "27e03517bb7fe6a67545fead9dfd54593fa86a17f3499f5e66a5dc1eb06fa3a3"
+      "path": "assets/game-DkhqLZv1.js",
+      "bytes": 1990220,
+      "sha256": "16c7bb685ff085af041aac489cc181ffc4a7bcb2dd1b48a70841fb42b5121c12"
     },
     {
       "path": "compare.html",
@@ -544,8 +549,8 @@
     },
     {
       "path": "demo-sw.js",
-      "bytes": 6265,
-      "sha256": "ef20f02c540d8ed10a603e698a4178c0d7c39e836747cf8e4fe9b309ffcf31d4"
+      "bytes": 6284,
+      "sha256": "03e3ff49e501556096811a21f4c740bb87f573a4b7771ddc9d1fec1e2e7861e7"
     },
     {
       "path": "field-gamepad-adapter.js",
@@ -570,12 +575,12 @@
     {
       "path": "index.html",
       "bytes": 48320,
-      "sha256": "e92d9b7ec5c9bc9f02c8019de849330269dbcc9ec38fcea8b487f4bff814c1be"
+      "sha256": "9228f19a722e441bdfde2180869dd2daf7dd95d1b773c27e1e13ff0aeea49291"
     },
     {
       "path": "manifest.webmanifest",
-      "bytes": 563,
-      "sha256": "9b33e2bbdfe2f4d90bfb3cb61e119456f48ed7203c494a76472d985f3c9e64c6"
+      "bytes": 572,
+      "sha256": "780493c54d5e49e22164ceb34ad4ccdf76e0a44b1fc0d3f06a31cc9fb09bf07c"
     },
     {
       "path": "reforged.html",
