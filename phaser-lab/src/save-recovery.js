@@ -29,7 +29,7 @@ export function recoverPreviewSave({storage,key,expectedRaw,action,backupText,co
 }
 export function showPreviewSaveRecovery({document,storage,key,catalogs,error,validate,reload=()=>location.reload(),confirmAction=message=>window.confirm(message)}){
  if(!supportedKeys.has(key))throw Error('Chave de recuperação não reconhecida.');
- const mode=key.endsWith('-calibrated-playtest')?'calibrado':key.includes('m1hf_preview')?'prévia antiga':'original';
+ const mode=key.includes('reforged')?(key.endsWith('-calibrated-playtest')?'Reforged calibrado':'Reforged'):key.endsWith('-calibrated-playtest')?'calibrado':key.includes('m1hf_preview')?'prévia antiga':'original';
  let original;
  try{original=storage.getItem(key)}catch{original=null}
  let downloaded=false;
