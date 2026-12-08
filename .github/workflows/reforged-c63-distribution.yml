@@ -1,0 +1,108 @@
+name: Reforged C63 — Interface Portomonte
+on:
+  pull_request:
+    paths: ['phaser-lab/**', '.github/workflows/reforged-c63-distribution.yml']
+permissions:
+  contents: read
+concurrency:
+  group: reforged-c63-distribution
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.head_ref == 'feature/reforged-services-c63-20261208' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: phaser-lab
+    env:
+      PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/sync-assets.mjs
+      - run: node --test tests/alchemy-discovery.test.mjs tests/alchemy-source-contract.test.mjs tests/atlas-normalization.test.mjs tests/world.test.mjs tests/world-epoch.test.mjs tests/carcaca-time.test.mjs tests/survival-time.test.mjs tests/regions.test.mjs tests/ecology.test.mjs tests/battle-visuals.test.mjs tests/combat.test.mjs tests/bestiary.test.mjs tests/magic.test.mjs tests/prepared-use.test.mjs tests/prepared-progress.test.mjs tests/prepared-exploration.test.mjs tests/poison-route-proposal.test.mjs tests/progress.test.mjs tests/ui-inventory.test.mjs tests/equipment-consumables.test.mjs tests/ui-marketplace.test.mjs tests/economy.test.mjs tests/ui-workshop.test.mjs tests/advanced-alchemy.test.mjs tests/field-alchemy.test.mjs tests/exploration-alchemy.test.mjs tests/alchemy-mastery.test.mjs tests/alchemy-integration.test.mjs tests/alchemy-sources.test.mjs tests/alchemy-economy.test.mjs tests/relations.test.mjs tests/factions.test.mjs tests/political-gameplay.test.mjs tests/urban-services.test.mjs tests/equipment-condition.test.mjs tests/enchantments.test.mjs tests/materials.test.mjs tests/relics.test.mjs tests/dungeons.test.mjs tests/research.test.mjs tests/professional-orders.test.mjs tests/cycle26-stabilization.test.mjs tests/cycle27-balance.test.mjs tests/cycle28-risk.test.mjs tests/cycle29-artisans.test.mjs tests/cycle31-security.test.mjs tests/cycle32-campaign.test.mjs tests/cycle33-regional.test.mjs tests/cycle34-preparation.test.mjs tests/cycle35-calibration.test.mjs tests/cycle37-playtest.test.mjs tests/cycle38-logistics.test.mjs tests/cycle47-recovery.test.mjs tests/gamepad.test.mjs tests/reforged-menu-navigation.test.mjs tests/reforged-combat-hud.test.mjs tests/portomonte-map.test.mjs tests/portomonte-residents.test.mjs tests/portomonte-interiors.test.mjs tests/portomonte-life.test.mjs tests/portomonte-civic.test.mjs tests/reforged-alpha-save.test.mjs tests/stealth.test.mjs tests/encounters.test.mjs tests/field-awareness.test.mjs
+      - name: Compilar jogo real Reforged
+        env:
+          VITE_PEREN_REFORGED: '1'
+          PEREN_RC1_PACKAGE: '1'
+          PEREN_PLAYTEST_CYCLE: 'C63'
+        run: |
+          npm run build
+          node scripts/prepare-demo.mjs
+          node scripts/cycle43-package.mjs create
+          node scripts/cycle43-package.mjs selftest
+      - run: npx playwright install chromium --with-deps
+      - name: Testar na própria rota /reforged/
+        run: |
+          mkdir -p /tmp/c51-site/reforged
+          cp -a dist/. /tmp/c51-site/reforged/
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory /tmp/c51-site >/tmp/c51-site.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/reforged/ >/dev/null && break; sleep 1; done
+          status=0
+          node scripts/reforged-c63-services-browser.mjs || status=1
+          node scripts/reforged-c55-town-browser.mjs || status=1
+          node scripts/reforged-c51-browser.mjs || status=1
+          node scripts/reforged-c60-release-browser.mjs || status=1
+          node scripts/cycle43-package.mjs verify || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reforged-c63-evidencias
+          path: phaser-lab/qa/reforged/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reforged-alpha1-c63-candidata
+          path: phaser-lab/dist/
+          include-hidden-files: true
+
+  publish:
+    needs: stage
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/reforged-services-c63-20261208'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pages: write
+    env:
+      PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: reforged-alpha1-c63-candidata
+          path: phaser-lab/dist
+      - name: Promover somente pacote homologado
+        run: bash phaser-lab/scripts/reforged-c63-publish.sh
+      - name: Solicitar atualização do Pages e confirmar versão pública
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Push com GITHUB_TOKEN pode não iniciar um build de Pages; solicitar explicitamente.
+          if ! gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"; then
+            echo "::warning::Solicitação de build Pages recusada; a distribuição Git pode estar atualizada sem o site público."
+          fi
+          url=https://pedromaintenance.github.io/peren-o-bruxo/reforged/VERSION.txt
+          for i in {1..30}; do
+            actual=$(curl -fsSL --max-time 12 "$url?sha=$PEREN_CANDIDATE_SHA" || true)
+            if test "$actual" = "source_commit=$PEREN_CANDIDATE_SHA"; then
+              echo "Publicação confirmada: $url"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Não foi possível confirmar a versão pública; verifique o Pages. O SHA anterior está documentado para rollback."
+          exit 1

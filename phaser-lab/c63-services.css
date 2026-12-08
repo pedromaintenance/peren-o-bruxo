@@ -1,0 +1,44 @@
+/* C63 — Portomonte: bronze, sea-green and an illustrated civic header. */
+html[data-zero-scroll="1"] #hub{background:radial-gradient(ellipse at 50% 0%,#273d34 0%,#111c19 52%,#090f10 100%)}
+html[data-zero-scroll="1"] #hub .m1g-masthead.ui-panel{background:linear-gradient(110deg,#152b29,#101c1b 65%,#182521);border-color:#ad8d58;box-shadow:0 3px 14px #0009,inset 0 0 0 2px #0d1716}
+html[data-zero-scroll="1"] #hub .m1g-brand b{color:#f5d79b;letter-spacing:.12em;text-shadow:0 2px 6px #000}
+html[data-zero-scroll="1"] #hub .m1g-brand small{color:#c9aa70;letter-spacing:.12em}
+html[data-zero-scroll="1"] #hub .m1g-city-title{background:linear-gradient(90deg,#0d1b19,#233d34);border:1px solid #8c754c;border-radius:4px;box-shadow:inset 0 0 26px #0006}
+html[data-zero-scroll="1"] #hub[data-city="portomonte"] .m1g-city-title{background:linear-gradient(90deg,#0d1b19f7 8%,#102321df 45%,#101d1b55 100%),url("./art/regions/portomonte/visao-carcaca.webp") center 46%/cover}
+html[data-zero-scroll="1"] #hub #hubCityName{color:#f4d59b;text-shadow:0 2px 6px #000}
+html[data-zero-scroll="1"] #hub .zs-tabs button{background:linear-gradient(#213732,#10201e);border-color:#657b68;color:#e9dec5;box-shadow:inset 0 1px #cfbb8426}
+html[data-zero-scroll="1"] #hub .zs-tabs button[aria-pressed=true]{background:linear-gradient(#725b31,#423622);border-color:#e7bd70;color:#fff0cf;box-shadow:inset 0 0 0 1px #c6a06755,0 0 9px #cfa25340}
+html[data-zero-scroll="1"] #hub .m1g-content.ui-panel{background:linear-gradient(140deg,#172a25,#111e1b 75%);border-color:#9b8052;box-shadow:inset 0 0 0 2px #111a16,0 4px 18px #0006}
+html[data-zero-scroll="1"] #hub #hubTitle{color:#f2cf90;font-family:Georgia,serif}
+html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service]){background:linear-gradient(100deg,#293d32,#182923 55%,#14231f);border:1px solid #596851;border-left:3px solid #b49762;border-radius:4px;padding:5px 7px;gap:8px}
+html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service]:disabled){border-left-color:#766f5b;background:#1b2823}
+html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service])>div{min-width:0;flex:1}
+html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service]) b{color:#f0d4a0;font-family:Georgia,serif;font-size:clamp(12px,1.2vw,17px);line-height:1.18}
+html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service]) small{color:#d4ddce;font-size:clamp(10px,.94vw,13px);line-height:1.3}
+html[data-zero-scroll="1"] #hub #hubPanel [data-urban-service]{flex:none;background:linear-gradient(#214743,#10312f);border:1px solid #ba9a62;border-radius:4px;color:#fff0d2;font:700 12px Georgia,serif;box-shadow:inset 0 0 0 1px #719f7e35,0 2px 5px #0006}
+html[data-zero-scroll="1"] #hub #hubPanel [data-urban-service]:not(:disabled):hover{background:linear-gradient(#38655b,#17433c);border-color:#f0cf8c}
+html[data-zero-scroll="1"] #hub #hubPanel [data-urban-service]:disabled{background:#27322f;border-color:#5d6255;color:#b7beb0;opacity:.62}
+html[data-zero-scroll="1"] #hub .zs-pager button{background:linear-gradient(#243a33,#14251f);border-color:#9b8052;color:#f0d4a0}
+html[data-zero-scroll="1"] #hub #hubWorldStatus{background:linear-gradient(90deg,#193a3a,#132a29);border-left:2px solid #b99a62;color:#d9e7d8}
+@media(min-width:1050px) and (min-height:600px){
+ html[data-zero-scroll="1"] #hub .m1g-city-title{padding:12px 18px!important}
+ html[data-zero-scroll="1"] #hub #hubCityName{font-size:clamp(28px,3vw,42px)!important}
+ html[data-zero-scroll="1"] #hub .zs-tabs button{font:700 14px Georgia,serif;min-height:36px}
+ html[data-zero-scroll="1"] #hub #hubTitle{font-size:24px;line-height:1.2}
+ html[data-zero-scroll="1"] #hub #hubPanel{font-size:13px;line-height:1.35}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service]){margin:2px 0;padding:7px 10px;min-height:49px}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service])::before{content:'✦';width:35px;flex:0 0 35px;align-self:stretch;display:grid;place-items:center;color:#f1ca82;font-size:22px;background:linear-gradient(145deg,#6a5733aa,#263a2d);border:1px solid #aa8c5b70;border-radius:3px}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service="meal"])::before{content:'♨'}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service="lodging"])::before{content:'☾'}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service^="treat-"])::before{content:'✚'}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service^="train-"])::before{content:'⚒'}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service="train-alquimia"])::before{content:'⚗'}
+ html[data-zero-scroll="1"] #hub #hubPanel [data-urban-service]{min-width:112px;min-height:36px;font-size:14px}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-list{gap:3px}
+ html[data-zero-scroll="1"] #hub .m1g-content>p{font-size:12px;line-height:1.25}
+}
+@media(max-width:599px),(max-height:520px){
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service]){padding:4px;gap:5px}
+ html[data-zero-scroll="1"] #hub #hubPanel .market-line:has([data-urban-service]) b{font-size:12px}
+ html[data-zero-scroll="1"] #hub #hubPanel [data-urban-service]{min-width:76px;min-height:32px;font-size:11px;padding:5px}
+}
