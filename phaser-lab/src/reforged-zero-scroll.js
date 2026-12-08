@@ -9,6 +9,7 @@ export function groupRows(rows,available){
 export function initReforgedZeroScroll(doc=document,win=window){
  const root=doc.documentElement;
  root.dataset.zeroScroll='1';
+ root.dataset.reforgedTheme='field-grimoire';
  const q=s=>doc.querySelector(s),states=new Map(),tabs=[];
  let frame=0,refreshing=false;
  const schedule=()=>{if(!frame)frame=win.requestAnimationFrame(()=>{frame=0;refresh();})};
@@ -30,6 +31,14 @@ export function initReforgedZeroScroll(doc=document,win=window){
   s.panels.forEach((p,i)=>{p.classList.toggle('zs-offtab',enabled&&i!==s.index);s.buttons[i].hidden=p.hidden;s.buttons[i].setAttribute('aria-pressed',String(i===s.index));});
  }
  function wrapChildren(el,cls){const body=doc.createElement('div');body.className=cls;while(el.firstChild)body.append(el.firstChild);el.append(body);return body;}
+ // Keep instructions accurate for the Reforged control model; preserve classic text.
+ const hints=[
+ ['.inv-footer','Bolsa · Direcional: navegar · A: confirmar · X: categoria · Y: ação do item · LB/RB: abas ou páginas · B: voltar'],
+ ['.craft-footer','Oficina · Direcional: navegar · A: confirmar · X: oficina · LB/RB: abas ou páginas · B: voltar'],
+ ['.trade-footer','Mercado · Direcional: navegar · ←/→ em quantidade: ajustar · A: confirmar · X: comprar/vender · B: voltar'],
+ ['.guide-foot','Manual · Direcional: navegar · LB/RB: assuntos · A: confirmar · B: voltar']
+ ];
+ for(const [selector,label] of hints){const el=q(selector);if(el)el.textContent=label;}
  const city=q('#city'),stage=q('.m1g-stage'),consolePanel=q('.m1g-console');
  if(city&&stage&&consolePanel){
   const landing=doc.createElement('div');landing.className='zs-hub-home';
