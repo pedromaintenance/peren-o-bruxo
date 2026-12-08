@@ -509,12 +509,12 @@ function initTown(){
  let speaker=null;
  function closeDialogue(restoreFocus=true){
   dialog.hidden=true;speaker=null;overlay.inert=false;
-  const town=app.scene.getScene('PortomonteScene');if(town){town.talking=false;town.padMove={x:0,y:0};}
+  const town=app.scene.getScene('PortomonteScene');if(town){town.talking=false;town.padMove={x:0,y:0};town.pressed?.clear();}
   if(restoreFocus&&townWalking)$('townInteract').focus({preventScroll:true});
  }
  function talk(npc){
   const town=app.scene.getScene('PortomonteScene');if(!townWalking||!town?.scene.isActive()||!dialog.hidden)return;
-  speaker=npc;town.talking=true;town.path=[];town.padMove={x:0,y:0};overlay.inert=true;
+  speaker=npc;town.talking=true;town.path=[];town.padMove={x:0,y:0};town.pressed?.clear();overlay.inert=true;
   $('townDialogueName').textContent=npc.name;$('townDialogueText').textContent=npc.description;
   $('townDialogueTopics').replaceChildren(...npc.topics.map(topic=>{
    const b=document.createElement('button');b.type='button';b.className='ui-button';b.textContent=topic.label;
@@ -574,9 +574,14 @@ function initTown(){
    if(event.code==='Tab'){event.preventDefault();event.stopImmediatePropagation();dialogueInput({[event.shiftKey?'up':'down']:true});}
    return;
   }
+  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)){
+   event.preventDefault();event.stopImmediatePropagation();app.scene.getScene('PortomonteScene')?.pressed?.add(event.code);return;
+  }
   if(event.code==='KeyE'||event.code==='Space'){event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)$('townInteract').click();}
   if(event.code==='Escape'){event.preventDefault();event.stopImmediatePropagation();leave(true);}
  },true);
+ window.addEventListener('keyup',event=>{if(townWalking)app.scene.getScene('PortomonteScene')?.pressed?.delete(event.code);},true);
+ window.addEventListener('blur',()=>{if(townWalking)app.scene.getScene('PortomonteScene')?.pressed?.clear();});
  app.events.on('step',()=>{
   const unavailable=bridge.state.city!=='portomonte';if(entry.hidden!==unavailable)entry.hidden=unavailable;
   if(townWalking&&(!bridge.state.survival.alive||!$('worldEventOverlay').hidden))leave(true);
