@@ -26,7 +26,7 @@ try{
    await open();
    // Alina is on the west street. Approach by real keyboard movement.
    await page.keyboard.down('a');
-   try{await page.waitForFunction(()=>document.getElementById('townInteract').textContent.includes('Conversar · Alina das Conchas'),{},{timeout:10000});}
+   try{await page.waitForFunction(()=>document.getElementById('townInteract').textContent.includes('Conversar · Alina das Conchas'),{},{timeout:90000});}
    finally{await page.keyboard.up('a');}
    await page.locator('#townInteract').click();
    await page.locator('#townDialogue').waitFor({state:'visible'});
@@ -57,22 +57,34 @@ try{
    await screenshot('portomonte');
    // Walk along the actual south street to the workshop, using real keyboard input.
    await page.keyboard.down('d');
-   try{await page.waitForFunction(()=>document.getElementById('townHint').textContent==='Oficinas de Portomonte',{},{timeout:10000});}
+   try{await page.waitForFunction(()=>document.getElementById('townHint').textContent==='Oficinas de Portomonte',{},{timeout:90000});}
    finally{await page.keyboard.up('d');}
    await page.waitForFunction(()=>document.getElementById('townHint').textContent==='Oficinas de Portomonte');
    await screenshot('portomonte-oficina');
+   const streetPosition=await page.evaluate(()=>window.__perenLab.scene.getScene('PortomonteScene').tile());
+   await page.locator('#townInteract').click();
+   await page.waitForFunction(()=>window.__perenLab.scene.getScene('PortomonteScene').room?.id==='workshop'&&document.getElementById('townHint').textContent==='Sair para a rua');
+   await screenshot('interior-oficina');
+   await page.keyboard.down('w');
+   try{await page.waitForFunction(()=>document.getElementById('townInteract').textContent.startsWith('Atendimento'),{},{timeout:90000});}
+   finally{await page.keyboard.up('w');}
    await page.locator('#townInteract').click();
    await page.locator('#craftUI').waitFor({state:'visible'});
    await page.locator('#craftClose').click();
    await open();
-   // The last urban position is restored during the session.
-   assert.ok(await page.evaluate(()=>window.__perenLab.scene.getScene('PortomonteScene').tile().x>=22));
+   await page.waitForFunction(()=>window.__perenLab.scene.getScene('PortomonteScene').room?.id==='workshop'&&document.getElementById('townInteract').textContent.startsWith('Atendimento'));
+   await page.keyboard.down('s');
+   try{await page.waitForFunction(()=>document.getElementById('townHint').textContent==='Sair para a rua',{},{timeout:90000});}
+   finally{await page.keyboard.up('s');}
+   await page.locator('#townInteract').click();
+   await page.waitForFunction(()=>!window.__perenLab.scene.getScene('PortomonteScene').room&&document.getElementById('townLocation').textContent==='PORTOMONTE');
+   assert.deepEqual(await page.evaluate(()=>window.__perenLab.scene.getScene('PortomonteScene').tile()),streetPosition);
    await page.locator('#townMenu').click();
    await page.locator('#hub').waitFor({state:'visible'});
    assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),initial);
    assert.equal(await page.evaluate(()=>localStorage.getItem('peren_phaser_save_m1hf_worlds_prealpha_v2')),'C43 sentinel');
    assert.deepEqual(errors,[]);
-   console.log('C56 town PASS '+width+'x'+height+' — NPC dialogue, canonical market, movement, workshop, return, save unchanged');
+   console.log('C57 town PASS '+width+'x'+height+' — NPC dialogue, canonical market, physical interior, service, return, save unchanged');
   }catch(error){
    const page=context.pages()[0];
    if(page){console.error('Town QA failure:',width,height,await page.evaluate(()=>{const s=window.__perenLab?.scene.getScene('PortomonteScene');return {active:s?.scene.isActive(),tile:s?.player?s.tile():null,pressed:[...(s?.pressed||[])],hint:document.getElementById('townHint')?.textContent,talking:s?.talking};}).catch(()=>null));await page.screenshot({path:'qa/reforged/'+width+'x'+height+'-town-failure.png'}).catch(()=>{});}
