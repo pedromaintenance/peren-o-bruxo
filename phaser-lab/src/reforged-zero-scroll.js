@@ -36,10 +36,13 @@ export function initReforgedZeroScroll(doc=document,win=window){
   while(stage.firstChild)landing.append(stage.firstChild);
   const content=consolePanel.querySelector('.m1g-content'),tools=consolePanel.querySelector('.m1g-tools');
   const toolBody=wrapChildren(tools,'zs-tools-body');
-  // Travel is the primary action of this tab, never a hidden paginated row.
-  const travel=toolBody.querySelector('.region-travel');if(travel)tools.insertBefore(travel,toolBody);
-  stage.append(landing,content,tools);consolePanel.remove();
-  makeTabs(city,stage,[landing,content,tools],['Cidade','Serviços e crônicas','Viagem e progresso']);
+  // Give travel a dedicated screen; secondary actions retain the full paginated panel.
+  const travel=toolBody.querySelector('.region-travel');
+  const travelPanel=doc.createElement('section');travelPanel.className='m1g-tools ui-panel zs-travel-panel';
+  travelPanel.setAttribute('aria-label','Expedição regional');
+  if(travel)travelPanel.append(travel);
+  stage.append(landing,content,travelPanel,tools);consolePanel.remove();
+  makeTabs(city,stage,[landing,content,travelPanel,tools],['Cidade','Serviços e crônicas','Viagem','Progresso']);
  }
  const inventory=q('.inv-layout');
  if(inventory){
