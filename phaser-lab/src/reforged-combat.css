@@ -1,0 +1,59 @@
+/* C54: field-grimoire HUD, no changes to sprites or combat arithmetic. */
+html[data-zero-scroll="1"] #battleUI :is(#battleHeader,#battlePanel),
+html[data-zero-scroll="1"] #controls #status.m1g-expedition-hud,
+html[data-zero-scroll="1"] #encounterModal #encounterBox{
+ background:linear-gradient(145deg,#272a21f5,#141a16f5);border-color:#a88b56;color:var(--ui-ivory);
+}
+html[data-zero-scroll="1"] #battleUI #battleHeader{pointer-events:auto}
+html[data-zero-scroll="1"] #battleUI #battleCommands button:not([hidden]){
+ background:linear-gradient(145deg,#34392c,#1b241e);border-color:#82714f;color:#eee3cd;
+ min-height:38px;letter-spacing:.025em;
+}
+html[data-zero-scroll="1"] #battleUI #battleCommands button[data-battle="spell:mag-raio-de-fogo"]{border-left:3px solid #db8c60}
+html[data-zero-scroll="1"] #battleUI #battleCommands button[data-battle="spell:mag-raio-de-gelo"]{border-left:3px solid #83b9d1}
+html[data-zero-scroll="1"] #battleUI #battleCommands button[data-battle="spell:mag-misseis-magicos"]{border-left:3px solid #b8a5d3}
+html[data-zero-scroll="1"] #battleUI #battleCommands button[data-battle="potion"]{border-left:3px solid #94bc79}
+html[data-zero-scroll="1"] #battleUI #battleCommands button[data-battle="flee"]{border-left:3px solid #dd8b7b}
+html[data-zero-scroll="1"] #battleUI .zs-tabs button,html[data-zero-scroll="1"] #battleUI .zs-pager button{
+ background:#20271e;color:#eee3cd;border:1px solid #82714f;
+}
+html[data-zero-scroll="1"] #battleUI .zs-tabs button[aria-pressed=true]{background:#57482d;border-color:#e6c78a;color:#fff0cf}
+html[data-zero-scroll="1"] #battleUI :is(button,select,summary):focus-visible{outline:2px solid #ffe0a2!important;outline-offset:-2px}
+html[data-zero-scroll="1"] #battleUI #battleCommands{flex:1 1 auto;min-height:0}
+html[data-zero-scroll="1"] #battleUI .battle-spells .battle-actions{grid-template-columns:repeat(3,minmax(0,1fr));max-height:none}
+html[data-zero-scroll="1"] #battleUI #battleStats:empty{display:none}
+html[data-zero-scroll="1"] #battleUI .rf-combat-value{font:600 11px/1.1 system-ui;color:#e9ddc5;font-variant-numeric:tabular-nums}
+html[data-zero-scroll="1"] #battleUI .m1g-battle-hero{gap:3px}
+html[data-zero-scroll="1"] #battleUI .m1g-battle-hero-row{justify-content:flex-end}
+html[data-zero-scroll="1"] #battleUI #battlePotionCount{white-space:normal}
+html[data-zero-scroll="1"] #battleUI #rfCombatConditions{margin:3px 0 0;color:#e9cc90;font-size:11px}
+html[data-zero-scroll="1"] #battleUI #rfCombatConditions summary{cursor:pointer;padding:3px 0}
+html[data-zero-scroll="1"] #battleUI .rf-condition-list{background:#171c16;border:1px solid #82714f;padding:4px 6px}
+html[data-zero-scroll="1"] #battleUI .rf-condition-list p{margin:3px 0;color:#e9ddc5;overflow-wrap:anywhere}
+html[data-zero-scroll="1"] #battleUI #battleJournal,html[data-zero-scroll="1"] #battleUI #battleCommandHint{background:#131a14;border-color:#bda26b}
+html[data-zero-scroll="1"] #battleUI #battleStatusLabel{color:#a9d493}
+html[data-zero-scroll="1"] #battleUI[data-phase="busy"] #battleStatusLabel{color:#e9cc90}
+html[data-zero-scroll="1"] #battleUI #battlePrepSelect{width:100%;min-width:0;background:#171e18;color:#eee3cd;border-color:#82714f}
+html[data-zero-scroll="1"] #battleUI .battle-preparation{display:grid;gap:4px}
+html[data-zero-scroll="1"] #battleUI .battle-preparation.zs-offtab{display:none!important}
+html[data-zero-scroll="1"] #battleUI #battlePanel:has(#battleFinish:not([hidden])) .zs-tabs{display:none!important}
+html[data-zero-scroll="1"] #controls #actions.m1g-touch-actions button{background:linear-gradient(145deg,#384332ed,#172219f5);border-color:#a88b56}
+html[data-zero-scroll="1"] #controls .m1g-hud-feedback{background:#141d16;border-color:#bda26b}
+@media(max-height:520px) and (min-width:600px){
+ html[data-zero-scroll="1"] #battleUI #battleHeader{width:43%;max-width:43%;left:5px;right:auto;padding:6px 8px}
+ html[data-zero-scroll="1"] #battleUI #battlePanel{width:53%;max-width:53%;right:5px;left:auto;max-height:calc(100dvh - 10px);padding:6px 8px}
+ html[data-zero-scroll="1"] #battleUI .m1g-battle-heading{gap:5px;padding-bottom:3px}
+ html[data-zero-scroll="1"] #battleUI .m1g-battle-heading .ui-kicker{display:none}
+ html[data-zero-scroll="1"] #battleUI .m1g-battle-vitals{margin-top:4px}
+ html[data-zero-scroll="1"] #battleUI #battleCommands .battle-actions{gap:4px}
+ html[data-zero-scroll="1"] #battleUI .battle-spells{margin-top:0;padding:3px}
+ html[data-zero-scroll="1"] #battleUI .m1g-battle-panelhead{margin-bottom:2px}
+ html[data-zero-scroll="1"] #battleUI #battleJournal{margin-top:4px}
+ html[data-zero-scroll="1"] #battleUI #battleEndHint:empty{display:none}
+}
+@media(max-width:599px){
+ html[data-zero-scroll="1"] #battleUI #battlePanel{max-height:60dvh}
+ html[data-zero-scroll="1"] #battleUI #battleCommands .battle-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-zero-scroll="1"] #battleUI .battle-spells .battle-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-zero-scroll="1"] #battleUI .battle-note{font-size:10px}
+}
