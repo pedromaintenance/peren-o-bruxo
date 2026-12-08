@@ -263,9 +263,9 @@ export function createMarketplaceScreen({document:doc,bridge,catalogs,onChange=(
    if(!isOpen())return;
    root.hidden=true;priorFocus?.focus?.({preventScroll:true});
  }
- function open(initialMode='buy'){
+ function open(initialMode='buy',initialMerchant=null){
    priorFocus=doc.activeElement;root.hidden=false;
-   mode=initialMode==='sell'?'sell':'buy';merchantId=null;selectedId=null;search.value='';amount.value='1';limit=72;
+   mode=initialMode==='sell'?'sell':'buy';merchantId=initialMerchant;selectedId=null;search.value='';amount.value='1';limit=72;
    put(doc,'tradeFeedback','Selecione um item para negociar.');
    doc.getElementById('tradeFeedback').dataset.state='';
    render();doc.getElementById('tradeClose').focus({preventScroll:true});

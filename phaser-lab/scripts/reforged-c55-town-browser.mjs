@@ -24,6 +24,28 @@ try{
     assert.equal(await page.evaluate(()=>window.__perenLab.scene.isPaused('ExplorationScene')),true);
    };
    await open();
+   // Alina is on the west street. Approach by real keyboard movement.
+   await page.keyboard.down('a');
+   try{await page.waitForFunction(()=>document.getElementById('townInteract').textContent.includes('Conversar · Alina das Conchas'),{},{timeout:10000});}
+   finally{await page.keyboard.up('a');}
+   await page.locator('#townInteract').click();
+   await page.locator('#townDialogue').waitFor({state:'visible'});
+   assert.equal(await page.locator('#townDialogueName').textContent(),'Alina das Conchas');
+   const pos=await page.evaluate(()=>window.__perenLab.scene.getScene('PortomonteScene').tile());
+   await page.keyboard.down('d');await page.waitForTimeout(350);await page.keyboard.up('d');
+   assert.deepEqual(await page.evaluate(()=>window.__perenLab.scene.getScene('PortomonteScene').tile()),pos);
+   await page.locator('#townDialogueTopics button').first().click();
+   assert.match(await page.locator('#townDialogueText').textContent(),/recifes profanados/);
+   await page.screenshot({path:'qa/reforged/'+width+'x'+height+'-dialogo.png'});
+   await page.keyboard.press('Escape');
+   await page.locator('#townDialogue').waitFor({state:'hidden'});
+   await page.locator('#townInteract').click();
+   await page.locator('#townTrade').click();
+   await page.locator('#tradeUI').waitFor({state:'visible'});
+   assert.equal(await page.locator('#tradeMerchantName').textContent(),'Alina das Conchas');
+   await page.locator('#tradeClose').click();
+   assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),initial);
+   await open();
    const screenshot=async name=>{
     for(const selector of ['#townMenu','#townInteract']){
      const b=await page.locator(selector).boundingBox();
@@ -50,7 +72,11 @@ try{
    assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),initial);
    assert.equal(await page.evaluate(()=>localStorage.getItem('peren_phaser_save_m1hf_worlds_prealpha_v2')),'C43 sentinel');
    assert.deepEqual(errors,[]);
-   console.log('C55 town PASS '+width+'x'+height+' — movement, workshop, return, save unchanged');
+   console.log('C56 town PASS '+width+'x'+height+' — NPC dialogue, canonical market, movement, workshop, return, save unchanged');
+  }catch(error){
+   const page=context.pages()[0];
+   if(page){console.error('Town QA failure:',width,height,await page.evaluate(()=>{const s=window.__perenLab?.scene.getScene('PortomonteScene');return {active:s?.scene.isActive(),tile:s?.player?s.tile():null,pressed:[...(s?.pressed||[])],hint:document.getElementById('townHint')?.textContent,talking:s?.talking};}).catch(()=>null));await page.screenshot({path:'qa/reforged/'+width+'x'+height+'-town-failure.png'}).catch(()=>{});}
+   throw error;
   }finally{await context.close();}
  }
 }finally{await browser.close();}

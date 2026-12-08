@@ -14,3 +14,14 @@ html[data-zero-scroll="1"] #hub .m1g-city-title:has(#openPortomonte:not([hidden]
 #portomonteHUD .town-help small{font-size:11px;color:#c4bda9}
 @media(max-width:390px){html[data-zero-scroll="1"] #openPortomonte{font-size:11px;max-width:94px;min-height:34px;padding:3px 6px}}
 @media(max-height:520px) and (min-width:600px){#portomonteHUD header,#portomonteHUD .town-help{max-width:310px}#portomonteHUD .town-help{left:auto}}
+
+/* C56: a compact conversation overlay independent of the city/menu layout. */
+#townDialogue[hidden]{display:none!important}
+#townDialogue{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:10px;background:#080c09b8;color:#eee3cd;font:13px/1.4 system-ui,sans-serif}
+#townDialogue article{width:min(100%,540px);padding:16px;display:grid;gap:10px;background:linear-gradient(145deg,#333427,#171d18);border:1px solid #ad8f58;box-sizing:border-box}
+#townDialogue h2{font:600 clamp(19px,4vw,28px)/1.2 Georgia,serif;color:#f0d4a0;margin:4px 0 0}
+#townDialogueText{min-height:3em;margin:0;padding:8px;border-left:2px solid #bd9b60;background:#131b14;color:#eee3cd}
+#townDialogueTopics,.town-dialogue-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#townDialogue .ui-button{min-height:40px;white-space:normal;padding:6px 8px}
+#townDialogue button:focus{outline:2px solid #ffe0a2;outline-offset:-2px}
+@media(max-height:520px){#townDialogue article{padding:10px;gap:6px}}
