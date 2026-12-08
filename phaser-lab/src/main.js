@@ -12,6 +12,7 @@ import {REFORGED} from './reforged-art.js';
 import {initReforgedZeroScroll} from './reforged-zero-scroll.js';
 import {createReforgedMenuNavigation} from './reforged-menu-navigation.js';
 import '../reforged-zero-scroll.css';
+import './reforged-menu-skin.css';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
 import {ecologySummary,resourceAction} from './ecology.js';
