@@ -62,6 +62,11 @@ export function initReforgedZeroScroll(doc=document,win=window){
  }
  const craft=q('.craft-main');
  if(craft){
+  const actionNote=q('#alchemyActions'),rules=actionNote?.nextElementSibling;
+  if(actionNote&&rules?.matches('p.alchemy-muted')){
+   const notes=doc.createElement('div');notes.className='zs-alchemy-notes';
+   actionNote.before(notes);notes.append(actionNote,rules);
+  }
   const s=makeTabs(q('.craft-shell'),craft,[q('.craft-recipe-panel'),q('.craft-workshop-panel'),q('#craftResultLegacy'),q('#alchemyResult')],['Receitas e efeitos','Bancada','Resultado','Caderno'],1,true);
   q('#craftList').addEventListener('click',e=>{if(compact()&&e.target.closest('[data-recipe-id]'))select(s,1)});
   q('#alchemyEffectList').addEventListener('click',e=>{if(compact()&&e.target.closest('button'))select(s,1)});
