@@ -10,6 +10,7 @@ import {maxClassicHp,maxClassicMp} from './progress.js';
 import Phaser from 'phaser';
 import {REFORGED} from './reforged-art.js';
 import {initReforgedZeroScroll} from './reforged-zero-scroll.js';
+import {createReforgedMenuNavigation} from './reforged-menu-navigation.js';
 import '../reforged-zero-scroll.css';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
@@ -467,6 +468,7 @@ $('hub').hidden=false;$('controls').hidden=true;
 // Browsers generally reveal a new controller only after the user presses a button.
 const xbox=new XboxPadTracker();
 let lastPadLabel='', hubChoice=0, forestVisited=false,urbanChoice=0;
+let reforgedMenus=null;
 const hubButtons=[$('goForest'),$('travelRegion'),dungeonButton,$('showCraft'),$('showShop'),$('openBagHub'),$('showJournal'),$('showGuide'),$('endDayBtn'),$('showUrbanServices'),$('eatBtn'),$('showInventory'),$('resetForest'),$('difficultyPlaytest')].filter(button=>button&&!button.hidden);
 function selectHubChoice(index){
   hubChoice=Math.max(0,Math.min(hubButtons.length-1,index));
@@ -504,6 +506,7 @@ function pollXbox(){
     return;
   }
   if(!$('encounterModal').hidden){if(key.a||key.x)$('observeBeast').click();else if(key.b||key.menu)retreatBeast();return;}
+  if(reforgedMenus&&$('bagPanel').hidden&&reforgedMenus.handle(key))return;
   if(guide?.isOpen()){
     if(key.b||key.menu||key.view){guide.close();return;}
     if(key.left)guide.cycleTab(-1);
@@ -929,7 +932,7 @@ $('deathImport').addEventListener('change',async event=>{
 });
 window.__perenProgress={get save(){return bridge.read()},get difficulty(){return regionalPilot||'original'},get key(){return bridge.key},get classicKey(){return CLASSIC_KEY}};
 renderHub();
-if(REFORGED)initReforgedZeroScroll();
+if(REFORGED){initReforgedZeroScroll();reforgedMenus=createReforgedMenuNavigation();}
 
 }
 bootstrap().catch(error=>{console.error('Falha na inicialização Phaser M1d',error);const hub=document.getElementById('hubStatus');if(hub)hub.textContent='Falha ao iniciar: '+error.message+' — recarregue a página ou restaure seu backup.';});

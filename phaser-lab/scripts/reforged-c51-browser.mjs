@@ -15,6 +15,12 @@ try{
   try{
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(({key,save,old})=>{localStorage.setItem(key,JSON.stringify(save));localStorage.setItem(old,'C43 sentinel');},{key,save,old});
+   await page.addInitScript(()=>{
+    const buttons=Array.from({length:17},()=>({pressed:false,value:0,touched:false}));
+    const pad={id:'C52 virtual Xbox',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],buttons};
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+    window.__c52Pad=(index,pressed)=>{buttons[index]={pressed,value:pressed?1:0,touched:pressed};};
+   });
    await page.goto('http://127.0.0.1:4173/reforged/',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>document.documentElement.dataset.zeroScroll==='1'&&!!window.__perenProgress?.save);
    const compact=width<1050||height<550;
@@ -65,8 +71,32 @@ try{
    await page.locator('#showJournal').click();
    await check('diario',['#journalClose','#journalSearch','#journalExport']);
    await page.locator('#journalClose').click();
-   await tab('#hub','Viagem e progresso');
+   await tab('#hub','Viagem');
    await check('viagem',['#regionSelect','#travelRegion']);
+   await tab('#hub','Progresso');
+   await check('progresso',['#sleepHours']);
+   // Use the actual Gamepad poll path (not a direct call to menu navigation).
+   const pad=async index=>{
+    await page.evaluate(i=>window.__c52Pad(i,true),index);
+    await page.waitForTimeout(160);
+    await page.evaluate(i=>window.__c52Pad(i,false),index);
+    await page.waitForTimeout(100);
+   };
+   await tab('#hub','Cidade');
+   await page.locator('#showGuide').focus();
+   await pad(0);
+   await page.locator('#guideUI').waitFor({state:'visible'});
+   await pad(5);
+   assert.ok(await page.evaluate(()=>document.querySelector('#guideUI').contains(document.activeElement)));
+   await pad(1);
+   await page.locator('#guideUI').waitFor({state:'hidden'});
+   await page.locator('#openBagHub').focus();
+   await pad(0);
+   await page.locator('#inventoryUI').waitFor({state:'visible'});
+   await pad(13);
+   assert.ok(await page.evaluate(()=>document.querySelector('#inventoryUI').contains(document.activeElement)));
+   await pad(1);
+   await page.locator('#inventoryUI').waitFor({state:'hidden'});
    assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),save);
    assert.equal(await page.evaluate(k=>localStorage.getItem(k),old),'C43 sentinel');
    assert.deepEqual(errors,[]);

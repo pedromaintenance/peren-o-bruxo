@@ -161,3 +161,18 @@ html[data-zero-scroll="1"] #tradeUI :is(.trade-checkout-values,.trade-feedback){
 html[data-zero-scroll="1"] #tradeUI :is(.trade-reason,#tradeDetailDescription){margin:2px 0}
 html[data-zero-scroll="1"] #tradeUI #tradeConfirm{min-height:40px}
 html[data-zero-scroll="1"] :is(#bagPanel,#worldEventOverlay,#deathOverlay){overflow:hidden!important}
+
+/* C52: controller focus is distinct from selected items and active tabs. */
+html[data-zero-scroll="1"] [data-zs-pad-focus="1"]:focus{outline:2px solid #ffe0a2!important;outline-offset:-2px;box-shadow:inset 0 0 0 1px #362817!important}
+
+/* C52: the destination and departure control are pinned; progress actions page below. */
+html[data-zero-scroll="1"] #hub .m1g-tools>.region-travel{flex:0 0 auto;min-height:0;max-width:100%;margin:0;gap:4px;padding:6px;display:grid;grid-template-columns:minmax(0,1fr)}
+html[data-zero-scroll="1"] #hub .region-travel :is(select,button){min-width:0;width:100%;min-height:34px}
+html[data-zero-scroll="1"] #hub .region-travel small{line-height:1.2}
+@media(max-height:520px) and (min-width:600px){
+ html[data-zero-scroll="1"] #hub .m1g-tools>.region-travel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+ html[data-zero-scroll="1"] #hub .region-travel label{grid-column:1;grid-row:1}
+ html[data-zero-scroll="1"] #hub .region-travel select{grid-column:1;grid-row:2}
+ html[data-zero-scroll="1"] #hub .region-travel small{grid-column:2;grid-row:1}
+ html[data-zero-scroll="1"] #hub .region-travel button{grid-column:2;grid-row:2}
+}
