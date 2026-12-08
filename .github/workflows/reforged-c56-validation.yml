@@ -45,9 +45,11 @@ jobs:
           cp -a dist/. /tmp/c51-site/reforged/
           python3 -m http.server 4173 --bind 127.0.0.1 --directory /tmp/c51-site >/tmp/c51-site.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/reforged/ >/dev/null && break; sleep 1; done
-          node scripts/reforged-c55-town-browser.mjs
-          node scripts/reforged-c51-browser.mjs
-          node scripts/cycle43-package.mjs verify
+          status=0
+          node scripts/reforged-c55-town-browser.mjs || status=1
+          node scripts/reforged-c51-browser.mjs || status=1
+          node scripts/cycle43-package.mjs verify || status=1
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
