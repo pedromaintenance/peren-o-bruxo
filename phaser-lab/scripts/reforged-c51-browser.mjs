@@ -102,8 +102,29 @@ try{
    await page.locator('#inventoryUI').waitFor({state:'hidden'});
    assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),save);
    assert.equal(await page.evaluate(k=>localStorage.getItem(k),old),'C43 sentinel');
+   // Real scene and canonical enemy, not fabricated HTML or a mocked battle.
+   await tab('#hub','Cidade');
+   await page.locator('#goForest').click();
+   await page.waitForFunction(()=>{const s=window.__perenLab?.scene.getScene('ExplorationScene');return s?.scene.isActive()&&s.beasts?.length>0;});
+   await page.evaluate(()=>{const s=window.__perenLab.scene.getScene('ExplorationScene');if(!s.activeEncounter)s.openEncounter(s.beasts[0]);});
+   await page.locator('#observeBeast').click();
+   await page.waitForFunction(()=>window.__perenLab.registry.get('battleState')?.status==='active');
+   await tab('#battlePanel','Ações');
+   await check('combate-acoes',['#battleHeader','#battlePanel','[data-battle="attack"]','[data-battle="defend"]']);
+   const initial=await page.evaluate(()=>window.__perenLab.registry.get('battleState'));
+   assert.equal(await page.locator('.rf-combat-value').first().textContent(),initial.hp+' / '+initial.maxHp+' PV');
+   await page.locator('[data-battle="attack"]').focus();
+   await pad(5); // category, no turn
+   await pad(5);
+   await check('combate-magias',['[data-battle="spell:mag-raio-de-fogo"]','[data-battle="spell:mag-raio-de-gelo"]']);
+   assert.deepEqual(await page.evaluate(()=>window.__perenLab.registry.get('battleState')),initial);
+   await tab('#battlePanel','Ações');
+   await page.locator('[data-battle="defend"]').focus();
+   await pad(0);
+   await page.waitForFunction(r=>{const s=window.__perenLab.registry.get('battleState');return s&&!s.busy&&(s.round>r||s.status!=='active');},initial.round);
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),old),'C43 sentinel');
    assert.deepEqual(errors,[]);
-   console.log('C53 viewport PASS '+width+'x'+height+' — menus, paginação e save intacto');
+   console.log('C54 viewport PASS '+width+'x'+height+' — menus, save e combate real');
   }finally{await context.close();}
  }
 }finally{await browser.close();}
