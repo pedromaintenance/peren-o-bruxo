@@ -9,6 +9,8 @@ import {arcaneOffers} from './enchantments.js';
 import {maxClassicHp,maxClassicMp} from './progress.js';
 import Phaser from 'phaser';
 import {REFORGED} from './reforged-art.js';
+import {initReforgedZeroScroll} from './reforged-zero-scroll.js';
+import '../reforged-zero-scroll.css';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
 import {ecologySummary,resourceAction} from './ecology.js';
@@ -48,7 +50,7 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
 const catalogs=buildCatalogs(data);
 const regionalPilot=new URLSearchParams(location.search).get('difficulty')==='calibrated'?'calibrated':false;
 const activeSaveKey=progressStorageKey(regionalPilot,REFORGED);
-if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C50';}
+if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C51';}
 let bridge;
 try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot,reforged:REFORGED})}
 catch(error){
@@ -927,6 +929,7 @@ $('deathImport').addEventListener('change',async event=>{
 });
 window.__perenProgress={get save(){return bridge.read()},get difficulty(){return regionalPilot||'original'},get key(){return bridge.key},get classicKey(){return CLASSIC_KEY}};
 renderHub();
+if(REFORGED)initReforgedZeroScroll();
 
 }
 bootstrap().catch(error=>{console.error('Falha na inicialização Phaser M1d',error);const hub=document.getElementById('hubStatus');if(hub)hub.textContent='Falha ao iniciar: '+error.message+' — recarregue a página ou restaure seu backup.';});
