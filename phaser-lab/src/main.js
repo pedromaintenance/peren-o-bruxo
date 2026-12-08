@@ -20,6 +20,7 @@ import {TOWN_SPAWN} from './portomonte-map.js';
 import {townResidents} from './portomonte-residents.js';
 import {roomFor} from './portomonte-interiors.js';
 import {townLife,townOpening} from './portomonte-life.js';
+import {civicNotices} from './portomonte-civic.js';
 import {initCombatReforged} from './reforged-combat-hud.js';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
@@ -60,7 +61,7 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
 const catalogs=buildCatalogs(data);
 const regionalPilot=new URLSearchParams(location.search).get('difficulty')==='calibrated'?'calibrated':false;
 const activeSaveKey=progressStorageKey(regionalPilot,REFORGED);
-if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C58';}
+if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C59';}
 let bridge;
 try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot,reforged:REFORGED})}
 catch(error){
@@ -508,18 +509,50 @@ function initTown(){
  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','townDialogueName');
  dialog.innerHTML='<article class="ui-panel"><header><span class="ui-kicker">Portomonte · Conversa</span><h2 id="townDialogueName"></h2></header><p id="townDialogueText" aria-live="polite"></p><div id="townDialogueTopics"></div><div class="town-dialogue-actions"><button id="townTrade" class="ui-button ui-button--primary" type="button">Negociar</button><button id="townGoodbye" class="ui-button" type="button">Despedir-se</button></div></article>';
  document.body.append(dialog);
- let speaker=null,room=null,roomPosition=null,nearDoor=null,waiting=false;
+ let speaker=null,room=null,roomPosition=null,nearDoor=null,waiting=false,boardOpen=false,boardIndex=0,boardChanged=false,boardBusy=false;
  const opening=site=>townOpening(site?.id,bridge.clock);
  const closedText=site=>site.name+' · Fechado · abre às '+opening(site).nextOpen;
  function closeDialogue(restoreFocus=true){
-  dialog.hidden=true;speaker=null;overlay.inert=false;
+  const refresh=boardChanged;boardOpen=false;boardChanged=false;dialog.hidden=true;speaker=null;overlay.inert=false;
+  $('townTrade').hidden=false;$('townTrade').disabled=false;$('townTrade').textContent='Negociar';$('townGoodbye').textContent='Despedir-se';
   const town=app.scene.getScene('PortomonteScene');if(town){town.talking=false;town.padMove={x:0,y:0};town.pressed?.clear();}
-  if(restoreFocus&&townWalking)$('townInteract').focus({preventScroll:true});
+  if(restoreFocus&&townWalking){if(refresh&&bridge.state.survival.alive&&$('worldEventOverlay').hidden)startTown();$('townInteract').focus({preventScroll:true});}
+ }
+ function renderBoard(message=''){
+  const cards=civicNotices(bridge.read(),catalogs);if(!cards.length){closeDialogue();return;}
+  boardIndex=(boardIndex+cards.length)%cards.length;const card=cards[boardIndex];
+  $('townDialogueName').textContent='Mural · '+card.title;
+  $('townDialogueText').textContent=[card.status,card.description,card.detail,card.consequence,message].filter(Boolean).join('\n');
+  $('townDialogueText').style.whiteSpace='pre-line';
+  const topics=$('townDialogueTopics');topics.replaceChildren();
+  for(const [label,delta] of [['← Anterior',-1],['Próximo →',1]]){const b=document.createElement('button');b.type='button';b.className='ui-button';b.textContent=label;b.onclick=()=>{boardIndex+=delta;renderBoard();};topics.append(b);}
+  const count=document.createElement('small');count.className='town-board-count';count.textContent=(boardIndex+1)+' / '+cards.length;topics.append(count);
+  const action=$('townTrade');action.hidden=!card.action;action.disabled=!card.allowed||boardBusy;action.textContent=card.action==='deliver'?'Entregar encomenda':card.action==='market'?'Selecionar preparado':'Consultar contratos';
+  $('townGoodbye').textContent='Fechar mural';
+  dialog.querySelector('button:not([hidden]):not(:disabled)')?.focus({preventScroll:true});
+ }
+ function openBoard(){
+  const town=app.scene.getScene('PortomonteScene');if(!townWalking||!town?.scene.isActive()||!dialog.hidden||room)return;
+  boardOpen=true;boardIndex=0;boardChanged=false;town.talking=true;town.path=[];town.padMove={x:0,y:0};town.pressed?.clear();overlay.inert=true;dialog.hidden=false;renderBoard();
+ }
+ function boardAction(){
+  if(!boardOpen||boardBusy||!townWalking||!bridge.state.survival.alive||!$('worldEventOverlay').hidden)return;
+  const card=civicNotices(bridge.read(),catalogs)[boardIndex];if(!card?.allowed)return;
+  if(card.action==='services'){closeDialogue(false);leave(true);$('showUrbanServices').click();return;}
+  if(card.action==='market'){closeDialogue(false);leave(true);hubTab='shop';renderHub();marketplace.open('buy',card.merchantId);return;}
+  if(card.action!=='deliver')return;
+  boardBusy=true;$('townTrade').disabled=true;
+  try{
+   const tx=bridge.execute(card.command);if(tx.applied){boardChanged=true;app.registry.set('combatProfile',bridge.combatProfile());app.events.emit('peren-world-clock',{clock:tx.next.worlds.clock,alive:tx.next.character.survival.alive});}
+   updateHud();
+   if(bridge.state.survival.alive&&$('worldEventOverlay').hidden){boardBusy=false;renderBoard('Recebido: '+tx.result.gold+' moedas.');}
+  }catch(err){boardBusy=false;renderBoard('Entrega recusada: '+err.message);}
+  finally{boardBusy=false;}
  }
  function talk(npc){
   const town=app.scene.getScene('PortomonteScene');if(!townWalking||!town?.scene.isActive()||!dialog.hidden)return;
   speaker=npc;town.talking=true;town.path=[];town.padMove={x:0,y:0};town.pressed?.clear();overlay.inert=true;
-  $('townDialogueName').textContent=npc.name;$('townDialogueText').textContent=npc.description;
+  $('townDialogueName').textContent=npc.name;$('townDialogueText').style.whiteSpace='';$('townDialogueText').textContent=npc.description;
   $('townDialogueTopics').replaceChildren(...npc.topics.map(topic=>{
    const b=document.createElement('button');b.type='button';b.className='ui-button';b.textContent=topic.label;
    b.addEventListener('click',()=>$('townDialogueText').textContent=topic.text);return b;
@@ -528,13 +561,14 @@ function initTown(){
  }
  $('townGoodbye').addEventListener('click',()=>closeDialogue());
  $('townTrade').addEventListener('click',()=>{
+  if(boardOpen){boardAction();return;}
   const id=speaker?.id;if(!id||!townWalking)return;
   closeDialogue(false);leave(true);hubTab='shop';renderHub();marketplace.open('buy',id);
  });
  function dialogueInput(key){
   if(dialog.hidden)return false;
   if(key.b||key.menu){closeDialogue();return true;}
-  const buttons=[...dialog.querySelectorAll('button:not(:disabled)')];
+  const buttons=[...dialog.querySelectorAll('button:not(:disabled):not([hidden])')];
   const i=buttons.indexOf(document.activeElement);
   if(key.up||key.left||key.down||key.right){const delta=key.up||key.left?-1:1;buttons[(i<0?0:(i+delta+buttons.length)%buttons.length)].focus({preventScroll:true});}
   else if(key.a&&i>=0)buttons[i].click();
@@ -548,6 +582,7 @@ function initTown(){
  }
  function activate(site){
   if(!townWalking||!bridge.state.survival.alive||!$('worldEventOverlay').hidden)return;
+  if(site.action==='board'){openBoard();return;}
   if(site.action==='talk'){talk(site.npc);return;}
   if(site.action==='expedition'){room=null;roomPosition=null;leave(false);return;}
   if(site.action==='exit-room'){room=null;roomPosition=null;startTown();return;}
@@ -583,7 +618,7 @@ function initTown(){
    const service=site?.action==='room-service'?activeRoom?.site:site;
    const closed=!!service&&['room-service','shop','craft','services'].includes(site?.action)&&!opening(service).open;
    $('townInteract').disabled=!site||closed;if(closed)$('townHint').textContent=closedText(service);
-   const label=site?.action==='talk'?'Conversar · ':site?.action==='exit-room'?'':site?.action==='room-service'?'Atendimento · ':site?.action==='expedition'?'Interagir · ':'Entrar · ';
+   const label=site?.action==='board'?'Ler · ':site?.action==='talk'?'Conversar · ':site?.action==='exit-room'?'':site?.action==='room-service'?'Atendimento · ':site?.action==='expedition'?'Interagir · ':'Entrar · ';
    $('townInteract').textContent=closed?'Atendimento fechado':site?label+site.name:'Interagir';
   }};
   if(app.scene.isActive('PortomonteScene'))app.scene.getScene('PortomonteScene').scene.restart(options);
