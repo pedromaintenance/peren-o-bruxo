@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import {TILE_SIZE as T,TOWN_WIDTH as W,TOWN_HEIGHT as H,TOWN_SPAWN,TOWN_SITES,townWalkable,townSiteNear,townPath} from './portomonte-map.js';
+import {townTarget} from './portomonte-residents.js';
 const cx=x=>(x+.5)*T;
 const roofs={alquimia:0x4e6650,taverna:0x8a4d37,oculto:0x554866,oficina:0x756047,templo:0xb4a06d,portao:0x6c7465};
 export class PortomonteScene extends Phaser.Scene{
  constructor(){super({key:'PortomonteScene'});}
- init(data){this.entry=data?.position||TOWN_SPAWN;this.onSite=data?.onSite;this.onPosition=data?.onPosition;this.onHint=data?.onHint;this.padMove={x:0,y:0};this.path=[];this.lastHint='';}
+ init(data){this.entry=data?.position||TOWN_SPAWN;this.onSite=data?.onSite;this.onPosition=data?.onPosition;this.onHint=data?.onHint;this.padMove={x:0,y:0};this.path=[];this.lastHint='';this.residents=data?.residents||[];this.talking=false;}
  create(){
   const g=this.add.graphics();
   g.fillStyle(0x334338);g.fillRect(0,0,W*T,H*T);
@@ -32,6 +33,26 @@ export class PortomonteScene extends Phaser.Scene{
    const label=this.add.text(x+w/2,y+12,s.kind==='portao'?'EXPEDIÇÕES':s.kind==='templo'?'DEMÉTER':s.kind.toUpperCase(),{fontFamily:'Georgia',fontSize:'12px',color:'#fff0c8',backgroundColor:'#181c15',padding:{x:5,y:3}}).setOrigin(.5,0);
    label.setDepth(1);
   }
+  this.npcSprites=this.residents.map(npc=>{
+   const key='town-npc:'+npc.id;
+   if(!this.textures.exists(key)){
+    const texture=this.textures.createCanvas(key,32,48),ctx=texture.getContext();
+    const [cloth,skin,hair]=npc.colors;
+    ctx.fillStyle='#20231c';ctx.fillRect(9,28,14,12);ctx.fillRect(8,40,6,5);ctx.fillRect(18,40,6,5);
+    ctx.fillStyle=cloth;ctx.fillRect(7,20,18,18);ctx.fillRect(4,23,5,13);ctx.fillRect(23,23,5,13);
+    ctx.fillStyle='#322c24';ctx.fillRect(7,32,18,3);
+    ctx.fillStyle=hair;ctx.fillRect(9,6,14,15);
+    ctx.fillStyle=skin;ctx.fillRect(11,11,10,10);ctx.fillRect(4,34,5,4);ctx.fillRect(23,34,5,4);
+    ctx.fillStyle='#22221e';ctx.fillRect(12,14,2,2);ctx.fillRect(18,14,2,2);
+    ctx.fillStyle='#d9bc7e';ctx.fillRect(15,32,3,3);texture.refresh();
+   }
+   const x=cx(npc.position.x),y=cx(npc.position.y);
+   this.add.ellipse(x,y+5,20,8,0x20251d,.5).setDepth(2);
+   const sprite=this.add.image(x,y,key).setOrigin(.5,.87).setDepth(y+1);
+   const label=this.add.text(x,y-46,npc.name.split(',')[0].split(' ')[0],{fontFamily:'Georgia',fontSize:'11px',color:'#f1d7a3',backgroundColor:'#20251d',padding:{x:3,y:2}}).setOrigin(.5,1).setDepth(2000);
+   this.tweens.add({targets:sprite,y:y-1,duration:900,yoyo:true,repeat:-1});
+   return {npc,sprite,label};
+  });
   this.player=this.add.sprite(cx(this.entry.x),cx(this.entry.y),'peren',0).setDepth(5).setOrigin(.5,.8);
   this.direction='down';
   this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
@@ -39,21 +60,23 @@ export class PortomonteScene extends Phaser.Scene{
   this.cameras.main.startFollow(this.player,true,.18,.18);
   this.cameras.main.setZoom(1.25);
   this.input.on('pointerdown',p=>{
-   if(!this.scene.isActive())return;
+   if(!this.scene.isActive()||this.talking)return;
    const world=this.cameras.main.getWorldPoint(p.x,p.y);
    const dest={x:Math.floor(world.x/T),y:Math.floor(world.y/T)};
    const site=TOWN_SITES.find(s=>dest.x>=s.x&&dest.x<s.x+s.w&&dest.y>=s.y&&dest.y<s.y+s.h);
-   const goal=site?.door||dest;
+   const npc=this.residents.find(n=>n.position.x===dest.x&&n.position.y===dest.y);
+   const goal=npc?.position||site?.door||dest;
    this.path=townPath(this.tile(),goal).slice(1);
   });
   this.publish();
  }
  tile(){return {x:Math.floor(this.player.x/T),y:Math.floor(this.player.y/T)};}
  canMove(x,y){return [[-7,-7],[7,-7],[-7,7],[7,7]].every(([a,b])=>townWalkable(Math.floor((x+a)/T),Math.floor((y+b)/T)));}
- publish(){const site=townSiteNear(this.player.x,this.player.y);const id=site?.id||'';if(id!==this.lastHint){this.lastHint=id;this.onHint?.(site);}this.onPosition?.(this.tile());}
- interact(){if(!this.scene.isActive())return;const site=townSiteNear(this.player.x,this.player.y);if(site){this.path=[];this.onSite?.(site);}}
+ target(){return townTarget(this.residents,this.player.x,this.player.y,townSiteNear(this.player.x,this.player.y));}
+ publish(){const site=this.target();const id=site?.id||'';if(id!==this.lastHint){this.lastHint=id;this.onHint?.(site);}this.onPosition?.(this.tile());}
+ interact(){if(!this.scene.isActive()||this.talking)return;const site=this.target();if(site){this.path=[];this.onSite?.(site);}}
  update(_time,delta){
-  if(!this.player)return;
+  if(!this.player||this.talking)return;
   const k=this.keys,p=this.padMove;
   let dx=Number(k.D.isDown||k.RIGHT.isDown)-Number(k.A.isDown||k.LEFT.isDown)+p.x;
   let dy=Number(k.S.isDown||k.DOWN.isDown)-Number(k.W.isDown||k.UP.isDown)+p.y;
@@ -73,6 +96,7 @@ export class PortomonteScene extends Phaser.Scene{
   }
   const anim='peren-'+this.direction+'-'+(len>.12?'walk':'idle');
   if(this.anims.exists(anim))this.player.play(anim,true);
+  this.player.setDepth(this.player.y+2);
   this.publish();
  }
 }
