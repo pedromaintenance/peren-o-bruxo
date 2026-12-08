@@ -4,6 +4,23 @@
 >
 > O plano detalhado original do Phaser permanece em [`docs/01-roadmap.md` na branch de desenvolvimento](https://github.com/pedromaintenance/peren-o-bruxo/blob/feature/phaser-m1h-f-free-assets/docs/01-roadmap.md). Este arquivo é o **índice executivo** mantido na `main`.
 
+## Reforged — Alpha 1: operação de lançamento (C61, 07/12/2026 BRT)
+
+**Estado verificado ao iniciar C61:** produção na `main` ainda distribui C50 (`source_commit=76f57a68ad4e553c45835e704547dacdbad45eb1`). C59 aprovado: 655 testes unitários, 4 viewports urbanos, 4 viewports de menus/combate e integridade do pacote (Actions #47963421920). C60 passou testes unitários e build; resultado de navegador ainda pendente naquele momento. Não confundir candidata, staging, publicação e playtest humano.
+
+| Ciclo | Escopo | Critério/estado |
+|---|---|---|
+| C51–C54 | Interface sem scroll, controle, grimório e combate | Suíte integrada aprovada |
+| C55–C59 | Portomonte, NPCs, interiores, horários e mural | C59 aprovado |
+| C60 | Segurança de save, recuperação, offline e pacote | Homologação integrada em andamento |
+| C61 | Operação Alpha 1, manifesto, staging e publicação isolada | Candidata versionada; promover apenas após todos os gates; verificar VERSION.txt no Pages |
+| C62 | Playtest e correções P0/P1 | Testes reais em Android/iOS/desktop/Xbox; reproduzir falhas e medir desempenho |
+| C63 | Direção artística e sinalização urbana | Assets e legibilidade aprovados, sem comprometer navegação |
+| C64 | Onboarding e progressão | Primeira sessão compreensível sem ajuda; preservar sandbox |
+| C65 | Aprofundamento político e narrativo | Lore e escolhas com consequências aprovadas; não inventar filiações |
+
+**Gates de publicação C61:** todos os testes unitários, build, oito cenários Chromium de resolução, recuperação/offline, verificação de manifesto, alteração restrita a `reforged/` e este roadmap na distribuição; base de produção fixada, rollback pelo SHA anterior e confirmação de `VERSION.txt` público. Não limpar armazenamento do navegador. [Roteiro de playtest](https://github.com/pedromaintenance/peren-o-bruxo/blob/feature/reforged-release-c61-20261207/phaser-lab/PLAYTEST-C61.md).
+
 ## Continuidade de game design — Crafting e menus Phaser [03/11/2026]
 
 **Roadmap específico (documento diretor da UX e das mecânicas de crafting):** [`docs/roadmap-crafting-mecanicas-menus.md`](docs/roadmap-crafting-mecanicas-menus.md).
