@@ -537,7 +537,7 @@ function initTown(){
   if(event.code==='Escape'){event.preventDefault();event.stopImmediatePropagation();leave(true);}
  },true);
  app.events.on('step',()=>{
-  entry.hidden=bridge.state.city!=='portomonte';
+  const unavailable=bridge.state.city!=='portomonte';if(entry.hidden!==unavailable)entry.hidden=unavailable;
   if(townWalking&&(!bridge.state.survival.alive||!$('worldEventOverlay').hidden))leave(true);
  });
  return {leave};
