@@ -4,6 +4,12 @@
 >
 > O plano detalhado original do Phaser permanece em [`docs/01-roadmap.md` na branch de desenvolvimento](https://github.com/pedromaintenance/peren-o-bruxo/blob/feature/phaser-m1h-f-free-assets/docs/01-roadmap.md). Este arquivo é o **índice executivo** mantido na `main`.
 
+## C63 — Refinamento visual: serviços e crônicas de Portomonte (08/12/2026 BRT)
+
+C62: distribuição Alpha 1 confirmada no Pages; jogador confirmou carregamento da nova interface. C63: feedback direto do jogador sobre aspecto visual da tela de serviços. Implementação real em CSS, não mockup. Arte existente de Portomonte no cabeçalho, identidade bronze/verde-mar, serviços em cartões com iconografia decorativa no desktop, botões, tipografia, contraste, paginação e marca C63. Sem alterações de economia, contratos ou save. Validação: quatro viewports de serviços, todos os botões paginados, nenhum scroll de documento, save idêntico na consulta; regressão completa de cidade, menus, combate, offline/recuperação, manifesto. Distribuição isolada condicionada aos gates; status público por VERSION.txt.
+
+**C64:** playtest visual, responsividade e refinamento dos demais menus, priorizando feedback real e preservação de todas as ações. **C65:** onboarding e progressão. **C66:** política e narrativa.
+
 ## Reforged — C62: entrega desbloqueada (07/12/2026 BRT)
 
 **Fato verificado:** C60 integralmente aprovado (659/659 testes, oito verificações de resolução, offline e recuperação; Actions #47964064941). O pacote `reforged-alpha1-c60-candidata` (artefato #16124073474, SHA de origem `37e6d8319edc95de5ace5711df2f8c9cf6b8a967`) foi obtido e os 125 arquivos foram conferidos contra seu manifesto SHA-256. Na abertura do C62, produção permanecia C50 e o workflow C61 aguardava runner. Logo o problema observado é de entrega, não ausência das funcionalidades.
