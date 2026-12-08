@@ -14,6 +14,9 @@ import {createReforgedMenuNavigation} from './reforged-menu-navigation.js';
 import '../reforged-zero-scroll.css';
 import './reforged-menu-skin.css';
 import './reforged-combat.css';
+import './portomonte.css';
+import {PortomonteScene} from './portomonte-scene.js';
+import {TOWN_SPAWN} from './portomonte-map.js';
 import {initCombatReforged} from './reforged-combat-hud.js';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
@@ -54,7 +57,7 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
 const catalogs=buildCatalogs(data);
 const regionalPilot=new URLSearchParams(location.search).get('difficulty')==='calibrated'?'calibrated':false;
 const activeSaveKey=progressStorageKey(regionalPilot,REFORGED);
-if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C51';}
+if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C55';}
 let bridge;
 try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot,reforged:REFORGED})}
 catch(error){
@@ -131,7 +134,7 @@ $('showGuide').hidden=false;
 const app=new Phaser.Game({type:Phaser.AUTO,parent:'phaser',backgroundColor:'#101b1b',
   scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH,width:390,height:844},
   render:{pixelArt:true,antialias:false},input:{gamepad:true},physics:{default:'arcade',arcade:{debug:false}},
-  scene:[ExplorationScene,BattleScene]});
+  scene:REFORGED?[ExplorationScene,BattleScene,PortomonteScene]:[ExplorationScene,BattleScene]});
 window.__perenLab=app;
 
 /** Bug reports are opt-in, local-only and only exposed in the isolated M1h-F build. */
@@ -471,6 +474,7 @@ $('hub').hidden=false;$('controls').hidden=true;
 // Browsers generally reveal a new controller only after the user presses a button.
 const xbox=new XboxPadTracker();
 let lastPadLabel='', hubChoice=0, forestVisited=false,urbanChoice=0;
+let townWalking=false,townPosition={...TOWN_SPAWN};
 let reforgedMenus=null,reforgedCombat=null;
 const hubButtons=[$('goForest'),$('travelRegion'),dungeonButton,$('showCraft'),$('showShop'),$('openBagHub'),$('showJournal'),$('showGuide'),$('endDayBtn'),$('showUrbanServices'),$('eatBtn'),$('showInventory'),$('resetForest'),$('difficultyPlaytest')].filter(button=>button&&!button.hidden);
 function selectHubChoice(index){
@@ -489,12 +493,67 @@ $('fieldInventoryBtn').addEventListener('click',()=>{
 const originalHub=hub;
 // Wrap the existing hub transition so pause, controller selection and bag agree.
 hub=function(show){originalHub(show);if(show){toggleBag(false);selectHubChoice(0);}else forestVisited=true;};
+function initTown(){
+ const cityTitle=document.querySelector('.m1g-city-title');
+ const entry=document.createElement('button');entry.id='openPortomonte';entry.className='ui-button';entry.type='button';entry.textContent='Explorar cidade';
+ cityTitle.append(entry);
+ const overlay=document.createElement('section');overlay.id='portomonteHUD';overlay.hidden=true;
+ overlay.setAttribute('aria-label','Exploração de Portomonte');
+ overlay.innerHTML='<header class="ui-panel"><strong>PORTOMONTE</strong><small>Costa Sul · Refúgio dos viajantes</small><button id="townMenu" class="ui-button" type="button">Menu</button></header><div class="town-help ui-panel"><span id="townHint" role="status" aria-live="polite">Caminhe até uma entrada iluminada.</span><button id="townInteract" class="ui-button ui-button--primary" type="button" disabled>Interagir</button><small>WASD / setas · E interagir · Toque para caminhar · Xbox A</small></div>';
+ document.body.append(overlay);
+ function leave(toHub){
+  townWalking=false;overlay.hidden=true;app.scene.stop('PortomonteScene');
+  hub(toHub);
+ }
+ function activate(site){
+  if(!townWalking||!bridge.state.survival.alive||!$('worldEventOverlay').hidden)return;
+  if(site.action==='expedition'){leave(false);return;}
+  leave(true);
+  if(site.action==='craft')$('showCraft').click();
+  else if(site.action==='services')$('showUrbanServices').click();
+  else if(site.action==='shop'){
+   $('showShop').click();
+   const merchant=[...$('tradeMerchants').querySelectorAll('[data-merchant-id]')].find(b=>b.dataset.merchantId===site.merchant);
+   merchant?.click();
+  }
+ }
+ function open(){
+  if(townWalking||bridge.state.city!=='portomonte'||!bridge.state.survival.alive||!$('worldEventOverlay').hidden||!app.registry.get('ready'))return;
+  townWalking=true;$('hub').hidden=true;$('controls').hidden=true;overlay.hidden=false;
+  app.scene.pause('ExplorationScene');
+  $('townHint').textContent='Caminhe até uma entrada iluminada.';$('townInteract').disabled=true;
+  app.scene.start('PortomonteScene',{position:townPosition,onSite:activate,onPosition:p=>{townPosition=p;},onHint:site=>{
+   $('townHint').textContent=site?site.name:'Caminhe até uma entrada iluminada.';
+   $('townInteract').disabled=!site;$('townInteract').textContent=site?'Interagir · '+site.name:'Interagir';
+  }});
+  app.scene.bringToTop('PortomonteScene');
+ }
+ entry.addEventListener('click',open);
+ $('townMenu').addEventListener('click',()=>leave(true));
+ $('townInteract').addEventListener('click',()=>app.scene.getScene('PortomonteScene')?.interact());
+ window.addEventListener('keydown',event=>{
+  if(!townWalking||!$('deathOverlay').hidden||!$('worldEventOverlay').hidden)return;
+  if(event.code==='KeyE'||event.code==='Space'){event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)$('townInteract').click();}
+  if(event.code==='Escape'){event.preventDefault();event.stopImmediatePropagation();leave(true);}
+ },true);
+ app.events.on('step',()=>{
+  entry.hidden=bridge.state.city!=='portomonte';
+  if(townWalking&&(!bridge.state.survival.alive||!$('worldEventOverlay').hidden))leave(true);
+ });
+ return {leave};
+}
+let townController=null;
 function pollXbox(){
   const state=xbox.poll(()=>navigator.getGamepads?.()||[]);
   const label=state.connected?`🎮 Xbox / gamepad conectado: ${state.id}`:'🎮 Xbox: conecte o controle e pressione um botão';
   if(label!==lastPadLabel){lastPadLabel=label;$('gamepad-status').textContent=label;$('gamepad-hud').textContent=state.connected?'🎮 Xbox conectado':'';}
   const scene=joyScene();
   if(scene)scene.gamepadInput={move:state.move,sprint:state.sprint,sneak:state.sneak};
+  if(townWalking){
+   const town=app.scene.getScene('PortomonteScene');if(town)town.padMove=state.connected?state.move:{x:0,y:0};
+   if(state.connected&&$('deathOverlay').hidden&&$('worldEventOverlay').hidden){const k=state.justPressed;if(k.b||k.menu)townController?.leave(true);else if(k.a||k.x)town?.interact();}
+   return;
+  }
   if(!state.connected)return;
   const key=state.justPressed;
   if(!$('deathOverlay').hidden)return;
@@ -941,7 +1000,7 @@ $('deathImport').addEventListener('change',async event=>{
 });
 window.__perenProgress={get save(){return bridge.read()},get difficulty(){return regionalPilot||'original'},get key(){return bridge.key},get classicKey(){return CLASSIC_KEY}};
 renderHub();
-if(REFORGED){initReforgedZeroScroll();reforgedCombat=initCombatReforged();reforgedMenus=createReforgedMenuNavigation();}
+if(REFORGED){initReforgedZeroScroll();reforgedCombat=initCombatReforged();reforgedMenus=createReforgedMenuNavigation();townController=initTown();}
 
 }
 bootstrap().catch(error=>{console.error('Falha na inicialização Phaser M1d',error);const hub=document.getElementById('hubStatus');if(hub)hub.textContent='Falha ao iniciar: '+error.message+' — recarregue a página ou restaure seu backup.';});
