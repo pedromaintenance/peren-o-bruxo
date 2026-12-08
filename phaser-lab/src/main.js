@@ -19,6 +19,7 @@ import {PortomonteScene} from './portomonte-scene.js';
 import {TOWN_SPAWN} from './portomonte-map.js';
 import {townResidents} from './portomonte-residents.js';
 import {roomFor} from './portomonte-interiors.js';
+import {townLife,townOpening} from './portomonte-life.js';
 import {initCombatReforged} from './reforged-combat-hud.js';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
@@ -59,7 +60,7 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
 const catalogs=buildCatalogs(data);
 const regionalPilot=new URLSearchParams(location.search).get('difficulty')==='calibrated'?'calibrated':false;
 const activeSaveKey=progressStorageKey(regionalPilot,REFORGED);
-if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C57';}
+if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · C58';}
 let bridge;
 try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot,reforged:REFORGED})}
 catch(error){
@@ -501,13 +502,15 @@ function initTown(){
  cityTitle.append(entry);
  const overlay=document.createElement('section');overlay.id='portomonteHUD';overlay.hidden=true;
  overlay.setAttribute('aria-label','Exploração de Portomonte');
- overlay.innerHTML='<header class="ui-panel"><strong id="townLocation">PORTOMONTE</strong><small id="townLocationDetail">Costa Sul · Refúgio dos viajantes</small><button id="townMenu" class="ui-button" type="button">Menu</button></header><div class="town-help ui-panel"><span id="townHint" role="status" aria-live="polite">Caminhe até uma entrada iluminada.</span><button id="townInteract" class="ui-button ui-button--primary" type="button" disabled>Interagir</button><button id="townEnter" class="ui-button" type="button" hidden>Entrar</button><small>WASD / setas · E/A interagir · R/Y entrar · Toque para caminhar</small></div>';
+ overlay.innerHTML='<header class="ui-panel"><strong id="townLocation">PORTOMONTE</strong><small id="townLocationDetail">Costa Sul · Refúgio dos viajantes</small><button id="townMenu" class="ui-button" type="button">Menu</button><output id="townClock"></output><button id="townWait" class="ui-button" type="button" title="O tempo passa: fome, descanso e efeitos ativos são atualizados.">Aguardar 30 min</button></header><div class="town-help ui-panel"><span id="townHint" role="status" aria-live="polite">Caminhe até uma entrada iluminada.</span><button id="townInteract" class="ui-button ui-button--primary" type="button" disabled>Interagir</button><button id="townEnter" class="ui-button" type="button" hidden>Entrar</button><small>WASD / setas · E/A interagir · R/Y entrar · T/RB aguardar · Toque para caminhar</small></div>';
  document.body.append(overlay);
  const dialog=document.createElement('section');dialog.id='townDialogue';dialog.hidden=true;
  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','townDialogueName');
  dialog.innerHTML='<article class="ui-panel"><header><span class="ui-kicker">Portomonte · Conversa</span><h2 id="townDialogueName"></h2></header><p id="townDialogueText" aria-live="polite"></p><div id="townDialogueTopics"></div><div class="town-dialogue-actions"><button id="townTrade" class="ui-button ui-button--primary" type="button">Negociar</button><button id="townGoodbye" class="ui-button" type="button">Despedir-se</button></div></article>';
  document.body.append(dialog);
- let speaker=null,room=null,roomPosition=null,nearDoor=null;
+ let speaker=null,room=null,roomPosition=null,nearDoor=null,waiting=false;
+ const opening=site=>townOpening(site?.id,bridge.clock);
+ const closedText=site=>site.name+' · Fechado · abre às '+opening(site).nextOpen;
  function closeDialogue(restoreFocus=true){
   dialog.hidden=true;speaker=null;overlay.inert=false;
   const town=app.scene.getScene('PortomonteScene');if(town){town.talking=false;town.padMove={x:0,y:0};town.pressed?.clear();}
@@ -550,6 +553,7 @@ function initTown(){
   if(site.action==='exit-room'){room=null;roomPosition=null;startTown();return;}
   if(site.action==='room-service'){
    const service=room?.site;if(!service)return;
+   if(!opening(service).open){$('townHint').textContent=closedText(service);return;}
    if(service.action==='shop'){const npc=townResidents(catalogs.cidadesById[bridge.state.city]).find(n=>n.id===service.merchant);if(npc){talk(npc);return;}}
    leave(true);
    if(service.action==='craft')$('showCraft').click();
@@ -560,6 +564,7 @@ function initTown(){
  }
  function enterRoom(site){
   if(!townWalking||room||!site||site.action==='expedition'||!dialog.hidden||!bridge.state.survival.alive||!$('worldEventOverlay').hidden)return;
+  if(!opening(site).open){$('townHint').textContent=closedText(site);return;}
   const plan=roomFor(site.id);if(!plan)return;
   room=plan;roomPosition={...plan.spawn};startTown();
  }
@@ -568,14 +573,18 @@ function initTown(){
   $('townLocation').textContent=room?room.name.toUpperCase():'PORTOMONTE';
   $('townLocationDetail').textContent=room?'Interior · Portomonte':'Costa Sul · Refúgio dos viajantes';
   $('townHint').textContent='Caminhe até uma entrada iluminada.';$('townInteract').disabled=true;
-  const activeRoom=room;
-  const options={room:activeRoom,position:activeRoom?roomPosition:townPosition,residents:townResidents(catalogs.cidadesById[bridge.state.city]),onSite:activate,onPosition:p=>{if(room!==activeRoom)return;if(activeRoom)roomPosition=p;else townPosition=p;},onDoor:door=>{
-   nearDoor=door;$('townEnter').hidden=!door||door.action==='expedition';$('townEnter').textContent=door?'Entrar · '+door.name:'Entrar';
+  const activeRoom=room,residents=townResidents(catalogs.cidadesById[bridge.state.city]),life=townLife(bridge.clock,residents,activeRoom);
+  $('townClock').textContent=life.time+' · '+life.phase;$('townClock').dataset.phase=life.phase;
+  $('townWait').disabled=bridge.clock.dimension!=='carcaca';
+  const options={room:activeRoom,position:activeRoom?roomPosition:townPosition,residents,life,onSite:activate,onPosition:p=>{if(room!==activeRoom)return;if(activeRoom)roomPosition=p;else townPosition=p;},onDoor:door=>{
+   nearDoor=door;$('townEnter').hidden=!door||door.action==='expedition';$('townEnter').disabled=!!door&&!opening(door).open;$('townEnter').textContent=door?(opening(door).open?'Entrar · '+door.name:closedText(door)):'Entrar';
   },onHint:site=>{
    $('townHint').textContent=site?site.name:'Caminhe até uma entrada iluminada.';
-   $('townInteract').disabled=!site;
+   const service=site?.action==='room-service'?activeRoom?.site:site;
+   const closed=!!service&&['room-service','shop','craft','services'].includes(site?.action)&&!opening(service).open;
+   $('townInteract').disabled=!site||closed;if(closed)$('townHint').textContent=closedText(service);
    const label=site?.action==='talk'?'Conversar · ':site?.action==='exit-room'?'':site?.action==='room-service'?'Atendimento · ':site?.action==='expedition'?'Interagir · ':'Entrar · ';
-   $('townInteract').textContent=site?label+site.name:'Interagir';
+   $('townInteract').textContent=closed?'Atendimento fechado':site?label+site.name:'Interagir';
   }};
   if(app.scene.isActive('PortomonteScene'))app.scene.getScene('PortomonteScene').scene.restart(options);
   else app.scene.start('PortomonteScene',options);
@@ -586,7 +595,19 @@ function initTown(){
   townWalking=true;$('hub').hidden=true;$('controls').hidden=true;overlay.hidden=false;
   app.scene.pause('ExplorationScene');startTown();
  }
+ function waitTown(){
+  if(waiting||!townWalking||!dialog.hidden||!bridge.state.survival.alive||!$('worldEventOverlay').hidden||bridge.clock.dimension!=='carcaca')return;
+  waiting=true;$('townWait').disabled=true;
+  try{
+   const tx=bridge.execute({type:'passTime',minutes:30});
+   if(tx.applied){app.registry.set('combatProfile',bridge.combatProfile());app.events.emit('peren-world-clock',{clock:tx.next.worlds.clock,alive:tx.next.character.survival.alive});}
+   updateHud();
+   if(townWalking&&bridge.state.survival.alive&&$('worldEventOverlay').hidden)startTown();
+  }catch(err){$('townHint').textContent='Não foi possível aguardar: '+err.message;}
+  finally{waiting=false;$('townWait').disabled=bridge.clock.dimension!=='carcaca';}
+ }
  entry.addEventListener('click',open);
+ $('townWait').addEventListener('click',waitTown);
  $('townMenu').addEventListener('click',()=>leave(true));
  $('townEnter').addEventListener('click',()=>enterRoom(nearDoor));
  $('townInteract').addEventListener('click',()=>app.scene.getScene('PortomonteScene')?.interact());
@@ -601,6 +622,7 @@ function initTown(){
   if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)){
    event.preventDefault();event.stopImmediatePropagation();app.scene.getScene('PortomonteScene')?.pressed?.add(event.code);return;
   }
+  if(event.code==='KeyT'){event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)waitTown();return;}
   if(event.code==='KeyR'){event.preventDefault();event.stopImmediatePropagation();if(!event.repeat&&!$('townEnter').hidden)$('townEnter').click();return;}
   if(event.code==='KeyE'||event.code==='Space'){event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)$('townInteract').click();}
   if(event.code==='Escape'){event.preventDefault();event.stopImmediatePropagation();leave(true);}
@@ -612,7 +634,7 @@ function initTown(){
   if(!townWalking&&(unavailable||$('hub').hidden)&&room){room=null;roomPosition=null;entry.textContent='Explorar cidade';}
   if(townWalking&&(!bridge.state.survival.alive||!$('worldEventOverlay').hidden))leave(true);
  });
- return {leave,dialogueInput,enter:()=>{if(!$('townEnter').hidden)$('townEnter').click();}};
+ return {leave,dialogueInput,wait:waitTown,enter:()=>{if(!$('townEnter').hidden)$('townEnter').click();}};
 }
 let townController=null;
 function pollXbox(){
@@ -623,7 +645,7 @@ function pollXbox(){
   if(scene)scene.gamepadInput={move:state.move,sprint:state.sprint,sneak:state.sneak};
   if(townWalking){
    const town=app.scene.getScene('PortomonteScene');if(town)town.padMove=state.connected?state.move:{x:0,y:0};
-   if(state.connected&&$('deathOverlay').hidden&&$('worldEventOverlay').hidden){const k=state.justPressed;if(townController?.dialogueInput(k))return;if(k.b||k.menu)townController?.leave(true);else if(k.y)townController?.enter();else if(k.a||k.x)town?.interact();}
+   if(state.connected&&$('deathOverlay').hidden&&$('worldEventOverlay').hidden){const k=state.justPressed;if(townController?.dialogueInput(k))return;if(k.b||k.menu)townController?.leave(true);else if(k.rb)townController?.wait();else if(k.y)townController?.enter();else if(k.a||k.x)town?.interact();}
    return;
   }
   if(!state.connected)return;

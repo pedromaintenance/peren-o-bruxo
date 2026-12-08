@@ -6,7 +6,7 @@ const cx=x=>(x+.5)*T;
 const roofs={alquimia:0x4e6650,taverna:0x8a4d37,oculto:0x554866,oficina:0x756047,templo:0xb4a06d,portao:0x6c7465};
 export class PortomonteScene extends Phaser.Scene{
  constructor(){super({key:'PortomonteScene'});}
- init(data){this.room=data?.room||null;this.entry=data?.position||this.room?.spawn||TOWN_SPAWN;this.onSite=data?.onSite;this.onPosition=data?.onPosition;this.onHint=data?.onHint;this.padMove={x:0,y:0};this.path=[];this.lastHint='';this.onDoor=data?.onDoor;this.lastDoor='';this.residents=data?.residents||[];this.talking=false;this.pressed=new Set();}
+ init(data){this.room=data?.room||null;this.life=data?.life||null;this.entry=data?.position||this.room?.spawn||TOWN_SPAWN;this.onSite=data?.onSite;this.onPosition=data?.onPosition;this.onHint=data?.onHint;this.padMove={x:0,y:0};this.path=[];this.lastHint='';this.onDoor=data?.onDoor;this.lastDoor='';this.residents=data?.residents||[];this.talking=false;this.pressed=new Set();}
  create(){
   const g=this.add.graphics();
   if(this.room)this.drawRoom(g);
@@ -37,7 +37,7 @@ export class PortomonteScene extends Phaser.Scene{
    label.setDepth(1);
   }
   }
-  this.npcSprites=(this.room?[]:this.residents).map(npc=>{
+  this.npcSprites=(this.life?.residents||(this.room?[]:this.residents)).map(npc=>{
    const key='town-npc:'+npc.id;
    if(!this.textures.exists(key)){
     const texture=this.textures.createCanvas(key,32,48),ctx=texture.getContext();
@@ -70,10 +70,25 @@ export class PortomonteScene extends Phaser.Scene{
    const dest={x:Math.floor(world.x/T),y:Math.floor(world.y/T)};
    if(this.room){const prop=this.room.props.find(s=>dest.x>=s.x&&dest.x<s.x+s.w&&dest.y>=s.y&&dest.y<s.y+s.h);this.path=roomPath(this.room,this.tile(),prop?this.room.station:dest).slice(1);return;}
    const site=TOWN_SITES.find(s=>dest.x>=s.x&&dest.x<s.x+s.w&&dest.y>=s.y&&dest.y<s.y+s.h);
-   const npc=this.residents.find(n=>n.position.x===dest.x&&n.position.y===dest.y);
+   const npc=(this.life?.residents||this.residents).find(n=>n.position.x===dest.x&&n.position.y===dest.y);
    const goal=npc?.position||site?.door||dest;
    this.path=townPath(this.tile(),goal).slice(1);
   });
+  // The same phase/alpha used by the expedition, with warm door lighting at night.
+  const w=(this.room?.width||W)*T,h=(this.room?.height||H)*T;
+  if(this.life?.alpha){
+   this.add.rectangle(w/2,h/2,w,h,0x09152b,this.life.alpha*(this.room ? .55 : 1)).setDepth(3000);
+   if(this.life.night&&!this.room){
+    const lamps=this.add.graphics().setDepth(3001);
+    for(const s of TOWN_SITES){
+     if(!this.life.sites[s.id]?.open)continue;
+     const x=cx(s.door.x),y=cx(s.door.y);
+     lamps.fillStyle(0xe8b56a,.09);lamps.fillCircle(x,y,24);
+     lamps.fillStyle(0xe8b56a,.18);lamps.fillCircle(x,y,12);
+     lamps.fillStyle(0xffd899,.8);lamps.fillRect(x-2,y-2,4,4);
+    }
+   }
+  }
   this.publish();
  }
  drawRoom(g){
@@ -97,7 +112,7 @@ export class PortomonteScene extends Phaser.Scene{
  }
  tile(){return {x:Math.floor(this.player.x/T),y:Math.floor(this.player.y/T)};}
  canMove(x,y){return [[-7,-7],[7,-7],[-7,7],[7,7]].every(([a,b])=>this.room?roomWalkable(this.room,Math.floor((x+a)/T),Math.floor((y+b)/T)):townWalkable(Math.floor((x+a)/T),Math.floor((y+b)/T)));}
- target(){if(this.room)return roomTarget(this.room,this.player.x,this.player.y);return townTarget(this.residents,this.player.x,this.player.y,townSiteNear(this.player.x,this.player.y));}
+ target(){if(this.room)return roomTarget(this.room,this.player.x,this.player.y);return townTarget(this.life?.residents||this.residents,this.player.x,this.player.y,townSiteNear(this.player.x,this.player.y));}
  publish(){const site=this.target();const id=site?.id||'';if(id!==this.lastHint){this.lastHint=id;this.onHint?.(site);}const door=this.room?null:townSiteNear(this.player.x,this.player.y);const d=door?.id||'';if(d!==this.lastDoor){this.lastDoor=d;this.onDoor?.(door);}this.onPosition?.(this.tile());}
  interact(){if(!this.scene.isActive()||this.talking)return;const site=this.target();if(site){this.path=[];this.onSite?.(site);}}
  update(_time,delta){

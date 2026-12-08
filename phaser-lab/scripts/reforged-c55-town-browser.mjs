@@ -83,8 +83,42 @@ try{
    await page.locator('#hub').waitFor({state:'visible'});
    assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),initial);
    assert.equal(await page.evaluate(()=>localStorage.getItem('peren_phaser_save_m1hf_worlds_prealpha_v2')),'C43 sentinel');
+   // Explicit waiting is the only new clock transaction: prior exploration remained save-neutral.
+   await open();
+   const beforeWait=await page.evaluate(()=>window.__perenProgress.save);
+   await page.locator('#townWait').click();
+   await page.waitForFunction(()=>document.getElementById('townClock').textContent==='08:30 · Dia'&&window.__perenLab.scene.getScene('PortomonteScene').life?.time==='08:30');
+   const afterWait=await page.evaluate(()=>window.__perenProgress.save);
+   assert.equal(afterWait.worlds.clock.minute,beforeWait.worlds.clock.minute+30);
+   assert.deepEqual(afterWait.character.bag,beforeWait.character.bag);
+   assert.equal(afterWait.character.gold,beforeWait.character.gold);
+   await screenshot('portomonte-relogio');
+   await page.locator('#townMenu').click();
+   // A fresh valid night fixture checks actual scene lighting and closed doors.
+   if(width===1366){
+    const night=structuredClone(save);night.worlds.clock.minute=20*60;
+    const nightSave=validatePhaserBackup(JSON.stringify(night),c);
+    // The original init script would restore the day fixture on reload; use a new context instead.
+    const nc=await browser.newContext({viewport:{width,height}});
+    try{
+     await nc.addInitScript(s=>localStorage.setItem('peren_phaser_save_reforged_v1',JSON.stringify(s)),nightSave);
+     const np=await nc.newPage();np.on('pageerror',e=>errors.push(e.message));
+     await np.goto('http://127.0.0.1:4173/reforged/',{waitUntil:'domcontentloaded'});
+     await np.waitForFunction(()=>window.__perenLab?.registry.get('ready')&&!!window.__perenProgress?.save);
+     await np.locator('#openPortomonte').click();
+     await np.waitForFunction(()=>window.__perenLab.scene.getScene('PortomonteScene').life?.night===true);
+     assert.equal(await np.locator('#townClock').textContent(),'20:00 · Noite');
+     assert.deepEqual(await np.evaluate(()=>window.__perenLab.scene.getScene('PortomonteScene').life.residents.map(n=>n.siteId)),['jonathan']);
+     await np.keyboard.down('d');
+     try{await np.waitForFunction(()=>document.getElementById('townHint').textContent.includes('Fechado')&&document.getElementById('townHint').textContent.includes('Oficinas'),{},{timeout:90000});}
+     finally{await np.keyboard.up('d');}
+     assert.ok(await np.locator('#townEnter').isDisabled());
+     assert.ok(await np.locator('#townInteract').isDisabled());
+     await np.screenshot({path:'qa/reforged/1366x768-portomonte-noite.png'});
+    }finally{await nc.close();}
+   }
    assert.deepEqual(errors,[]);
-   console.log('C57 town PASS '+width+'x'+height+' — NPC dialogue, canonical market, physical interior, service, return, save unchanged');
+   console.log('C58 town PASS '+width+'x'+height+' — NPC dialogue, canonical market, physical interior, service, return, save unchanged');
   }catch(error){
    const page=context.pages()[0];
    if(page){console.error('Town QA failure:',width,height,await page.evaluate(()=>{const s=window.__perenLab?.scene.getScene('PortomonteScene');return {active:s?.scene.isActive(),tile:s?.player?s.tile():null,pressed:[...(s?.pressed||[])],hint:document.getElementById('townHint')?.textContent,talking:s?.talking};}).catch(()=>null));await page.screenshot({path:'qa/reforged/'+width+'x'+height+'-town-failure.png'}).catch(()=>{});}
