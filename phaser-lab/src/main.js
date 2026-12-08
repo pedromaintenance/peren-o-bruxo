@@ -609,6 +609,7 @@ function initTown(){
  window.addEventListener('blur',()=>{if(townWalking)app.scene.getScene('PortomonteScene')?.pressed?.clear();});
  app.events.on('step',()=>{
   const unavailable=bridge.state.city!=='portomonte';if(entry.hidden!==unavailable)entry.hidden=unavailable;
+  if(!townWalking&&(unavailable||$('hub').hidden)&&room){room=null;roomPosition=null;entry.textContent='Explorar cidade';}
   if(townWalking&&(!bridge.state.survival.alive||!$('worldEventOverlay').hidden))leave(true);
  });
  return {leave,dialogueInput,enter:()=>{if(!$('townEnter').hidden)$('townEnter').click();}};
