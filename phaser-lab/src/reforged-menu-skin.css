@@ -1,0 +1,109 @@
+/* C53 — Carcaça field-grimoire skin. Scoped to Reforged, no engine or layout scaling. */
+html[data-zero-scroll="1"]{
+ --ui-night:#101311;--ui-deep:#191d19;--ui-panel:#242920;
+ --ui-panel-bright:#34382b;--ui-line:#73664b;--ui-gold:#bd9b60;
+ --ui-gold-bright:#f0d4a0;--ui-ivory:#eee3cd;--ui-muted:#c4bda9;
+ --ui-green:#94bc79;--ui-blue:#83b9d1;--ui-red:#dd8b7b;--ui-focus:#ffe0a2;
+ --rf-ink:#101310;--rf-brass:#9c8051;--rf-edge:#5e573e;
+ --rf-paper:#e9ddc5;--rf-panel:linear-gradient(140deg,#272a21,#191d19 72%);
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI){
+ background:
+ radial-gradient(ellipse at 50% 0%,#40382680,transparent 64%),
+ repeating-linear-gradient(115deg,#ffffff02 0 1px,transparent 1px 5px),
+ #101310;
+ color:var(--rf-paper);
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) .ui-panel:not(.m1g-scenery){
+ background:var(--rf-panel);border-color:var(--rf-edge);
+ box-shadow:inset 0 0 0 1px #0006,0 3px 10px #0005;
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) .ui-panel::before,
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) .ui-panel::after{
+ border-color:var(--rf-brass);width:7px;height:7px;
+}
+html[data-zero-scroll="1"] :is(.m1g-masthead,.inv-masthead,.craft-masthead,.trade-masthead,.guide-head,#journalUI header).ui-panel{
+ background:linear-gradient(105deg,#373325,#20241b 52%,#161b17);
+ border-bottom-color:#c2a16d;
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) :is(h1,h2,h3){
+ color:var(--ui-gold-bright);text-shadow:0 1px 2px #0009;
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) :is(.ui-button,.zs-tabs button,.zs-pager button,.inv-tab,.guide-tab,.journal-tab,.craft-station,.alchemy-family,.alchemy-effect,.trade-merchant){
+ background:linear-gradient(145deg,#33382d,#20251f);
+ color:var(--rf-paper);border-color:#70664d;border-radius:3px;
+ box-shadow:inset 0 1px #c6b48320,0 2px 3px #0006;
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) :is(.ui-button,.zs-tabs button,.zs-pager button,.inv-tab,.guide-tab,.journal-tab,.craft-station,.alchemy-family,.alchemy-effect,.trade-merchant):hover:not(:disabled){
+ border-color:#d1ac72;background:linear-gradient(145deg,#474333,#2a3025);
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) :is(.zs-tabs button[aria-pressed=true],.inv-tab[aria-pressed=true],.guide-tab[aria-selected=true],.journal-tab[aria-pressed=true],.is-active,.trade-merchant.is-selected):not(:disabled){
+ background:linear-gradient(145deg,#605035,#3e3927);border-color:#c6a26b;color:#fff0cf;
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) .ui-button--primary:not(:disabled){
+ background:linear-gradient(145deg,#ddbd82,#a2814e);color:#211b11;border-color:#f0d39b;text-shadow:none;
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) :is(input,select,textarea){
+ color:var(--rf-paper);background-color:#151a16;border-color:#786c50;
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) :is(button,select,input,summary,a):focus-visible{
+ outline:2px solid #ffe0a2!important;outline-offset:-2px;
+}
+html[data-zero-scroll="1"] :is(#hub,#inventoryUI,#craftUI,#tradeUI,#journalUI,#guideUI) .zs-tabs{
+ padding:0 1px;border-bottom:1px solid #8d744b66;
+}
+html[data-zero-scroll="1"] .zs-tabs button{letter-spacing:.025em}
+html[data-zero-scroll="1"] .zs-pager span{color:var(--ui-gold-bright)}
+html[data-zero-scroll="1"] #hub .m1g-scenery{
+ border-color:#94774a;box-shadow:inset 0 0 38px #0006;
+ background-image:linear-gradient(0deg,#0e130ff5 0%,#171d1820 65%,#181a1233),url("../art/regions/portomonte/visao-carcaca.webp");
+}
+html[data-zero-scroll="1"] #hub .m1g-scene-caption{background:linear-gradient(0deg,#121610ed,#1e231a91);border-color:#b69a635e}
+html[data-zero-scroll="1"] #hub #hubNav.m1g-hubnav{background:var(--rf-panel)}
+html[data-zero-scroll="1"] #hub #hubNav .ui-button{border-left:3px solid #8c7952}
+html[data-zero-scroll="1"] #hub #hubNav #goForest{border-left-color:#94bc79}
+html[data-zero-scroll="1"] #hub #hubNav #showCraft{border-left-color:#83b9d1}
+html[data-zero-scroll="1"] #hub #hubNav #showShop{border-left-color:#e0b66e}
+html[data-zero-scroll="1"] #hub #hubNav #openBagHub{border-left-color:#b8a5d3}
+html[data-zero-scroll="1"] #hub #hubNav :is(#endDayBtn,#eatBtn){border-left-color:#b69376}
+html[data-zero-scroll="1"] #hub .zs-travel-panel{
+ background:linear-gradient(0deg,#101611f5,#172019aa),url("../art/regions/portomonte/visao-carcaca.webp") center/cover;
+ justify-content:center;
+}
+html[data-zero-scroll="1"] #hub .zs-travel-panel .region-travel{width:min(100%,640px);align-self:center;background:#181e19ed;border:1px solid #a08453}
+html[data-zero-scroll="1"] #hub .zs-travel-panel #travelRegion{background:linear-gradient(145deg,#ddbd82,#a2814e);color:#211b11;border-color:#f0d39b}
+html[data-zero-scroll="1"] #inventoryUI :is(.inv-item,.inv-equipped),html[data-zero-scroll="1"] #tradeUI .trade-item,html[data-zero-scroll="1"] #craftUI .craft-recipe{
+ background:linear-gradient(145deg,#282e24,#1a201a);border-color:#655b43;
+}
+html[data-zero-scroll="1"] :is(#inventoryUI,#tradeUI,#craftUI) :is(.inv-item,.trade-item,.craft-recipe).is-selected{
+ background:linear-gradient(145deg,#4b422d,#292c21);border-color:#d3b278;box-shadow:inset 0 0 0 1px #d3b27850;
+}
+html[data-zero-scroll="1"] #inventoryUI .inv-item-icon{color:#e5c891}
+html[data-zero-scroll="1"] #guideUI .guide-note{border-color:#9b845552}
+html[data-zero-scroll="1"] #journalUI .journal-entry{border-color:#9b845552}
+html[data-zero-scroll="1"] :is(.inv-footer,.craft-footer,.trade-footer,.guide-foot,.m1g-footer){color:#c4bda9}
+@media (prefers-reduced-motion:reduce){html[data-zero-scroll="1"] .ui-button{transition:none!important}}
+
+/* Low landscape: prioritize the interactive bench, with explanatory text alongside it. */
+@media(max-height:520px) and (min-width:600px){
+ html[data-zero-scroll="1"] #craftUI #alchemyWorkbench:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows: auto auto auto minmax(0,1fr);
+  grid-template-areas:"heading modes" "ingredients actions" "owned description" "notes feedback";
+  gap:4px 10px;align-content:start;align-items:start;padding:4px;
+ }
+ html[data-zero-scroll="1"] #craftUI #alchemyWorkbench>.ui-kicker{display:none}
+ html[data-zero-scroll="1"] #craftUI #alchemyTarget{grid-area:heading;align-self:center;font-size:20px;line-height:1.1}
+ html[data-zero-scroll="1"] #craftUI .alchemy-modes{grid-area:modes}
+ html[data-zero-scroll="1"] #craftUI .alchemy-selection{grid-area:ingredients}
+ html[data-zero-scroll="1"] #craftUI .alchemy-actions{grid-area:actions;align-self:end}
+ html[data-zero-scroll="1"] #craftUI .alchemy-selection label{gap:2px}
+ html[data-zero-scroll="1"] #craftUI #alchemyOwned{grid-area:owned}
+ html[data-zero-scroll="1"] #craftUI #alchemyModeDescription{grid-area:description}
+ html[data-zero-scroll="1"] #craftUI .zs-alchemy-notes{grid-area:notes;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ html[data-zero-scroll="1"] #craftUI #alchemyFeedback{grid-area:feedback;min-height:0;align-self:start;padding:5px;line-height:1.3}
+ html[data-zero-scroll="1"] #craftUI .zs-alchemy-notes>p{margin:2px 0;line-height:1.25}
+}
+@media(min-height:521px),(max-width:599px){
+ html[data-zero-scroll="1"] #craftUI .zs-alchemy-notes{display:contents}
+}

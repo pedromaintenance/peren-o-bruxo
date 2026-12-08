@@ -23,6 +23,8 @@ try{
    });
    await page.goto('http://127.0.0.1:4173/reforged/',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>document.documentElement.dataset.zeroScroll==='1'&&!!window.__perenProgress?.save);
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.reforgedTheme),'field-grimoire');
+   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--rf-ink').trim()),'#101310');
    const compact=width<1050||height<550;
    const check=async (screen,required)=>{
     await page.waitForTimeout(120);
@@ -55,7 +57,8 @@ try{
    await page.locator('#showCraft').click();
    if(compact)await tab('#craftUI','Bancada');
    await page.locator('#alchemyFreeMode').click();
-   await check('alquimia',['#craftClose','#alchemyA','#alchemyB','#alchemyBrew']);
+   await check('alquimia',['#craftClose','#alchemyA','#alchemyB','#alchemyBrew','#alchemyStudy','#alchemyFreeMode']);
+   if(height<=520&&width>=600)assert.equal(await page.locator('#alchemyWorkbench').evaluate(e=>getComputedStyle(e).display),'grid');
    await page.locator('#craftClose').click();
    await tab('#hub','Cidade');
    await page.locator('#showShop').click();
@@ -100,7 +103,7 @@ try{
    assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),save);
    assert.equal(await page.evaluate(k=>localStorage.getItem(k),old),'C43 sentinel');
    assert.deepEqual(errors,[]);
-   console.log('C51 viewport PASS '+width+'x'+height+' — menus, paginação e save intacto');
+   console.log('C53 viewport PASS '+width+'x'+height+' — menus, paginação e save intacto');
   }finally{await context.close();}
  }
 }finally{await browser.close();}
