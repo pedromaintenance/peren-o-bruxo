@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {readFileSync,mkdirSync} from 'node:fs';
-import {buildCatalogs,newClassicState,stageFromClassic} from '../src/progress.js';
+import {buildCatalogs,newClassicState,stageFromClassic,validatePhaserBackup} from '../src/progress.js';
 const data=Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(k=>[k,JSON.parse(readFileSync(new URL('../../data/'+k+'.json',import.meta.url)))]));
 const c=buildCatalogs(data),state=newClassicState();
 for(const item of data.itens.filter(i=>i.id?.startsWith('ing-')).slice(0,65))state.bag[item.id]=4;
-const save=stageFromClassic(state,c),key='peren_phaser_save_reforged_v1',old='peren_phaser_save_m1hf_worlds_prealpha_v2';
+const save=validatePhaserBackup(JSON.stringify(stageFromClassic(state,c)),c),key='peren_phaser_save_reforged_v1',old='peren_phaser_save_m1hf_worlds_prealpha_v2';
 mkdirSync('qa/reforged',{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const sizes=[[1366,768],[390,844],[320,640],[844,390]];
