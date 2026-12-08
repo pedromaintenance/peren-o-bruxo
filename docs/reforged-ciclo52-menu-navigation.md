@@ -1,6 +1,7 @@
 # Peren Reforged — C52 | Navegação espacial dos menus
 Base: C51, PR 160. O objetivo é transformar a navegação em uma experiência de jogo sem rolagem, não adicionar novos sistemas de mundo.
 ## Implementado
+- Cidade agora separa Viagem de Progresso. A seleção regional e o botão de partir ocupam uma tela própria, enquanto descanso, backups e demais ferramentas permanecem paginados. Corrige a falha C51 em 320×640.
 - Direcional e analógico (via XboxPadTracker): busca geométrica entre controles realmente visíveis, sem selecionar controles desabilitados, fora do viewport ou cortados por painéis.
 - A aciona o controle em foco; não usa automaticamente item nem confirma negócio apenas por estar selecionado. B/Menu continuam com o fechamento anterior. X/Y mantêm os atalhos anteriores.
 - LB/RB alternam abas visíveis; na ausência delas, acionam paginação disponível. Esquerda/direita em campos select/number altera valor; acima/abaixo permite sair.
