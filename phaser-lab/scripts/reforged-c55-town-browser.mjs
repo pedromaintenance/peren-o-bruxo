@@ -35,7 +35,7 @@ try{
    await screenshot('portomonte');
    // Walk along the actual south street to the workshop, using real keyboard input.
    await page.keyboard.down('d');
-   try{await page.waitForFunction(()=>window.__perenLab.scene.getScene('PortomonteScene').tile().x>=22,{},{timeout:10000});}
+   try{await page.waitForFunction(()=>document.getElementById('townHint').textContent==='Oficinas de Portomonte',{},{timeout:10000});}
    finally{await page.keyboard.up('d');}
    await page.waitForFunction(()=>document.getElementById('townHint').textContent==='Oficinas de Portomonte');
    await screenshot('portomonte-oficina');
