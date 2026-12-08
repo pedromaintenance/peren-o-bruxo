@@ -559,7 +559,7 @@ function initTown(){
   enterRoom(site);
  }
  function enterRoom(site){
-  if(!townWalking||room||!site||site.action==='expedition')return;
+  if(!townWalking||room||!site||site.action==='expedition'||!dialog.hidden||!bridge.state.survival.alive||!$('worldEventOverlay').hidden)return;
   const plan=roomFor(site.id);if(!plan)return;
   room=plan;roomPosition={...plan.spawn};startTown();
  }
@@ -568,7 +568,8 @@ function initTown(){
   $('townLocation').textContent=room?room.name.toUpperCase():'PORTOMONTE';
   $('townLocationDetail').textContent=room?'Interior · Portomonte':'Costa Sul · Refúgio dos viajantes';
   $('townHint').textContent='Caminhe até uma entrada iluminada.';$('townInteract').disabled=true;
-  const options={room,position:room?roomPosition:townPosition,residents:townResidents(catalogs.cidadesById[bridge.state.city]),onSite:activate,onPosition:p=>{if(room)roomPosition=p;else townPosition=p;},onDoor:door=>{
+  const activeRoom=room;
+  const options={room:activeRoom,position:activeRoom?roomPosition:townPosition,residents:townResidents(catalogs.cidadesById[bridge.state.city]),onSite:activate,onPosition:p=>{if(room!==activeRoom)return;if(activeRoom)roomPosition=p;else townPosition=p;},onDoor:door=>{
    nearDoor=door;$('townEnter').hidden=!door||door.action==='expedition';$('townEnter').textContent=door?'Entrar · '+door.name:'Entrar';
   },onHint:site=>{
    $('townHint').textContent=site?site.name:'Caminhe até uma entrada iluminada.';
