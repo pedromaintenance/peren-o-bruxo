@@ -31,3 +31,10 @@ html[data-zero-scroll="1"] #hub .m1g-city-title:has(#openPortomonte:not([hidden]
 #portomonteHUD #townEnter{min-height:36px;padding:5px 7px;text-align:center;color:#f0d4a0;border-color:#bd9b60}
 #portomonteHUD #townLocation{overflow-wrap:anywhere}
 @media(max-height:520px){#portomonteHUD #townLocation{font-size:16px}#portomonteHUD .town-help{gap:3px;padding:5px}}
+
+/* C58 — compact clock and voluntary wait; no independent browser timer. */
+#portomonteHUD #townClock{grid-column:1;grid-row:3;color:#f0d4a0;font-weight:600;font-variant-numeric:tabular-nums}
+#portomonteHUD #townWait{grid-column:2;grid-row:3;min-height:34px;padding:4px 7px;font-size:11px;white-space:normal}
+#portomonteHUD #townClock[data-phase="Noite"],#portomonteHUD #townClock[data-phase="Madrugada"]{color:#a9c2dd}
+#portomonteHUD #townEnter:disabled,#portomonteHUD #townInteract:disabled{color:#c1a89a}
+@media(max-width:390px){#portomonteHUD #townClock{font-size:11px}}
