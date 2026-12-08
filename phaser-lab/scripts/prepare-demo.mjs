@@ -40,8 +40,8 @@ for(const size of [192,512]){
   await copyFile(join(root,'icons','icon-'+size+'.png'),join(dist,'icons','icon-'+size+'.png'));
 }
 const manifest={
-  id:'./',name:playtestCycle?'Peren, o Bruxo — Pré-alfa '+playtestCycle:rc1?'Peren, o Bruxo — Pré-alfa RC1':isolated?'Peren, o Bruxo — Teste M1h-F':'Peren, o Bruxo — Demonstração Phaser',
-  short_name:playtestCycle?'Peren '+playtestCycle:rc1?'Peren RC1':isolated?'Peren M1h-F':'Peren Phaser',
+  id:'./',name:playtestCycle==='C60'?'Peren Reforged — Alpha 1 candidata':playtestCycle?'Peren, o Bruxo — Pré-alfa '+playtestCycle:rc1?'Peren, o Bruxo — Pré-alfa RC1':isolated?'Peren, o Bruxo — Teste M1h-F':'Peren, o Bruxo — Demonstração Phaser',
+  short_name:playtestCycle==='C60'?'Peren Reforged':playtestCycle?'Peren '+playtestCycle:rc1?'Peren RC1':isolated?'Peren M1h-F':'Peren Phaser',
   description:isolated?'Prévia visual experimental do bestiário CC0 de Mürin. Save separado do Phaser estável.':'Exploração, combate e crafting da Floresta de Mürin. Save de testes isolado.',
   start_url:'./',scope:'./',display:'standalone',orientation:'any',
   background_color:'#0c151b',theme_color:'#172b29',
@@ -58,8 +58,9 @@ if(isolated||rc1){
   await copyFile(join(lab,'src','gamepad.js'),join(dist,'field-gamepad-adapter.js'));
   await copyFile(join(lab,'field-gamepad.js'),join(dist,'field-gamepad.js'));
 }
-if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(['C42','C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));if(['C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59'].includes(playtestCycle)){await copyFile(join(lab,'RELEASE-C43.md'),join(dist,'RELEASE-C43.md'));await mkdir(join(dist,'release'),{recursive:true});await copyFile(join(lab,'release','rollback-demo-sw.js'),join(dist,'release','rollback-demo-sw.js'));}}
-if(['C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59'].includes(playtestCycle))await copyFile(join(lab,'PLAYTEST-C46.md'),join(dist,'PLAYTEST-C46.md'));
+if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(['C42','C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));if(['C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60'].includes(playtestCycle)){await copyFile(join(lab,'RELEASE-C43.md'),join(dist,'RELEASE-C43.md'));await mkdir(join(dist,'release'),{recursive:true});await copyFile(join(lab,'release','rollback-demo-sw.js'),join(dist,'release','rollback-demo-sw.js'));}}
+if(['C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60'].includes(playtestCycle))await copyFile(join(lab,'PLAYTEST-C46.md'),join(dist,'PLAYTEST-C46.md'));
+if(playtestCycle==='C60')await copyFile(join(lab,'RELEASE-C60.md'),join(dist,'RELEASE-C60.md'));
 const all=await list(dist);
 if(!all.some(p=>p.startsWith('assets/')&&p.endsWith('.js')))throw Error('Missing compiled JS bundle');
 for(const n of ['itens','receitas','magias','monstros','cidades']){
