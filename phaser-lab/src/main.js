@@ -13,6 +13,8 @@ import {initReforgedZeroScroll} from './reforged-zero-scroll.js';
 import {createReforgedMenuNavigation} from './reforged-menu-navigation.js';
 import '../reforged-zero-scroll.css';
 import './reforged-menu-skin.css';
+import './reforged-combat.css';
+import {initCombatReforged} from './reforged-combat-hud.js';
 import { ExplorationScene } from './exploration.js';
 import {REGIONS,REGION_BY_ID,regionFromSeed,expeditionSeed} from './regions.js';
 import {ecologySummary,resourceAction} from './ecology.js';
@@ -469,7 +471,7 @@ $('hub').hidden=false;$('controls').hidden=true;
 // Browsers generally reveal a new controller only after the user presses a button.
 const xbox=new XboxPadTracker();
 let lastPadLabel='', hubChoice=0, forestVisited=false,urbanChoice=0;
-let reforgedMenus=null;
+let reforgedMenus=null,reforgedCombat=null;
 const hubButtons=[$('goForest'),$('travelRegion'),dungeonButton,$('showCraft'),$('showShop'),$('openBagHub'),$('showJournal'),$('showGuide'),$('endDayBtn'),$('showUrbanServices'),$('eatBtn'),$('showInventory'),$('resetForest'),$('difficultyPlaytest')].filter(button=>button&&!button.hidden);
 function selectHubChoice(index){
   hubChoice=Math.max(0,Math.min(hubButtons.length-1,index));
@@ -498,6 +500,7 @@ function pollXbox(){
   if(!$('deathOverlay').hidden)return;
   if(!$('worldEventOverlay').hidden){if(key.a)$('worldEventAcknowledge').click();return;}
   if(!$('battleUI').hidden){
+    if(reforgedMenus&&reforgedMenus.handle(key))return;
     if(key.up||key.left)selectBattleChoice(selectedBattleIndex-1);
     else if(key.down||key.right)selectBattleChoice(selectedBattleIndex+1);
     if(key.a){if(!$('battleFinish').hidden)battleAction('finish');else activateBattleChoice();}
@@ -756,6 +759,7 @@ function renderBattleState(state){
     b.disabled=!!state.busy || (b.dataset.battle==='relic:missiles'&&!(state.relic?.charges>0)) || (b.dataset.battle.startsWith('spell:')&&(!bridge.state.learned.includes(b.dataset.battle.slice(6))||state.mp<(SPELLS.find(s=>s.id===b.dataset.battle.slice(6))?.mana||0))) || (b.dataset.battle==='potion'&&state.potions<=0) || (b.dataset.battle==='prepared'&&!prepSelect.value);
   });
   if(M1HF_PREVIEW)updateBattleHint(battleHintAction,state);
+  reforgedCombat?.render(state);
 }
 app.events.on('peren-battle-change',renderBattleState);
 app.events.on('peren-battle-error',msg=>{$('battleJournal').textContent=msg;});
@@ -791,6 +795,10 @@ app.events.on('peren-battle-end',({result,reward,applied,profile})=>{
 });
 window.addEventListener('keydown',event=>{
   if($('battleUI').hidden)return;
+  if(REFORGED&&reforgedMenus){
+   const key={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'a',Space:'a',PageUp:'lb',PageDown:'rb'}[event.code];
+   if(key&&!event.altKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();if(!event.repeat)reforgedMenus.handle({[key]:true});return;}
+  }
   if(event.code==='ArrowUp'){event.preventDefault();selectBattleChoice(selectedBattleIndex-1)}
   if(event.code==='ArrowDown'){event.preventDefault();selectBattleChoice(selectedBattleIndex+1)}
   if(event.code==='Enter'||event.code==='Space'){event.preventDefault();if(!$('battleFinish').hidden)battleAction('finish');else activateBattleChoice()}
@@ -933,7 +941,7 @@ $('deathImport').addEventListener('change',async event=>{
 });
 window.__perenProgress={get save(){return bridge.read()},get difficulty(){return regionalPilot||'original'},get key(){return bridge.key},get classicKey(){return CLASSIC_KEY}};
 renderHub();
-if(REFORGED){initReforgedZeroScroll();reforgedMenus=createReforgedMenuNavigation();}
+if(REFORGED){initReforgedZeroScroll();reforgedCombat=initCombatReforged();reforgedMenus=createReforgedMenuNavigation();}
 
 }
 bootstrap().catch(error=>{console.error('Falha na inicialização Phaser M1d',error);const hub=document.getElementById('hubStatus');if(hub)hub.textContent='Falha ao iniciar: '+error.message+' — recarregue a página ou restaure seu backup.';});

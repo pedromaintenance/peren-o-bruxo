@@ -14,7 +14,7 @@ export function spatialTarget(origin,rects,direction){
  return best;
 }
 export function createReforgedMenuNavigation(doc=document,win=window){
- const selectors=['#guideUI','#journalUI','#tradeUI','#craftUI','#inventoryUI','#hub'];
+ const selectors=['#battleUI','#guideUI','#journalUI','#tradeUI','#craftUI','#inventoryUI','#hub'];
  const controls='button:not(:disabled),select:not(:disabled),input:not(:disabled):not([type=hidden]),textarea:not(:disabled),summary,a[href]';
  const visible=el=>el&&!el.closest('[hidden],[inert],.zs-offtab,.zs-offpage')&&el.getClientRects().length&&win.getComputedStyle(el).visibility==='visible';
  const scope=()=>selectors.map(s=>doc.querySelector(s)).find(visible);
@@ -54,9 +54,9 @@ export function createReforgedMenuNavigation(doc=document,win=window){
   const list=candidates(panel);
   if(!list.length)return true;
   // Avoid leaving a stale legacy highlight in the city after controller navigation.
-  if(panel.id==='hub')panel.querySelectorAll('.pad-selected').forEach(b=>b.classList.remove('pad-selected'));
+  if(panel.id==='hub'||panel.id==='battleUI')panel.querySelectorAll('.pad-selected').forEach(b=>b.classList.remove('pad-selected'));
   let current=list.includes(doc.activeElement)?doc.activeElement:null;
-  if(!current){focus(list.find(e=>e.id==='goForest')||list[0]);return true;}
+  if(!current){focus(list.find(e=>e.id==='battleFinish')||list.find(e=>e.dataset.battle==='attack')||list.find(e=>e.id==='goForest')||list[0]);return true;}
   if(key.lb||key.rb){
    const delta=key.rb?1:-1;
    const groups=[...panel.querySelectorAll('.zs-tabs,#guideTabs,#journalTabs')].filter(visible);
