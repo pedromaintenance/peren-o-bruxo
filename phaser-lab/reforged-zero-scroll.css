@@ -147,3 +147,17 @@ html[data-zero-scroll="1"] #battleCommands .battle-preparation small{font-size:1
 html[data-zero-scroll="1"] #battleCommandHint{margin:2px 0}
 html[data-zero-scroll="1"] #hub .m1g-hubnav .ui-button{min-height:32px}
 html[data-zero-scroll="1"] #hub #hubNav.m1g-hubnav{grid-auto-rows:minmax(32px,max-content)}
+
+html[data-zero-scroll="1"] .zs-page-root>*{flex-shrink:0}
+html[data-zero-scroll="1"] #hub .m1g-content>details{flex:none}
+html[data-zero-scroll="1"] #hub :is(#worldChronicleList,#hubBattleReceiptList){max-height:120px;overflow:hidden}
+html[data-zero-scroll="1"] #inventoryUI #invTabs{min-height:0;overflow:hidden}
+html[data-zero-scroll="1"] #craftUI #craftStations{flex:none}
+html[data-zero-scroll="1"] #craftUI .alchemy-families{gap:3px}
+html[data-zero-scroll="1"] #craftUI .alchemy-family{min-height:36px}
+html[data-zero-scroll="1"] #craftUI :is(#craftResultLegacy,#alchemyResult):not([hidden]){display:flex;flex-direction:column;gap:4px;grid-column:auto}
+html[data-zero-scroll="1"] #tradeUI .trade-checkout-panel{display:flex;flex-direction:column;gap:3px}
+html[data-zero-scroll="1"] #tradeUI :is(.trade-checkout-values,.trade-feedback){padding:4px;min-height:0}
+html[data-zero-scroll="1"] #tradeUI :is(.trade-reason,#tradeDetailDescription){margin:2px 0}
+html[data-zero-scroll="1"] #tradeUI #tradeConfirm{min-height:40px}
+html[data-zero-scroll="1"] :is(#bagPanel,#worldEventOverlay,#deathOverlay){overflow:hidden!important}
