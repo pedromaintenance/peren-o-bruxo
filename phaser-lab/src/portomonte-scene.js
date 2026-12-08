@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {TILE_SIZE as T,TOWN_WIDTH as W,TOWN_HEIGHT as H,TOWN_SPAWN,TOWN_SITES,townWalkable,townSiteNear,townPath} from './portomonte-map.js';
 import {townTarget} from './portomonte-residents.js';
+import {CIVIC_BOARD,civicBoardNear} from './portomonte-civic.js';
 import {roomWalkable,roomTarget,roomPath} from './portomonte-interiors.js';
 const cx=x=>(x+.5)*T;
 const roofs={alquimia:0x4e6650,taverna:0x8a4d37,oculto:0x554866,oficina:0x756047,templo:0xb4a06d,portao:0x6c7465};
@@ -36,6 +37,12 @@ export class PortomonteScene extends Phaser.Scene{
    const label=this.add.text(x+w/2,y+12,s.kind==='portao'?'EXPEDIÇÕES':s.kind==='templo'?'DEMÉTER':s.kind.toUpperCase(),{fontFamily:'Georgia',fontSize:'12px',color:'#fff0c8',backgroundColor:'#181c15',padding:{x:5,y:3}}).setOrigin(.5,0);
    label.setDepth(1);
   }
+  }
+  if(!this.room){
+   const x=cx(CIVIC_BOARD.position.x),y=cx(CIVIC_BOARD.position.y);
+   const board=this.add.graphics().setDepth(y);board.fillStyle(0x35281c);board.fillRect(x-17,y-27,34,23);board.fillRect(x-13,y-5,4,12);board.fillRect(x+9,y-5,4,12);
+   board.fillStyle(0xd5c19a);board.fillRect(x-12,y-22,10,13);board.fillRect(x+2,y-20,10,11);
+   this.add.text(x,y-32,'MURAL',{fontFamily:'Georgia',fontSize:'11px',color:'#f1d7a3',backgroundColor:'#20251d',padding:{x:3,y:2}}).setOrigin(.5,1).setDepth(y+1);
   }
   this.npcSprites=(this.life?.residents||(this.room?[]:this.residents)).map(npc=>{
    const key='town-npc:'+npc.id;
@@ -112,7 +119,7 @@ export class PortomonteScene extends Phaser.Scene{
  }
  tile(){return {x:Math.floor(this.player.x/T),y:Math.floor(this.player.y/T)};}
  canMove(x,y){return [[-7,-7],[7,-7],[-7,7],[7,7]].every(([a,b])=>this.room?roomWalkable(this.room,Math.floor((x+a)/T),Math.floor((y+b)/T)):townWalkable(Math.floor((x+a)/T),Math.floor((y+b)/T)));}
- target(){if(this.room)return roomTarget(this.room,this.player.x,this.player.y);return townTarget(this.life?.residents||this.residents,this.player.x,this.player.y,townSiteNear(this.player.x,this.player.y));}
+ target(){if(this.room)return roomTarget(this.room,this.player.x,this.player.y);return townTarget(this.life?.residents||this.residents,this.player.x,this.player.y,townSiteNear(this.player.x,this.player.y))||civicBoardNear(this.player.x,this.player.y);}
  publish(){const site=this.target();const id=site?.id||'';if(id!==this.lastHint){this.lastHint=id;this.onHint?.(site);}const door=this.room?null:townSiteNear(this.player.x,this.player.y);const d=door?.id||'';if(d!==this.lastDoor){this.lastDoor=d;this.onDoor?.(door);}this.onPosition?.(this.tile());}
  interact(){if(!this.scene.isActive()||this.talking)return;const site=this.target();if(site){this.path=[];this.onSite?.(site);}}
  update(_time,delta){

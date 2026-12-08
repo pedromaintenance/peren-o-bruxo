@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {dailyOrder} from '../src/relations.js';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {buildCatalogs,newClassicState,stageFromClassic,validatePhaserBackup} from '../src/progress.js';
 const data=Object.fromEntries(['itens','receitas','magias','monstros','cidades','curadoria_ingredientes'].map(k=>[k,JSON.parse(readFileSync(new URL('../../data/'+k+'.json',import.meta.url)))]));
-const c=buildCatalogs(data),save=validatePhaserBackup(JSON.stringify(stageFromClassic(newClassicState(),c)),c);
+const c=buildCatalogs(data),fixture=stageFromClassic(newClassicState(),c);
+const order=dailyOrder(fixture,c,c.cidadesById.portomonte.mercadores[0].id);fixture.character.bag[order.itemId]=Math.max(fixture.character.bag[order.itemId]||0,order.quantity);
+const save=validatePhaserBackup(JSON.stringify(fixture),c);
 mkdirSync('qa/reforged',{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
@@ -93,6 +96,37 @@ try{
    assert.deepEqual(afterWait.character.bag,beforeWait.character.bag);
    assert.equal(afterWait.character.gold,beforeWait.character.gold);
    await screenshot('portomonte-relogio');
+   // Walk to the board from the workshop door without teleporting.
+   await page.keyboard.down('a');
+   try{await page.waitForFunction(()=>window.__perenLab.scene.getScene('PortomonteScene').tile().x===16,{},{timeout:90000});}
+   finally{await page.keyboard.up('a');}
+   await page.keyboard.down('w');
+   try{await page.waitForFunction(()=>document.getElementById('townHint').textContent==='Mural de Portomonte',{},{timeout:90000});}
+   finally{await page.keyboard.up('w');}
+   await page.locator('#townInteract').click();
+   await page.locator('#townDialogue').waitFor({state:'visible'});
+   assert.match(await page.locator('#townDialogueName').textContent(),/Sofia/);
+   const boardBefore=await page.evaluate(()=>window.__perenProgress.save);
+   await page.locator('#townDialogueTopics button').last().click();
+   assert.match(await page.locator('#townDialogueName').textContent(),/Jonathan/);
+   await page.locator('#townDialogueTopics button').first().click();
+   assert.deepEqual(await page.evaluate(()=>window.__perenProgress.save),boardBefore);
+   for(const sel of ['#townDialogueName','#townDialogueText','#townTrade','#townGoodbye']){
+    const b=await page.locator(sel).boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1,sel+JSON.stringify(b));
+   }
+   await page.screenshot({path:'qa/reforged/'+width+'x'+height+'-mural.png'});
+   await page.locator('#townTrade').click();
+   await page.waitForFunction(()=>document.getElementById('townDialogueText').textContent.includes('Recebido:'));
+   const afterDelivery=await page.evaluate(()=>window.__perenProgress.save);
+   assert.equal(afterDelivery.character.bag[order.itemId]||0,(boardBefore.character.bag[order.itemId]||0)-order.quantity);
+   assert.equal(afterDelivery.character.relations.cities.portomonte,order.trust);
+   assert.equal(afterDelivery.character.relations.merchants[order.merchantId],order.trust);
+   assert.equal(afterDelivery.worlds.clock.minute,boardBefore.worlds.clock.minute+20);
+   assert.deepEqual(afterDelivery.character.politics,boardBefore.character.politics);
+   assert.ok(afterDelivery.character.gold>boardBefore.character.gold);
+   assert.equal(await page.locator('#townTrade').isVisible(),false);
+   await page.locator('#townGoodbye').click();
+   await page.waitForFunction(()=>window.__perenLab.scene.getScene('PortomonteScene').life?.time==='08:50');
    await page.locator('#townMenu').click();
    // A fresh valid night fixture checks actual scene lighting and closed doors.
    if(width===1366){
@@ -118,7 +152,7 @@ try{
     }finally{await nc.close();}
    }
    assert.deepEqual(errors,[]);
-   console.log('C58 town PASS '+width+'x'+height+' — NPC dialogue, canonical market, physical interior, service, return, save unchanged');
+   console.log('C59 town PASS '+width+'x'+height+' — NPC dialogue, canonical market, physical interior, time, civic order, local reputation and save integrity');
   }catch(error){
    const page=context.pages()[0];
    if(page){console.error('Town QA failure:',width,height,await page.evaluate(()=>{const s=window.__perenLab?.scene.getScene('PortomonteScene');return {active:s?.scene.isActive(),tile:s?.player?s.tile():null,pressed:[...(s?.pressed||[])],hint:document.getElementById('townHint')?.textContent,talking:s?.talking};}).catch(()=>null));await page.screenshot({path:'qa/reforged/'+width+'x'+height+'-town-failure.png'}).catch(()=>{});}

@@ -58,8 +58,8 @@ if(isolated||rc1){
   await copyFile(join(lab,'src','gamepad.js'),join(dist,'field-gamepad-adapter.js'));
   await copyFile(join(lab,'field-gamepad.js'),join(dist,'field-gamepad.js'));
 }
-if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(['C42','C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));if(['C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58'].includes(playtestCycle)){await copyFile(join(lab,'RELEASE-C43.md'),join(dist,'RELEASE-C43.md'));await mkdir(join(dist,'release'),{recursive:true});await copyFile(join(lab,'release','rollback-demo-sw.js'),join(dist,'release','rollback-demo-sw.js'));}}
-if(['C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58'].includes(playtestCycle))await copyFile(join(lab,'PLAYTEST-C46.md'),join(dist,'PLAYTEST-C46.md'));
+if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(['C42','C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));if(['C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59'].includes(playtestCycle)){await copyFile(join(lab,'RELEASE-C43.md'),join(dist,'RELEASE-C43.md'));await mkdir(join(dist,'release'),{recursive:true});await copyFile(join(lab,'release','rollback-demo-sw.js'),join(dist,'release','rollback-demo-sw.js'));}}
+if(['C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59'].includes(playtestCycle))await copyFile(join(lab,'PLAYTEST-C46.md'),join(dist,'PLAYTEST-C46.md'));
 const all=await list(dist);
 if(!all.some(p=>p.startsWith('assets/')&&p.endsWith('.js')))throw Error('Missing compiled JS bundle');
 for(const n of ['itens','receitas','magias','monstros','cidades']){

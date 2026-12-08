@@ -38,3 +38,8 @@ html[data-zero-scroll="1"] #hub .m1g-city-title:has(#openPortomonte:not([hidden]
 #portomonteHUD #townClock[data-phase="Noite"],#portomonteHUD #townClock[data-phase="Madrugada"]{color:#a9c2dd}
 #portomonteHUD #townEnter:disabled,#portomonteHUD #townInteract:disabled{color:#c1a89a}
 @media(max-width:390px){#portomonteHUD #townClock{font-size:11px}}
+
+/* C59: one civic notice per page, no scroll-dependent controls. */
+#townDialogue .town-board-count{grid-column:1/-1;text-align:center;color:#bcae91;font-variant-numeric:tabular-nums}
+#townDialogue #townTrade[hidden]{display:none!important}
+#townDialogue .town-dialogue-actions:has(#townTrade[hidden]){grid-template-columns:1fr}
