@@ -1010,6 +1010,7 @@ function notifyProgressError(err){const msg=err?.message||String(err);$('hubStat
 function renderHub(){const s=bridge.state,city=catalogs.cidadesById[s.city];
  const region=regionFromSeed(app.registry.get('seed'));
  $('hubCityName').textContent=city.nome.toUpperCase();
+ if(REFORGED)$('hub').dataset.city=city.id;
  $('hubCityKicker').textContent=city.regiao+' · Mercadores e oficinas';
  $('hubServicesRegion').textContent=city.nome+' · Serviços';
  const dungeon=dungeonForSeed(app.registry.get('seed'));$('goForestRegion').textContent=dungeon?.name||region.name;
