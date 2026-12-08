@@ -13,6 +13,7 @@ try{
    assert.match(await p.title(),/C63/);
    const before=await p.evaluate(()=>window.__perenProgress.save);
    await p.locator('#showUrbanServices').click();
+   await p.locator('#hub .zs-tabs button').filter({hasText:'Serviços e crônicas'}).click();
    await p.waitForFunction(()=>document.querySelector('#hubPanel [data-urban-service]')&&[...document.querySelectorAll('#hubPanel [data-urban-service]')].some(e=>e.getBoundingClientRect().height>0));
    const bg=await p.locator('#hubPanel [data-urban-service]').first().evaluate(el=>getComputedStyle(el).backgroundImage);
    assert.match(bg,/linear-gradient/);
