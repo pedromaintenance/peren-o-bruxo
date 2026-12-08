@@ -71,8 +71,10 @@ try{
    await page.locator('#showJournal').click();
    await check('diario',['#journalClose','#journalSearch','#journalExport']);
    await page.locator('#journalClose').click();
-   await tab('#hub','Viagem e progresso');
+   await tab('#hub','Viagem');
    await check('viagem',['#regionSelect','#travelRegion']);
+   await tab('#hub','Progresso');
+   await check('progresso',['#sleepHours']);
    // Use the actual Gamepad poll path (not a direct call to menu navigation).
    const pad=async index=>{
     await page.evaluate(i=>window.__c52Pad(i,true),index);
