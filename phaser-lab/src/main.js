@@ -61,7 +61,7 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
 const catalogs=buildCatalogs(data);
 const regionalPilot=new URLSearchParams(location.search).get('difficulty')==='calibrated'?'calibrated':false;
 const activeSaveKey=progressStorageKey(regionalPilot,REFORGED);
-if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · Alpha 1 candidata';}
+if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · Alpha 1 C63';}
 let bridge;
 try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot,reforged:REFORGED})}
 catch(error){
