@@ -1,0 +1,43 @@
+name: Reforged C62 — Promoção da Alpha 1 aprovada
+on:
+  pull_request:
+    paths: ['.github/workflows/reforged-c62-promote.yml', 'phaser-lab/scripts/reforged-c62-promote-approved.sh']
+permissions:
+  contents: write
+  actions: read
+  pages: write
+concurrency:
+  group: reforged-c62-promotion
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.head_ref == 'feature/reforged-delivery-c62-20261207' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Promover pacote exato aprovado no C60
+        run: bash phaser-lab/scripts/reforged-c62-promote-approved.sh
+      - name: Atualizar Pages e confirmar SHA público
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "::warning::Pages requer atualização explícita pelo mantenedor."
+          sha=37e6d8319edc95de5ace5711df2f8c9cf6b8a967
+          for i in {1..25}; do
+            actual=$(curl -fsSL --max-time 10 "https://pedromaintenance.github.io/peren-o-bruxo/reforged/VERSION.txt?sha=$sha" || true)
+            if test "$actual" = "source_commit=$sha"; then
+              echo "Alpha 1 confirmada no Pages"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::Git atualizado, mas Pages não confirmado."
+          exit 1
