@@ -107,3 +107,38 @@ html[data-zero-scroll="1"] :is(.inv-footer,.craft-footer,.trade-footer,.guide-fo
 @media(min-height:521px),(max-width:599px){
  html[data-zero-scroll="1"] #craftUI .zs-alchemy-notes{display:contents}
 }
+
+/* C54: market landscape allocates the remaining height to the actual item list. */
+@media(max-height:520px) and (min-width:600px){
+ html[data-zero-scroll="1"] #tradeUI .trade-goods-panel:not(.zs-offtab){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  gap:4px 10px;align-items:center;
+ }
+ html[data-zero-scroll="1"] #tradeUI .trade-goods-head{grid-column:1;grid-row:1}
+ html[data-zero-scroll="1"] #tradeUI .trade-mode{grid-column:2;grid-row:1}
+ html[data-zero-scroll="1"] #tradeUI .trade-mode-button{min-height:34px;padding:4px}
+ html[data-zero-scroll="1"] #tradeUI .trade-stock-notice{grid-column:1;grid-row:2;margin:0}
+ html[data-zero-scroll="1"] #tradeUI .trade-search-label{grid-column:2;grid-row:2;gap:2px}
+ html[data-zero-scroll="1"] #tradeUI #tradeSearch{min-height:32px;padding:4px}
+ html[data-zero-scroll="1"] #tradeUI #tradeItems{grid-column:1/-1;grid-row:3;min-height:0;align-self:stretch}
+ html[data-zero-scroll="1"] #tradeUI #tradeItems+.zs-pager{grid-column:1/-1;grid-row:4}
+ html[data-zero-scroll="1"] #tradeUI #tradeMore{grid-column:1/-1;grid-row:5;min-height:30px;padding:4px}
+ html[data-zero-scroll="1"] #tradeUI .trade-checkout-panel:not(.zs-offtab){
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:3px 10px;
+  grid-template-rows:auto auto auto auto auto minmax(0,1fr);align-items:start;
+ }
+ html[data-zero-scroll="1"] #tradeUI .trade-checkout-panel>.ui-kicker{grid-column:1;grid-row:1}
+ html[data-zero-scroll="1"] #tradeUI .trade-item-preview{grid-column:1;grid-row:2;height:42px}
+ html[data-zero-scroll="1"] #tradeUI #tradeDetailName{grid-column:1;grid-row:3;font-size:19px}
+ html[data-zero-scroll="1"] #tradeUI #tradeDetailType{grid-column:1;grid-row:4}
+ html[data-zero-scroll="1"] #tradeUI #tradeDetailDescription{grid-column:1;grid-row:5}
+ html[data-zero-scroll="1"] #tradeUI .trade-meta{grid-column:1;grid-row:6;margin:0!important;padding-top:3px}
+ html[data-zero-scroll="1"] #tradeUI .trade-checkout-values{grid-column:2;grid-row:1}
+ html[data-zero-scroll="1"] #tradeUI .trade-amount-label{grid-column:2;grid-row:2}
+ html[data-zero-scroll="1"] #tradeUI #tradeQuantity{min-height:32px;padding:4px}
+ html[data-zero-scroll="1"] #tradeUI #tradeTotal{grid-column:2;grid-row:3}
+ html[data-zero-scroll="1"] #tradeUI #tradeReason{grid-column:2;grid-row:4}
+ html[data-zero-scroll="1"] #tradeUI #tradeConfirm{grid-column:2;grid-row:5}
+ html[data-zero-scroll="1"] #tradeUI .trade-feedback{grid-column:2;grid-row:6;align-self:start;min-height:0}
+}
