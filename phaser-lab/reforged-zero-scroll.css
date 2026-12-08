@@ -123,3 +123,14 @@ html[data-zero-scroll="1"] #battleTranscriptList{max-height:90px;overflow:hidden
  html[data-zero-scroll="1"] :is(.inv-masthead p,.craft-masthead p,.guide-head p,#journalUI header p,.m1g-footer){display:none!important}
  html[data-zero-scroll="1"] #journalUI .journal-summary{display:none}
 }
+
+html[data-zero-scroll="1"] .zs-tools-body,html[data-zero-scroll="1"] .zs-inspector-body{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:5px;overflow:hidden}
+html[data-zero-scroll="1"] #inventoryUI .inv-detail,html[data-zero-scroll="1"] #inventoryUI .inv-detail-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+html[data-zero-scroll="1"] #hub #hubPanel{display:flex;flex-direction:column}
+html[data-zero-scroll="1"] #hub #hubPanel .market-list{flex:1 1 0;min-height:0;overflow:hidden}
+html[data-zero-scroll="1"] #hub .m1g-stage>.zs-pager{flex:none!important}
+html[data-zero-scroll="1"] #hub .m1g-tools{flex-wrap:nowrap}
+html[data-zero-scroll="1"] #hub .zs-tools-body>*{max-width:100%}
+html[data-zero-scroll="1"] #craftUI .zs-recipe-heading{margin:4px 0;font-size:11px}
+html[data-zero-scroll="1"] #hub #hubNav{grid-auto-rows:max-content}
+html[data-zero-scroll="1"] #hub #hubNav+.zs-pager{position:absolute;bottom:8px;right:8px}
