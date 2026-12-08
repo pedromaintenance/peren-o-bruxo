@@ -5,7 +5,7 @@ const cx=x=>(x+.5)*T;
 const roofs={alquimia:0x4e6650,taverna:0x8a4d37,oculto:0x554866,oficina:0x756047,templo:0xb4a06d,portao:0x6c7465};
 export class PortomonteScene extends Phaser.Scene{
  constructor(){super({key:'PortomonteScene'});}
- init(data){this.entry=data?.position||TOWN_SPAWN;this.onSite=data?.onSite;this.onPosition=data?.onPosition;this.onHint=data?.onHint;this.padMove={x:0,y:0};this.path=[];this.lastHint='';this.residents=data?.residents||[];this.talking=false;}
+ init(data){this.entry=data?.position||TOWN_SPAWN;this.onSite=data?.onSite;this.onPosition=data?.onPosition;this.onHint=data?.onHint;this.padMove={x:0,y:0};this.path=[];this.lastHint='';this.residents=data?.residents||[];this.talking=false;this.pressed=new Set();}
  create(){
   const g=this.add.graphics();
   g.fillStyle(0x334338);g.fillRect(0,0,W*T,H*T);
@@ -55,7 +55,8 @@ export class PortomonteScene extends Phaser.Scene{
   });
   this.player=this.add.sprite(cx(this.entry.x),cx(this.entry.y),'peren',0).setDepth(5).setOrigin(.5,.8);
   this.direction='down';
-  this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
+  // The host captures town keys explicitly; paused exploration must not own input.
+  this.pressed.clear();
   this.cameras.main.setBounds(0,0,W*T,H*T).setBackgroundColor(0x18231c);
   this.cameras.main.startFollow(this.player,true,.18,.18);
   this.cameras.main.setZoom(1.25);
@@ -77,9 +78,9 @@ export class PortomonteScene extends Phaser.Scene{
  interact(){if(!this.scene.isActive()||this.talking)return;const site=this.target();if(site){this.path=[];this.onSite?.(site);}}
  update(_time,delta){
   if(!this.player||this.talking)return;
-  const k=this.keys,p=this.padMove;
-  let dx=Number(k.D.isDown||k.RIGHT.isDown)-Number(k.A.isDown||k.LEFT.isDown)+p.x;
-  let dy=Number(k.S.isDown||k.DOWN.isDown)-Number(k.W.isDown||k.UP.isDown)+p.y;
+  const k=this.pressed,p=this.padMove;
+  let dx=Number(k.has('KeyD')||k.has('ArrowRight'))-Number(k.has('KeyA')||k.has('ArrowLeft'))+p.x;
+  let dy=Number(k.has('KeyS')||k.has('ArrowDown'))-Number(k.has('KeyW')||k.has('ArrowUp'))+p.y;
   const moving=Math.hypot(dx,dy)>.12;
   const step=Math.min(delta,50)*.125;
   if(moving)this.path=[];
