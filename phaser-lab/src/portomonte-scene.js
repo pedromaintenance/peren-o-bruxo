@@ -1,13 +1,16 @@
 import Phaser from 'phaser';
 import {TILE_SIZE as T,TOWN_WIDTH as W,TOWN_HEIGHT as H,TOWN_SPAWN,TOWN_SITES,townWalkable,townSiteNear,townPath} from './portomonte-map.js';
 import {townTarget} from './portomonte-residents.js';
+import {roomWalkable,roomTarget,roomPath} from './portomonte-interiors.js';
 const cx=x=>(x+.5)*T;
 const roofs={alquimia:0x4e6650,taverna:0x8a4d37,oculto:0x554866,oficina:0x756047,templo:0xb4a06d,portao:0x6c7465};
 export class PortomonteScene extends Phaser.Scene{
  constructor(){super({key:'PortomonteScene'});}
- init(data){this.entry=data?.position||TOWN_SPAWN;this.onSite=data?.onSite;this.onPosition=data?.onPosition;this.onHint=data?.onHint;this.padMove={x:0,y:0};this.path=[];this.lastHint='';this.residents=data?.residents||[];this.talking=false;this.pressed=new Set();}
+ init(data){this.room=data?.room||null;this.entry=data?.position||this.room?.spawn||TOWN_SPAWN;this.onSite=data?.onSite;this.onPosition=data?.onPosition;this.onHint=data?.onHint;this.padMove={x:0,y:0};this.path=[];this.lastHint='';this.onDoor=data?.onDoor;this.lastDoor='';this.residents=data?.residents||[];this.talking=false;this.pressed=new Set();}
  create(){
   const g=this.add.graphics();
+  if(this.room)this.drawRoom(g);
+  else{
   g.fillStyle(0x334338);g.fillRect(0,0,W*T,H*T);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    const h=(x*23+y*41+x*y*7)%9;
@@ -33,7 +36,8 @@ export class PortomonteScene extends Phaser.Scene{
    const label=this.add.text(x+w/2,y+12,s.kind==='portao'?'EXPEDIÇÕES':s.kind==='templo'?'DEMÉTER':s.kind.toUpperCase(),{fontFamily:'Georgia',fontSize:'12px',color:'#fff0c8',backgroundColor:'#181c15',padding:{x:5,y:3}}).setOrigin(.5,0);
    label.setDepth(1);
   }
-  this.npcSprites=this.residents.map(npc=>{
+  }
+  this.npcSprites=(this.room?[]:this.residents).map(npc=>{
    const key='town-npc:'+npc.id;
    if(!this.textures.exists(key)){
     const texture=this.textures.createCanvas(key,32,48),ctx=texture.getContext();
@@ -57,13 +61,14 @@ export class PortomonteScene extends Phaser.Scene{
   this.direction='down';
   // The host captures town keys explicitly; paused exploration must not own input.
   this.pressed.clear();
-  this.cameras.main.setBounds(0,0,W*T,H*T).setBackgroundColor(0x18231c);
+  this.cameras.main.setBounds(0,0,(this.room?.width||W)*T,(this.room?.height||H)*T).setBackgroundColor(0x18231c);
   this.cameras.main.startFollow(this.player,true,.18,.18);
-  this.cameras.main.setZoom(1.25);
+  this.cameras.main.setZoom(this.room?Math.max(.75,Math.min(1.5,this.scale.width/(this.room.width*T),this.scale.height/(this.room.height*T))):1.25);
   this.input.on('pointerdown',p=>{
    if(!this.scene.isActive()||this.talking)return;
    const world=this.cameras.main.getWorldPoint(p.x,p.y);
    const dest={x:Math.floor(world.x/T),y:Math.floor(world.y/T)};
+   if(this.room){const prop=this.room.props.find(s=>dest.x>=s.x&&dest.x<s.x+s.w&&dest.y>=s.y&&dest.y<s.y+s.h);this.path=roomPath(this.room,this.tile(),prop?this.room.station:dest).slice(1);return;}
    const site=TOWN_SITES.find(s=>dest.x>=s.x&&dest.x<s.x+s.w&&dest.y>=s.y&&dest.y<s.y+s.h);
    const npc=this.residents.find(n=>n.position.x===dest.x&&n.position.y===dest.y);
    const goal=npc?.position||site?.door||dest;
@@ -71,10 +76,29 @@ export class PortomonteScene extends Phaser.Scene{
   });
   this.publish();
  }
+ drawRoom(g){
+  const room=this.room;
+  g.fillStyle(room.wall);g.fillRect(0,0,room.width*T,room.height*T);
+  for(let y=1;y<room.height-1;y++)for(let x=1;x<room.width-1;x++){
+   g.fillStyle(room.floor,(x+y)%2?.90:1);g.fillRect(x*T,y*T,T,T);g.lineStyle(1,0x27251c,.35);g.strokeRect(x*T,y*T,T,T);
+  }
+  g.fillStyle(0x504332);g.fillRect(cx(room.exit.x)-13,room.height*T-T,26,T);
+  for(const p of room.props){
+   const x=p.x*T,y=p.y*T,w=p.w*T,h=p.h*T;
+   g.fillStyle(0x322b23,.6);g.fillRect(x+4,y+5,w,h);g.fillStyle(p.kind==='altar'?0xafa78c:p.kind==='caldeirao'?0x454a49:0x60432f);g.fillRect(x+2,y+2,w-4,h-4);
+   g.lineStyle(2,0x30291e);g.strokeRect(x+2,y+2,w-4,h-4);
+   if(p.kind==='caldeirao'){g.fillStyle(0x242d29);g.fillCircle(x+w/2,y+h/2,21);g.fillStyle(0x8cbd70);g.fillCircle(x+w/2,y+h/2,13);}
+   else if(p.kind==='altar'){g.fillStyle(0xd8c48a);g.fillRect(x+w/2-3,y+9,6,24);g.fillRect(x+w/2-12,y+16,24,5);}
+   else if(p.kind==='ervas'||p.kind==='reliquias'||p.kind==='prateleira'){for(let i=0;i<4;i++){g.fillStyle(i%2?0xb5ad72:0x668b65);g.fillRect(x+8+i*12,y+9,8,13);}}
+   else{g.fillStyle(0xc3a16a,.6);g.fillRect(x+8,y+8,w-16,3);}
+   this.add.text(x+w/2,y+h/2,p.kind.toUpperCase(),{fontFamily:'Georgia',fontSize:'11px',color:'#fff0c8',backgroundColor:'#25251e',padding:{x:3,y:2}}).setOrigin(.5).setDepth(2);
+  }
+  for(const [p,label] of [[room.station,'ATENDIMENTO'],[room.exit,'SAÍDA']]){g.fillStyle(0xd7bf85);g.fillRect(cx(p.x)-5,cx(p.y)-5,10,10);this.add.text(cx(p.x),cx(p.y)+10,label,{fontFamily:'Georgia',fontSize:'10px',color:'#f0d7a0'}).setOrigin(.5,0);}
+ }
  tile(){return {x:Math.floor(this.player.x/T),y:Math.floor(this.player.y/T)};}
- canMove(x,y){return [[-7,-7],[7,-7],[-7,7],[7,7]].every(([a,b])=>townWalkable(Math.floor((x+a)/T),Math.floor((y+b)/T)));}
- target(){return townTarget(this.residents,this.player.x,this.player.y,townSiteNear(this.player.x,this.player.y));}
- publish(){const site=this.target();const id=site?.id||'';if(id!==this.lastHint){this.lastHint=id;this.onHint?.(site);}this.onPosition?.(this.tile());}
+ canMove(x,y){return [[-7,-7],[7,-7],[-7,7],[7,7]].every(([a,b])=>this.room?roomWalkable(this.room,Math.floor((x+a)/T),Math.floor((y+b)/T)):townWalkable(Math.floor((x+a)/T),Math.floor((y+b)/T)));}
+ target(){if(this.room)return roomTarget(this.room,this.player.x,this.player.y);return townTarget(this.residents,this.player.x,this.player.y,townSiteNear(this.player.x,this.player.y));}
+ publish(){const site=this.target();const id=site?.id||'';if(id!==this.lastHint){this.lastHint=id;this.onHint?.(site);}const door=this.room?null:townSiteNear(this.player.x,this.player.y);const d=door?.id||'';if(d!==this.lastDoor){this.lastDoor=d;this.onDoor?.(door);}this.onPosition?.(this.tile());}
  interact(){if(!this.scene.isActive()||this.talking)return;const site=this.target();if(site){this.path=[];this.onSite?.(site);}}
  update(_time,delta){
   if(!this.player||this.talking)return;
@@ -82,7 +106,7 @@ export class PortomonteScene extends Phaser.Scene{
   let dx=Number(k.has('KeyD')||k.has('ArrowRight'))-Number(k.has('KeyA')||k.has('ArrowLeft'))+p.x;
   let dy=Number(k.has('KeyS')||k.has('ArrowDown'))-Number(k.has('KeyW')||k.has('ArrowUp'))+p.y;
   const moving=Math.hypot(dx,dy)>.12;
-  const step=Math.min(delta,50)*.125;
+  const step=Math.min(delta,100)*.125;
   if(moving)this.path=[];
   else if(this.path.length){
    const t=this.path[0],x=cx(t.x)-this.player.x,y=cx(t.y)-this.player.y;
