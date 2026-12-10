@@ -1,0 +1,35 @@
+/* C64 — A mesa de preparo. The original selects remain the canonical state adapter. */
+html[data-zero-scroll="1"] #craftUI{background:radial-gradient(ellipse at 48% 10%,#29433a,#101c1a 60%,#0b1213)}
+html[data-zero-scroll="1"] #craftUI .craft-masthead.ui-panel{background:linear-gradient(105deg,#263b30,#101d1a);border-color:#b39357}
+html[data-zero-scroll="1"] #craftUI .craft-main>.ui-panel{background:linear-gradient(135deg,#23382d,#15251f 65%);border-color:#8a7951}
+html[data-zero-scroll="1"] #craftUI .alchemy-effect.is-ready{background:linear-gradient(110deg,#4a4830,#1c3b31);border-color:#cfb17a}
+html[data-zero-scroll="1"] #craftUI .alchemy-created-row{background:linear-gradient(135deg,#25463c,#172b25);border:1px solid #a68b55;border-left:3px solid #d9b779;border-radius:4px}
+html[data-zero-scroll="1"] #craftUI .craft-art{background-color:#142c26;border-color:#977d50}
+html[data-zero-scroll="1"] #craftUI .rf-ingredient-slot{display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;padding:5px 7px;text-align:left;border:1px solid #8b7952;border-radius:5px;background:linear-gradient(135deg,#172d28,#0f201d);color:#e8d6b1;box-shadow:inset 0 0 0 2px #0a1616}
+html[data-zero-scroll="1"] #craftUI .rf-ingredient-slot[data-filled="false"]{border-style:dashed}
+html[data-zero-scroll="1"] #craftUI .rf-ingredient-slot[data-filled="true"]{border-color:#c3a268;background:linear-gradient(135deg,#314436,#162c24)}
+html[data-zero-scroll="1"] #craftUI .rf-slot-glyph{display:grid;place-items:center;flex:0 0 28px;height:28px;border:1px solid #9b8555;border-radius:4px;background:#0d201c;font:21px Georgia,serif;color:#e6c986}
+html[data-zero-scroll="1"] #craftUI .rf-slot-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+html[data-zero-scroll="1"] #craftUI .rf-slot-copy small{color:#d9b978;font:10px/1.15 system-ui}
+html[data-zero-scroll="1"] #craftUI .rf-slot-copy strong{font:600 12px/1.2 system-ui;overflow-wrap:anywhere}
+html[data-zero-scroll="1"] #craftUI #alchemyBrew:not(:disabled){background:linear-gradient(140deg,#e7c785,#a57a40);border-color:#f4d79e;box-shadow:0 0 12px #c79b4b45;color:#1f1b10}
+html[data-zero-scroll="1"] #craftUI #alchemyFeedback[data-state="success"]{background:linear-gradient(110deg,#164b3d,#152c25);border:1px solid #81ab79;color:#dcf1d9}
+html[data-zero-scroll="1"] #craftUI #alchemyFeedback[data-state="error"]{background:#422a24;border:1px solid #c18b73;color:#f2d7bb}
+#rfIngredientPicker{position:fixed;inset:0;z-index:50;background:#070e0eea;display:grid;place-items:center;padding:8px;touch-action:manipulation}
+#rfIngredientPicker .rf-ingredient-panel{width:min(860px,100%);height:min(560px,100%);min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #c4a266;border-radius:6px;background:radial-gradient(ellipse at top,#304538,#142822 70%);box-shadow:0 14px 55px #000b,inset 0 0 0 3px #101d18;color:#f1e3c5}
+#rfIngredientPicker .rf-picker-head,#rfIngredientPicker .rf-picker-foot{display:flex;align-items:center;gap:6px;flex:none}
+#rfIngredientPicker .rf-picker-head h3{flex:1;margin:0;font:700 clamp(16px,2vw,25px)/1.2 Georgia,serif;color:#f4d49b}
+#rfIngredientPicker input{flex:none;min-height:34px;max-width:100%;width:100%;border:1px solid #978156;background:#111f1b;color:#f3e6cc;padding:6px 9px}
+#rfIngredientPicker .rf-ingredient-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px;flex:1;min-height:0;align-content:stretch}
+#rfIngredientPicker .rf-reagent-card{display:flex;align-items:center;text-align:left;min-width:0;min-height:0;padding:7px;gap:8px;border:1px solid #85754e;border-radius:5px;background:linear-gradient(135deg,#354637,#182d26);color:#f3e2bf}
+#rfIngredientPicker .rf-reagent-card[aria-pressed=true]{border-color:#f1cb7c;box-shadow:inset 0 0 0 1px #f1cb7c}
+#rfIngredientPicker .rf-reagent-glyph{display:grid;place-items:center;flex:0 0 36px;height:36px;border:1px solid #9e8754;border-radius:5px;background:#102820;color:#e9cc87;font:25px Georgia,serif}
+#rfIngredientPicker .rf-reagent-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#rfIngredientPicker .rf-reagent-copy strong{font:600 14px/1.2 system-ui;overflow-wrap:anywhere}
+#rfIngredientPicker .rf-reagent-copy small{font:11px/1.2 system-ui;color:#bed6b9;overflow-wrap:anywhere}
+#rfIngredientPicker .rf-reagent-count{font-weight:700;color:#efd28f;font-variant-numeric:tabular-nums}
+#rfIngredientPicker .rf-picker-foot span{flex:1;text-align:center;font-size:12px}
+#rfIngredientPicker button:focus-visible{outline:2px solid #ffe4ab;outline-offset:-2px}
+#rfIngredientPicker .rf-empty{grid-column:1/-1;align-self:center;text-align:center}
+@media(max-width:599px){#rfIngredientPicker .rf-ingredient-grid{grid-template-columns:1fr}#rfIngredientPicker .rf-picker-foot button{padding:5px 7px;font-size:11px}#rfIngredientPicker .rf-picker-foot span{font-size:10px}}
+@media(max-height:520px){html[data-zero-scroll="1"] #craftUI .rf-ingredient-slot{min-height:34px;padding:3px 4px;gap:4px}html[data-zero-scroll="1"] #craftUI .rf-slot-glyph{flex-basis:22px;height:22px;font-size:17px}html[data-zero-scroll="1"] #craftUI .rf-slot-copy strong{font-size:11px}#rfIngredientPicker .rf-ingredient-panel{gap:4px;padding:6px}#rfIngredientPicker .rf-reagent-card{padding:4px;gap:5px}#rfIngredientPicker .rf-reagent-glyph{flex-basis:26px;height:26px;font-size:19px}#rfIngredientPicker .rf-reagent-copy strong{font-size:12px}}
