@@ -64,6 +64,7 @@ if(['C60','C61','C63','C64'].includes(playtestCycle))await copyFile(join(lab,'RE
 if(playtestCycle==='C61')await copyFile(join(lab,'PLAYTEST-C61.md'),join(dist,'PLAYTEST-C61.md'));
 if(['C63','C64'].includes(playtestCycle)){
  html=html.replace('O BRUXO · CARCAÇA</small>','REFORGED · '+playtestCycle+'</small>');
+ if(playtestCycle==='C64')for(const [a,b] of [['Estações disponíveis','Ofícios da cidade'],['O Ofício do Bruxo','Oficina do Bruxo'],['Bancada de experimentação','Mesa de preparo'],['Por efeito conhecido','Reproduzir fórmula'],['Experimentação livre','Improvisar mistura'],['Descobertas e Preparações','Grimório de descobertas'],['Receitas tradicionais da oficina','Receitas da oficina'],['PREPARAÇÕES PRODUZIDAS','MISTURAS REGISTRADAS'],['Tentativas fracassadas','Misturas malogradas']])html=html.replace(a,b);
  await writeFile(join(dist,'index.html'),html);
 }
 const all=await list(dist);
