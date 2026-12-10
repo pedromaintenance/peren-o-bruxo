@@ -1,0 +1,10 @@
+# Ciclo 30 — Consolidação e playtest
+Base PR #135, CI 105 aprovado (603 testes). C29: 12/12 políticas remuneradas sobrevivem 90 dias; controle sem renda morre. Cozinheiro 1040, curtume 697, joalheiro 646, escriba 1120 moedas; 14 encomendas cada. Coletor com combate 9951; caçador com manutenção 1378. Resultados condicionais às políticas simuladas, sem validação humana.
+
+## Dificuldade regional
+Matriz de 1920 encontros isolados (10 regiões x 3 inimigos x 4 níveis x 2 estratégias x 8 sementes), atributos sintéticos coerentes com XP acumulado, equipamentos e magias iniciais, PV/PM cheios por encontro. Ataque físico versus estratégia com gelo/defesa/poção. Mede vitórias, derrotas, turnos, dano e vitórias instantâneas. Não simula uma campanha contínua, nem substitui análise de todas as builds. Nenhuma mudança em preços ou combate neste ciclo. Auditoria de comércio cruza origens/destinos e duas proficiências, com margem nominal unitária, não lucro líquido. Probe de recibo de batalha arbitrário identifica fronteira de confiança local; se aceito, exige revisão em ciclo posterior antes de publicação. Nenhum diagnóstico é uma garantia de segurança contra edição de save.
+
+## Interface e candidata
+Controle Xbox: bancada dinâmica ganha foco cima/baixo, alteração de opções esquerda/direita, ativação de botão A, troca de estação X, fechar B. Mantém bloqueio da receita legada escondida. Tab inclui selects. Smoke testa a Gamepad API simulada na UI real; controle físico ainda pendente. Pacote C30 identificado e com PLAYTEST-C30.md incluso no cache; nenhuma mudança de chave de save. Roteiro humano cobre início, profissões, combate, exploração, navegação, persistência, toque, offline e Xbox físico, com prioridades e critério de publicação.
+
+CI preserva todos os testes, auditorias e smokes existentes; novo relatório qa/cycle30-combat-trade.json e nova prova de navegador. Artefato peren-prealfa-c30-candidate só se CI passar. Não faz merge nem deploy. Playtest e avaliação de dificuldade dependem do resultado e de jogadores reais.

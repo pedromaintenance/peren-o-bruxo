@@ -1,0 +1,158 @@
+name: Phaser — fonte, dados canônicos e contratos alquímicos
+on:
+  pull_request:
+    paths:
+      - 'phaser-lab/**'
+      - 'phaser/assets/**'
+      - 'data/**'
+      - '.github/workflows/phaser-migration-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'phaser-lab/**'
+      - 'phaser/assets/**'
+      - 'data/**'
+      - '.github/workflows/phaser-migration-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phaser-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: phaser-lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Ensaiar integração C40 preservando a main
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/prealfa-integracao-c40-20261207'
+        working-directory: .
+        env:
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash phaser-lab/scripts/cycle40-integration.sh
+      - name: Verificar equivalência da integração materializada C41
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/prealfa-candidata-c41-20261207'
+        working-directory: .
+        env:
+          PEREN_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash phaser-lab/scripts/cycle41-release-gate.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências do motor Phaser
+        run: npm install --no-audit --no-fund
+      - name: Sincronizar dados canônicos e derivar atlas temporário sem perdas
+        run: node scripts/sync-assets.mjs
+      - name: Testar contratos M0, mundo, combate e transações
+        run: node --test tests/alchemy-discovery.test.mjs tests/alchemy-source-contract.test.mjs tests/atlas-normalization.test.mjs tests/world.test.mjs tests/world-epoch.test.mjs tests/carcaca-time.test.mjs tests/survival-time.test.mjs tests/regions.test.mjs tests/ecology.test.mjs tests/battle-visuals.test.mjs tests/combat.test.mjs tests/bestiary.test.mjs tests/magic.test.mjs tests/prepared-use.test.mjs tests/prepared-progress.test.mjs tests/prepared-exploration.test.mjs tests/poison-route-proposal.test.mjs tests/progress.test.mjs tests/ui-inventory.test.mjs tests/equipment-consumables.test.mjs tests/ui-marketplace.test.mjs tests/economy.test.mjs tests/ui-workshop.test.mjs tests/advanced-alchemy.test.mjs tests/field-alchemy.test.mjs tests/exploration-alchemy.test.mjs tests/alchemy-mastery.test.mjs tests/alchemy-integration.test.mjs tests/alchemy-sources.test.mjs tests/alchemy-economy.test.mjs tests/relations.test.mjs tests/factions.test.mjs tests/political-gameplay.test.mjs tests/urban-services.test.mjs tests/equipment-condition.test.mjs tests/enchantments.test.mjs tests/materials.test.mjs tests/relics.test.mjs tests/dungeons.test.mjs tests/research.test.mjs tests/professional-orders.test.mjs tests/cycle26-stabilization.test.mjs tests/cycle27-balance.test.mjs tests/cycle28-risk.test.mjs tests/cycle29-artisans.test.mjs tests/cycle31-security.test.mjs tests/cycle32-campaign.test.mjs tests/cycle33-regional.test.mjs tests/cycle34-preparation.test.mjs tests/cycle35-calibration.test.mjs tests/cycle37-playtest.test.mjs tests/cycle38-logistics.test.mjs tests/gamepad.test.mjs tests/stealth.test.mjs tests/encounters.test.mjs tests/field-awareness.test.mjs
+      - name: Auditar receitas reais e vias disponíveis
+        run: node scripts/alchemy-integration-audit.mjs
+      - name: Auditar disponibilidade regional e economia RC1
+        run: node scripts/rc1-economy-audit.mjs
+      - name: Auditar economia regional e rotas de ganho
+        run: node scripts/cycle13-economy-audit.mjs
+      - name: Auditar cadeias de materiais e fabricação
+        run: node scripts/cycle20-material-audit.mjs
+      - name: Simular economia e sobrevivência por 7, 30 e 90 dias
+        run: node scripts/cycle25-consolidation.mjs
+      - name: Auditar profissões e requisitos de encantamento
+        run: node scripts/cycle28-profession-audit.mjs
+      - name: Auditar dificuldade regional e arbitragem comercial
+        run: node scripts/cycle30-combat-audit.mjs
+      - name: Comparar três curvas em 720 campanhas pareadas
+        run: node scripts/cycle32-campaign.mjs
+      - name: Comparar preparação alquímica e custos de expedição
+        run: node scripts/cycle34-preparation.mjs
+      - name: Auditar aquisição e progressão profissional sem equipamentos concedidos
+        run: node scripts/cycle35-procurement.mjs
+      - name: Simular jornada integrada de 45 dias em duas curvas
+        run: node scripts/cycle36-journey.mjs
+      - name: Simular abastecimento avançado com aquisição real
+        run: node scripts/cycle37-supply.mjs
+      - name: Simular logística comercial e progressão para mitral
+        run: node scripts/cycle38-logistics.mjs
+      - name: Comparar três políticas comerciais com reservas iguais
+        env:
+          PEREN_MATCHED_LOGISTICS: '1'
+        run: node scripts/cycle38-logistics.mjs
+      - name: Compilar Phaser com catálogos da raiz
+        run: npm run build
+      - name: Instalar Chromium para a prova da bancada real
+        run: npx playwright install chromium --with-deps
+      - name: Iniciar prévia de build
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/peren-phaser-preview.log 2>&1 &
+          for i in $(seq 1 45); do curl -fsS http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 1; done
+          cat /tmp/peren-phaser-preview.log
+          exit 1
+      - name: Navegar e testar a bancada alquímica
+        run: node scripts/alchemy-browser-smoke.mjs
+      - name: Usar preparado no inventário e validar pausa na floresta
+        run: node scripts/prepared-exploration-browser-smoke.mjs
+
+      - name: Fabricar, equipar, consumir e iniciar combate no Chromium
+        run: node scripts/equipment-consumables-browser-smoke.mjs
+      - name: Negociar com mercadores e vender preparado no Chromium
+        run: node scripts/economy-browser-smoke.mjs
+      - name: Aprender e conjurar magia no Chromium
+        run: node scripts/magic-browser-smoke.mjs
+      - name: Navegar por dez regiões procedurais no Chromium
+        run: node scripts/regions-browser-smoke.mjs
+      - name: Validar cenários e battlers em dez biomas no Chromium
+        run: node scripts/battle-visuals-browser-smoke.mjs
+      - name: Verificar relógio, fome, alimentação e sono na UI real
+        run: node scripts/survival-browser-smoke.mjs
+      - name: Testar marcos históricos 983/984/999 e a Boca do Abismo no navegador
+        run: node scripts/world-epoch-browser-smoke.mjs
+      - name: Testar misturas de três e quatro ingredientes e recarga
+        run: node scripts/cycle10-browser-smoke.mjs
+      - name: Validar serviços urbanos no navegador
+        run: node scripts/urban-services-browser-smoke.mjs
+      - name: Validar masmorras e pesquisa arqueológica no navegador
+        run: node scripts/research-browser-smoke.mjs
+      - name: Validar encomendas profissionais no navegador
+        run: node scripts/professional-orders-browser-smoke.mjs
+      - name: Validar navegação alquímica no jogo com Xbox simulado
+        run: node scripts/cycle30-gamepad-browser.mjs
+      - name: Validar escolha de dificuldade e isolamento de saves
+        run: node scripts/cycle37-playtest-browser.mjs
+      - name: Validar diretório comercial na interface real
+        run: node scripts/cycle39-market-browser.mjs
+      - name: Empacotar RC1 com suporte offline
+        env:
+          PEREN_RC1_PACKAGE: '1'
+          PEREN_PLAYTEST_CYCLE: 'C41'
+        run: node scripts/prepare-demo.mjs
+      - name: Validar recarga offline RC1 em desktop e mobile
+        env:
+          PEREN_RC1_OFFLINE: '1'
+        run: node scripts/cycle10-browser-smoke.mjs
+      - name: Validar seleção Xbox e save calibrado offline
+        run: node scripts/cycle38-offline-browser.mjs
+      - name: Validar adaptador Xbox com Gamepad API simulada
+        run: node scripts/m1hf-gamepad-browser.mjs
+      - name: Guardar relatório da auditoria de receitas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peren-cycle10-alchemy-audit
+          path: phaser-lab/qa/*.json
+          if-no-files-found: ignore
+      - name: Guardar evidências visuais das batalhas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peren-battle-battlers-screenshots
+          path: phaser-lab/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Guardar pré-alfa jogável compilada
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peren-prealfa-c41-candidate
+          path: phaser-lab/dist/
+          retention-days: 14
