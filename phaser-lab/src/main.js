@@ -15,6 +15,8 @@ import '../reforged-zero-scroll.css';
 import './reforged-menu-skin.css';
 import './reforged-combat.css';
 import './portomonte.css';
+import '../c63-services.css';
+import './reforged-alchemy-c64.css';
 import {PortomonteScene} from './portomonte-scene.js';
 import {TOWN_SPAWN} from './portomonte-map.js';
 import {townResidents} from './portomonte-residents.js';
