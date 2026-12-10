@@ -5,6 +5,8 @@
  */
 import {ALCHEMY_FAMILIES,effectDirectory,ingredientOptions,nextStudyEffect} from './alchemy.js';
 import {discoveryLines} from './alchemy-economy.js';
+import {REFORGED} from './reforged-art.js';
+import {createIngredientPicker} from './reforged-ingredient-picker.js';
 const txt=v=>String(v??'');
 function node(doc,tag,cls,label){
   const e=doc.createElement(tag);if(cls)e.className=cls;
@@ -34,6 +36,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     select.addEventListener('change',()=>render());return select;
   });
   const sourceBook=node(doc,'details','alchemy-source-book');sourceBook.id='alchemySourceBook';const sourceSummary=node(doc,'summary','', 'Caderno de fontes descobertas');const sourceList=node(doc,'div','alchemy-source-list');sourceBook.append(sourceSummary,sourceList);extraAnchor.after(sourceBook);
+  const picker=REFORGED?createIngredientPicker({doc,selects:[elements.alchemyA,elements.alchemyB,...extras],getOptions:i=>i<2?choices():ingredientOptions(data,bridge.state.alchemy.known,bridge.state.bag),getKnowledge:()=>bridge.state.alchemy.known,data:data.itens}):null;
   const resetExtras=()=>extras.forEach(e=>e.value='');
   const selectedIds=()=>[idA,idB,...extras.map(e=>e.value)].filter(Boolean);
   const isVisible=()=>visible;
@@ -132,16 +135,16 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       'Escolha duas fontes conhecidas deste efeito e até duas adicionais. As outras propriedades compartilhadas também surgirão.':
       'Combine de dois a quatro ingredientes distintos. Os efeitos permanecem ocultos até a tentativa.');
     const options=choices();
-    syncSelectors(options);
+    syncSelectors(options);picker?.sync();
     const enabled=s.survival?.alive!==false&&!busy&&Boolean(idA&&idB&&(!modeKnown||selected)&&new Set(selectedIds()).size===selectedIds().length);
     elements.alchemyBrew.disabled=!enabled;
-    elements.alchemyBrew.textContent=busy?'Preparando...':modeKnown?'⚗ Produzir preparação':'✧ Experimentar mistura';
+    elements.alchemyBrew.textContent=busy?'Preparando...':REFORGED?'⚗ Preparar mistura':modeKnown?'⚗ Produzir preparação':'✧ Experimentar mistura';
     const studyIngredient=idA&&data.itens[idA];
     const studyNext=studyIngredient?nextStudyEffect(data,s.alchemy.known,idA):null;
     elements.alchemyStudy.disabled=!idA||!studyNext||s.survival?.alive===false||busy;
     elements.alchemyStudy.textContent=studyNext?'Estudar ingrediente':'Sem propriedades por descobrir';
-    set(doc,'alchemyOwned',options.length+' ingredientes disponíveis neste modo');
-    set(doc,'alchemyActions','Sem limite de ações · o tempo avança a cada experiência');
+    set(doc,'alchemyOwned',options.length+(REFORGED?' reagentes à disposição':' ingredientes disponíveis neste modo'));
+    set(doc,'alchemyActions',REFORGED?'Cada experiência consome tempo · sem limite diário':'Sem limite de ações · o tempo avança a cada experiência');
     paintPreparations();
     if(lastResult){
       if(lastResult.type==='brewPair'&&lastResult.valid)
@@ -153,7 +156,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
     }else set(doc,'alchemyLastResult','Experimente sem conhecer as propriedades ou estude ingredientes para revelar seus efeitos.');
   }
   function show(next){
-    if(!next)legacyMode=false;
+    if(!next){legacyMode=false;picker?.dismiss();}
     visible=Boolean(next);
     for(const key of ['alchemySidebar','alchemyWorkbench','alchemyResult'])
       elements[key].hidden=!isDynamic();
@@ -165,7 +168,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
   }
   function toggleLegacy(next){
     if(!visible)return;
-    legacyMode=Boolean(next);
+    picker?.dismiss();legacyMode=Boolean(next);
     show(true);
   }
   function execute(command){
@@ -179,7 +182,7 @@ export function createAlchemyScreen({document:doc,bridge,catalogs,onChange=()=>{
       feedback(tx.result.valid===false?
         'Experimento fracassou. Ingredientes e tempo consumidos; nenhuma propriedade ativada.':
         command.type==='studyIngredient'?'Estudo concluído: '+tx.result.effect.nome+'.':
-        'Preparação registrada. Os efeitos compartilhados foram descobertos.','success');
+        (REFORGED?'Mistura concluída. Novos conhecimentos registrados no grimório.':'Preparação registrada. Os efeitos compartilhados foram descobertos.'),tx.result.valid===false?'error':'success');
       onChange(tx);render();
       return true;
     }catch(err){
