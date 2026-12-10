@@ -14,7 +14,7 @@ export function spatialTarget(origin,rects,direction){
  return best;
 }
 export function createReforgedMenuNavigation(doc=document,win=window){
- const selectors=['#battleUI','#guideUI','#journalUI','#tradeUI','#craftUI','#inventoryUI','#hub'];
+ const selectors=['#rfIngredientPicker','#battleUI','#guideUI','#journalUI','#tradeUI','#craftUI','#inventoryUI','#hub'];
  const controls='button:not(:disabled),select:not(:disabled),input:not(:disabled):not([type=hidden]),textarea:not(:disabled),summary,a[href]';
  const visible=el=>el&&!el.closest('[hidden],[inert],.zs-offtab,.zs-offpage')&&el.getClientRects().length&&win.getComputedStyle(el).visibility==='visible';
  const scope=()=>selectors.map(s=>doc.querySelector(s)).find(visible);
@@ -48,7 +48,8 @@ export function createReforgedMenuNavigation(doc=document,win=window){
   el.dispatchEvent(new win.Event('change',{bubbles:true}));
  }
  function handle(key){
-  const panel=scope();if(!panel||key.b||key.menu||key.view)return false;
+  const panel=scope();if(panel?.id==='rfIngredientPicker'&&(key.b||key.menu||key.view)){doc.getElementById('rfPickerClose').click();return true;}
+  if(!panel||key.b||key.menu||key.view)return false;
   const direction=['up','down','left','right'].find(k=>key[k]);
   if(!direction&&!key.a&&!key.lb&&!key.rb)return false;
   const list=candidates(panel);
@@ -58,6 +59,7 @@ export function createReforgedMenuNavigation(doc=document,win=window){
   let current=list.includes(doc.activeElement)?doc.activeElement:null;
   if(!current){focus(list.find(e=>e.id==='battleFinish')||list.find(e=>e.dataset.battle==='attack')||list.find(e=>e.id==='goForest')||list[0]);return true;}
   if(key.lb||key.rb){
+   if(panel.id==='rfIngredientPicker'){const b=panel.querySelector(key.rb?'[aria-label="Próxima página"]':'[aria-label="Página anterior"]');if(b&&!b.disabled)b.click();return true;}
    const delta=key.rb?1:-1;
    const groups=[...panel.querySelectorAll('.zs-tabs,#guideTabs,#journalTabs')].filter(visible);
    const group=groups.find(g=>g.contains(current))||groups[0];

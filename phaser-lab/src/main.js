@@ -15,6 +15,8 @@ import '../reforged-zero-scroll.css';
 import './reforged-menu-skin.css';
 import './reforged-combat.css';
 import './portomonte.css';
+import '../c63-services.css';
+import './reforged-alchemy-c64.css';
 import {PortomonteScene} from './portomonte-scene.js';
 import {TOWN_SPAWN} from './portomonte-map.js';
 import {townResidents} from './portomonte-residents.js';
@@ -61,7 +63,7 @@ for(const name of ['itens','receitas','magias','monstros','cidades','curadoria_i
 const catalogs=buildCatalogs(data);
 const regionalPilot=new URLSearchParams(location.search).get('difficulty')==='calibrated'?'calibrated':false;
 const activeSaveKey=progressStorageKey(regionalPilot,REFORGED);
-if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · Alpha 1 C63';}
+if(REFORGED){document.documentElement.classList.add('reforged');document.title='Peren Reforged · Alpha 1 C64';}
 let bridge;
 try{bridge=createProgressBridge(localStorage,catalogs,{verifyBattles:true,regionalPilot,reforged:REFORGED})}
 catch(error){

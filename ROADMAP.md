@@ -4,6 +4,19 @@
 >
 > O plano detalhado original do Phaser permanece em [`docs/01-roadmap.md` na branch de desenvolvimento](https://github.com/pedromaintenance/peren-o-bruxo/blob/feature/phaser-m1h-f-free-assets/docs/01-roadmap.md). Este arquivo é o **índice executivo** mantido na `main`.
 
+## C64 — Mesa de preparo e bolsa de reagentes (10/12/2026)
+
+**Estado de publicação:** Alpha 1 C60 confirmada; C63 não foi promovido (659 testes e regressões anteriores passaram, teste visual de serviços falhou). C64 incorpora a correção do empacotamento da pele C63 pelo Vite, sem mascarar a falha anterior.
+
+**Entrega C64:** quatro encaixes visuais, bolsa de reagentes paginada e pesquisável, cartas com nome, símbolo, quantidade e apenas propriedades descobertas; filtro pelo mesmo conjunto de opções canônicas de cada encaixe, exclusão dos outros selecionados, limpar/cancelar, controle por teclado/toque/Xbox virtual, foco isolado no seletor. Nomes neutros I–IV: a ordem não cria papéis alquímicos fictícios. Mantém os selects como adaptadores internos, sem nova transação, efeito ou schema. Linguagem da oficina, paleta e feedback revisados; detalhes de custo/tempo preservados. Símbolos provisórios; não são sprites individuais aprovados. Sem drag-and-drop. Testes unitários de privacidade/estoque/filtro e Chromium nas quatro resoluções, mais regressões urbanas, combate, recuperação e offline. Publicar somente após gates e verificar VERSION.txt.
+
+| Ciclo | Próxima entrega | Aceite |
+|---|---|---|
+| C64 | Mesa de preparo e bolsa de reagentes | Seleção visual sem regressão, versão pública identificada |
+| C65 | Inventário e comércio: identidade de RPG | Cards de itens, navegação, detalhes de estoque/valor e comparação; sem alteração de economia |
+| C66 | Jornada inicial e progressão | Primeira sessão compreensível, sandbox preservado |
+| C67 | Conflitos e escolhas na Carcaça | Lore validada, consequências no motor existente |
+
 ## C63 — Refinamento visual: serviços e crônicas de Portomonte (08/12/2026 BRT)
 
 C62: distribuição Alpha 1 confirmada no Pages; jogador confirmou carregamento da nova interface. C63: feedback direto do jogador sobre aspecto visual da tela de serviços. Implementação real em CSS, não mockup. Arte existente de Portomonte no cabeçalho, identidade bronze/verde-mar, serviços em cartões com iconografia decorativa no desktop, botões, tipografia, contraste, paginação e marca C63. Sem alterações de economia, contratos ou save. Validação: quatro viewports de serviços, todos os botões paginados, nenhum scroll de documento, save idêntico na consulta; regressão completa de cidade, menus, combate, offline/recuperação, manifesto. Distribuição isolada condicionada aos gates; status público por VERSION.txt.

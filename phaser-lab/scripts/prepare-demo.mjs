@@ -40,8 +40,8 @@ for(const size of [192,512]){
   await copyFile(join(root,'icons','icon-'+size+'.png'),join(dist,'icons','icon-'+size+'.png'));
 }
 const manifest={
-  id:'./',name:['C60','C61','C63'].includes(playtestCycle)?'Peren Reforged — Alpha 1 candidata':playtestCycle?'Peren, o Bruxo — Pré-alfa '+playtestCycle:rc1?'Peren, o Bruxo — Pré-alfa RC1':isolated?'Peren, o Bruxo — Teste M1h-F':'Peren, o Bruxo — Demonstração Phaser',
-  short_name:['C60','C61','C63'].includes(playtestCycle)?'Peren Reforged':playtestCycle?'Peren '+playtestCycle:rc1?'Peren RC1':isolated?'Peren M1h-F':'Peren Phaser',
+  id:'./',name:['C60','C61','C63','C64'].includes(playtestCycle)?'Peren Reforged — Alpha 1 candidata':playtestCycle?'Peren, o Bruxo — Pré-alfa '+playtestCycle:rc1?'Peren, o Bruxo — Pré-alfa RC1':isolated?'Peren, o Bruxo — Teste M1h-F':'Peren, o Bruxo — Demonstração Phaser',
+  short_name:['C60','C61','C63','C64'].includes(playtestCycle)?'Peren Reforged':playtestCycle?'Peren '+playtestCycle:rc1?'Peren RC1':isolated?'Peren M1h-F':'Peren Phaser',
   description:isolated?'Prévia visual experimental do bestiário CC0 de Mürin. Save separado do Phaser estável.':'Exploração, combate e crafting da Floresta de Mürin. Save de testes isolado.',
   start_url:'./',scope:'./',display:'standalone',orientation:'any',
   background_color:'#0c151b',theme_color:'#172b29',
@@ -58,13 +58,13 @@ if(isolated||rc1){
   await copyFile(join(lab,'src','gamepad.js'),join(dist,'field-gamepad-adapter.js'));
   await copyFile(join(lab,'field-gamepad.js'),join(dist,'field-gamepad.js'));
 }
-if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(['C42','C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60','C61','C63'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));if(['C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60','C61','C63'].includes(playtestCycle)){await copyFile(join(lab,'RELEASE-C43.md'),join(dist,'RELEASE-C43.md'));await mkdir(join(dist,'release'),{recursive:true});await copyFile(join(lab,'release','rollback-demo-sw.js'),join(dist,'release','rollback-demo-sw.js'));}}
-if(['C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60','C61','C63'].includes(playtestCycle))await copyFile(join(lab,'PLAYTEST-C46.md'),join(dist,'PLAYTEST-C46.md'));
-if(['C60','C61','C63'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C60.md'),join(dist,'RELEASE-C60.md'));
+if(playtestCycle){await copyFile(join(lab,'PLAYTEST-C30.md'),join(dist,'PLAYTEST-C30.md'));await copyFile(join(lab,'PLAYTEST-C39.md'),join(dist,'PLAYTEST-C39.md'));if(['C42','C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60','C61','C63','C64'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C42.md'),join(dist,'RELEASE-C42.md'));if(['C43','C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60','C61','C63','C64'].includes(playtestCycle)){await copyFile(join(lab,'RELEASE-C43.md'),join(dist,'RELEASE-C43.md'));await mkdir(join(dist,'release'),{recursive:true});await copyFile(join(lab,'release','rollback-demo-sw.js'),join(dist,'release','rollback-demo-sw.js'));}}
+if(['C46','C47','C48','C50','C51','C52','C53','C54','C55','C56','C57','C58','C59','C60','C61','C63','C64'].includes(playtestCycle))await copyFile(join(lab,'PLAYTEST-C46.md'),join(dist,'PLAYTEST-C46.md'));
+if(['C60','C61','C63','C64'].includes(playtestCycle))await copyFile(join(lab,'RELEASE-C60.md'),join(dist,'RELEASE-C60.md'));
 if(playtestCycle==='C61')await copyFile(join(lab,'PLAYTEST-C61.md'),join(dist,'PLAYTEST-C61.md'));
-if(playtestCycle==='C63'){
- await copyFile(join(lab,'c63-services.css'),join(dist,'c63-services.css'));
- html=html.replace('</head>','<link rel="stylesheet" href="./c63-services.css"></head>').replace('O BRUXO · CARCAÇA</small>','REFORGED · C63</small>');
+if(['C63','C64'].includes(playtestCycle)){
+ html=html.replace('O BRUXO · CARCAÇA</small>','REFORGED · '+playtestCycle+'</small>');
+ if(playtestCycle==='C64')for(const [a,b] of [['Estações disponíveis','Ofícios da cidade'],['O Ofício do Bruxo','Oficina do Bruxo'],['Bancada de experimentação','Mesa de preparo'],['Por efeito conhecido','Reproduzir fórmula'],['Experimentação livre','Improvisar mistura'],['Descobertas e Preparações','Grimório de descobertas'],['Receitas tradicionais da oficina','Receitas da oficina'],['PREPARAÇÕES PRODUZIDAS','MISTURAS REGISTRADAS'],['Tentativas fracassadas','Misturas malogradas']])html=html.replace(a,b);
  await writeFile(join(dist,'index.html'),html);
 }
 const all=await list(dist);
