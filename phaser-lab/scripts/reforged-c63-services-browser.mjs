@@ -10,12 +10,13 @@ try{
    const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.goto('http://127.0.0.1:4173/reforged/');
    await p.waitForFunction(()=>window.__perenLab?.registry.get('ready')&&!!window.__perenProgress?.save);
-   assert.match(await p.title(),/C63/);
+   assert.match(await p.title(),/C64/);
    const before=await p.evaluate(()=>window.__perenProgress.save);
    await p.locator('#showUrbanServices').click();
    await p.locator('#hub .zs-tabs button').filter({hasText:'Serviços e crônicas'}).click();
    await p.waitForFunction(()=>document.querySelector('#hubPanel [data-urban-service]')&&[...document.querySelectorAll('#hubPanel [data-urban-service]')].some(e=>e.getBoundingClientRect().height>0));
-   const bg=await p.locator('#hubPanel [data-urban-service]').first().evaluate(el=>getComputedStyle(el).backgroundImage);
+   await p.waitForFunction(()=>document.documentElement.dataset.zeroScroll==='1');
+   const bg=await p.locator('#hubPanel .market-line:has([data-urban-service]):visible').first().evaluate(el=>getComputedStyle(el).backgroundImage);
    assert.match(bg,/linear-gradient/);
    const all=await p.locator('#hubPanel [data-urban-service]').count(),seen=new Set();
    const check=async()=>{
