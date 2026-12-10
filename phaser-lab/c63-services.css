@@ -4,7 +4,7 @@ html[data-zero-scroll="1"] #hub .m1g-masthead.ui-panel{background:linear-gradien
 html[data-zero-scroll="1"] #hub .m1g-brand b{color:#f5d79b;letter-spacing:.12em;text-shadow:0 2px 6px #000}
 html[data-zero-scroll="1"] #hub .m1g-brand small{color:#c9aa70;letter-spacing:.12em}
 html[data-zero-scroll="1"] #hub .m1g-city-title{background:linear-gradient(90deg,#0d1b19,#233d34);border:1px solid #8c754c;border-radius:4px;box-shadow:inset 0 0 26px #0006}
-html[data-zero-scroll="1"] #hub[data-city="portomonte"] .m1g-city-title{background:linear-gradient(90deg,#0d1b19f7 8%,#102321df 45%,#101d1b55 100%),url("./art/regions/portomonte/visao-carcaca.webp") center 46%/cover}
+html[data-zero-scroll="1"] #hub[data-city="portomonte"] .m1g-city-title{background:linear-gradient(90deg,#0d1b19f7 8%,#102321df 45%,#101d1b55 100%),url("/art/regions/portomonte/visao-carcaca.webp") center 46%/cover}
 html[data-zero-scroll="1"] #hub #hubCityName{color:#f4d59b;text-shadow:0 2px 6px #000}
 html[data-zero-scroll="1"] #hub .zs-tabs button{background:linear-gradient(#213732,#10201e);border-color:#657b68;color:#e9dec5;box-shadow:inset 0 1px #cfbb8426}
 html[data-zero-scroll="1"] #hub .zs-tabs button[aria-pressed=true]{background:linear-gradient(#725b31,#423622);border-color:#e7bd70;color:#fff0cf;box-shadow:inset 0 0 0 1px #c6a06755,0 0 9px #cfa25340}
