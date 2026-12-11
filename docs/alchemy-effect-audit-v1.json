@@ -1,0 +1,217 @@
+{
+  "scope": "experimental prealpha cycle 09; no gameplay certification",
+  "effects": {
+    "aumentar_alteracao": {
+      "status": "bloqueado",
+      "reason": "Sem magias executáveis de Alteração."
+    },
+    "aumentar_carga": {
+      "status": "bloqueado",
+      "reason": "Sem massa dos itens ou limite de carga."
+    },
+    "aumentar_carisma": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_conjuracao": {
+      "status": "bloqueado",
+      "reason": "Sem invocação ou magias executáveis de Conjuração."
+    },
+    "aumentar_constituicao": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_defesa": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_destreza": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_destruicao": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_encantamento": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_ferraria": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_forca": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_furtividade": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_ilusao": {
+      "status": "bloqueado",
+      "reason": "Sem magias de Ilusão executáveis; nome Poção da Fada preservado."
+    },
+    "aumentar_inteligencia": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_magia": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_percepcao": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_restauracao": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "aumentar_saude": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "curar_doenca": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "dano_magia": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "dano_saude": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "diminuir_carisma": {
+      "status": "bloqueado",
+      "reason": "Sem interação social de inimigo em batalha."
+    },
+    "diminuir_constituicao": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "diminuir_destreza": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "diminuir_forca": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "diminuir_magia": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "diminuir_regeneracao_magia": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "diminuir_sabedoria": {
+      "status": "bloqueado",
+      "reason": "Sem testes de Sabedoria de inimigos."
+    },
+    "diminuir_velocidade": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "fraqueza_eletricidade": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "fraqueza_fogo": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "fraqueza_gelo": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "fraqueza_magia": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "fraqueza_veneno": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "frenesi": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "infligir_doenca": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "invisibilidade": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "medo": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "paralisia": {
+      "status": "executavel",
+      "context": "combate; alvo único"
+    },
+    "regenerar_magia": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "regenerar_saude": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "resistencia_eletricidade": {
+      "status": "parcial",
+      "reason": "Fórmula e estado existem; fonte inimiga elétrica ainda ausente."
+    },
+    "resistencia_fogo": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "resistencia_gelo": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "resistencia_magia": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "resistencia_veneno": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "respirar_na_agua": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "restaurar_magia": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "restaurar_saude": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "vampirismo": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "velocidade": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "visao_a_distancia": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    },
+    "voar": {
+      "status": "executavel",
+      "context": "campo; efeitos de combate quando aplicável"
+    }
+  }
+}
